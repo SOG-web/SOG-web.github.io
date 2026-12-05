@@ -485,6 +485,8 @@ These are language-visible debugging contracts for hosted builds:
 ## Quick links by topic
 
 - **Syntax & types** — [Chapter 1](/docs/guide/basics), [overview](/docs/overview)
+- **Ambient `context` & capabilities** — [Ambient Context](/docs/language-reference/ambient-context), [`runtime.process`](/docs/api/runtime/process)
+- **Reflection (`reflect`)** — [Compile-Time Reflection](/docs/language-reference/reflect)
 - **Memory / `trust` / drop** — [Chapter 10](/docs/guide/memory); linear resources (`linear struct`)
 - **C interop / `export(.c)`** — [Chapter 12](/docs/guide/c-interop) (`.h` C root containers and auto-coercions)
 - **rich exhaustive `switch` / tagged unions** — [Chapter 6](/docs/guide/pattern-matching)

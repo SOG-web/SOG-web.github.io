@@ -50564,7 +50564,7 @@ Host facts live next to these: `pid`, `ppid`, `uid`, `gid`, `homeDir`, `tempDir`
 
 The `sys_*` fields next to them (`sys_console`, `sys_clock`, ...) hold the concrete OS-backed implementations. You rarely touch them.
 
-Only `main` receives the `*App`. Every other function reaches the same capabilities through accessors, with no extra parameter: `process.allocator()`, `process.console()`, `process.clock()`, `process.random()`, `process.environment()`, `process.fs()`, `process.spawner()`, `process.io()`, `process.logger()`, and `process.current()` for the whole `*const App`. Behind the scenes every function inherits a hidden read-only `context` pointing at the `App`.
+Only `main` receives the `*App`. Every other function reaches the same capabilities through accessors, with no extra parameter: `process.allocator()`, `process.console()`, `process.clock()`, `process.random()`, `process.environment()`, `process.fs()`, `process.spawner()`, `process.io()`, `process.logger()`, and `process.current()` for the whole `*const App`. Behind the scenes every function that uses them inherits a hidden read-only `context` pointing at the `App`, so code can also read `context.allocator`, `context.console`, `context.clock`, and the rest directly (see [Ambient Context](/docs/language-reference/ambient-context)).
 
 ```ara
 const process = @import("runtime.process");
@@ -62709,7 +62709,7 @@ port is not justified. The machine-readable inventory is
 tools/check_tier0_c.py` (`zig build test-tier0-c`) is the gate.
 
 Monocypher is **not** Tier-0 — it was removed with the crypto port. mbedTLS
-remains only for [`std.net.tls`](/docs/api/std/crypto.mdx)).
+remains only for [`std.net.tls`](/docs/api/std/crypto)).
 
 ## What stays
 
@@ -63340,7 +63340,8 @@ integer". The `u8` is a *type*: it says what kind of value this is and how big i
 exit status is one byte, so `u8` fits it.
 
 `main` takes no parameters, or a single `app: *process.App` (see the
-[runtime lifecycle](/docs/api/runtime/lifecycle)). Its return type decides the exit status:
+[runtime lifecycle](/docs/api/runtime/lifecycle) and
+[Ambient Context](/docs/language-reference/ambient-context) for `context.*` capability injection). Its return type decides the exit status:
 
 | Return type | Exit status |
 | --- | --- |
@@ -75029,11 +75030,110 @@ These are language-visible debugging contracts for hosted builds:
 ## Quick links by topic
 
 - **Syntax & types** — [Chapter 1](/docs/guide/basics), [overview](/docs/overview)
+- **Ambient `context` & capabilities** — [Ambient Context](/docs/language-reference/ambient-context), [`runtime.process`](/docs/api/runtime/process)
+- **Reflection (`reflect`)** — [Compile-Time Reflection](/docs/language-reference/reflect)
 - **Memory / `trust` / drop** — [Chapter 10](/docs/guide/memory); linear resources (`linear struct`)
 - **C interop / `export(.c)`** — [Chapter 12](/docs/guide/c-interop) (`.h` C root containers and auto-coercions)
 - **rich exhaustive `switch` / tagged unions** — [Chapter 6](/docs/guide/pattern-matching)
 - **Packages / `build.ara`** — [Chapter 14](/docs/guide/developer-tools)
 - **Stdlib** — [Chapter 13](/docs/guide/standard-library)
+
+---
+
+# Ambient Context (`context`)
+Source: https://sog-web.github.io/docs/language-reference/ambient-context
+
+# Ambient Context (`context`)
+
+Ara has no hidden global allocator or hidden global runtime state. Instead,
+hosted programs that load `runtime.process` receive an **ambient `context`**
+(`*const process.App`) that is automatically threaded by the compiler to any
+function that reads `context` or transitively calls one that does.
+
+<Status id="runtime.hosted" />
+
+## How `context` enters scope
+
+<Rules>
+  <Rule n="R1">Whenever `runtime.process` (`App`) is present in the program's module graph, the compiler binds an immutable `context: *const process.App` in every function (including `drop fn`) that references `context`, contains a `select` statement, or transitively calls a function that needs `context`.</Rule>
+  <Rule n="R2">If `main` takes `app: *process.App`, `main` receives the mutable startup bundle directly and `context` is also bound in `main`'s scope pointing at `app`. If `fn main()` takes no parameters and uses `context` (directly or transitively), the hosted entry trampoline still initializes `App` (`App.startup`), passes the hidden `context`, and runs `App.shutdown` on exit.</Rule>
+  <Rule n="R3">Programs that never load `runtime.process` (including `--freestanding` builds) have no `App` and no `context` binding.</Rule>
+  <Rule n="R4">Because `context` is `*const App`, ordinary callees can read capabilities (`context.allocator`, `context.clock`, ...) but cannot reassign `App` fields. Only `main(app: *process.App)` holds a mutable `*App` to swap implementations (such as installing a test console or allocator) before calling downstream code.</Rule>
+</Rules>
+
+## Available `context` fields
+
+`context` points to [`runtime.process.App`](/docs/api/runtime/process#what-app-is), exposing these capability fields (and matching `process.<accessor>()` helpers in `runtime.process`):
+
+| Field | Interface / Type | Role |
+| --- | --- | --- |
+| `context.allocator` | `*const dyn Allocator` | Hosted heap allocator (`SlabAllocatorShared` / `SmpAllocator` by default) |
+| `context.console` | `*const dyn Console` | Standard output and error streams (`OsConsole`) |
+| `context.clock` | `*const dyn Clock` | Wall-clock time, monotonic clock, and sleeping (`SystemClock`) |
+| `context.random` | `*dyn Random` | OS-seeded PRNG (`Xoshiro256`, mutable handle) |
+| `context.environment` | `*const dyn Environment` | Environment variables and working directory (`OsEnvironment`) |
+| `context.fs` | `*const dyn Fs` | Filesystem operations (`OsFs`) |
+| `context.spawner` | `*const dyn ProcessSpawner` | Child-process spawning (`OsProcessSpawner`) |
+| `context.io` | `*const dyn Io` | Structured-concurrency executor (`ThreadedIo`) |
+| `context.logger` | `*const Logger` | Leveled logger writing through `context.console` |
+| `context.shutdown` | `?*ShutdownState` | Heap-allocated LIFO shutdown hook table (up to 16 hooks) |
+
+## Propagation, concurrency, and C/comptime boundaries
+
+<Rules>
+  <Rule n="R5">**Transitive closure & interfaces:** Context propagation is computed by call-graph closure over function identities (`compiler/sema/context_abi.zig`). If one implementation of an `interface` method requires `context`, all `dyn` witnesses of that interface adopt the hidden `context` ABI parameter so dynamic dispatch stays uniform.</Rule>
+  <Rule n="R6">**Default parameters:** A function parameter may default to a capability such as `allocator: *const dyn Allocator = context.allocator`. Because default expressions are evaluated at the call site, callers using that default must themselves have `context` available in scope.</Rule>
+  <Rule n="R7">**Structured concurrency (`Io.async` / `Io.concurrent`):** Spawned tasks snapshot the executor from `App` at spawn time, whereas raw OS threads or `export(.c)` entries cannot receive a hidden `context` parameter.</Rule>
+  <Rule n="R8">**C ABI boundary (`A3051`):** Functions marked `export(.c)` (and C-callconv function pointers) cannot inherit `context`. Any `export(.c)` function that reads `context` or transitively calls a `context`-requiring callee is rejected with **A3051**; pass required capabilities explicitly through an argument struct instead.</Rule>
+  <Rule n="R9">**Compile-time evaluation (`A3040`):** `comptime` blocks and compile-time function calls cannot observe ambient runtime state.</Rule>
+</Rules>
+
+:::note[Passing `context.allocator` to generic interface methods]
+Pass `context.allocator` into container constructors (such as `ArrayList(i32).new(context.allocator)`) or into helper functions taking `allocator: *const dyn alloc.Allocator`. Calling generic interface methods directly on the field expression (`context.allocator.alloc(u8, 4)`) can fail type-argument inference through `dyn` (**A3012**).
+:::
+
+## Example: reading `context` directly and as a default parameter
+
+```ara
+const process = @import("runtime.process");
+const alloc = @import("std.mem.alloc");
+const array_list = @import("std.collections.array_list");
+
+fn greet() void {
+    context.console.print("hello from ambient context\n");
+}
+
+fn fillList(allocator: *const dyn alloc.Allocator = context.allocator) alloc.AllocError!usize {
+    var list = array_list.ArrayList(i32).new(allocator);
+    defer list.deinit();
+    try list.append(42);
+    return list.len();
+}
+
+pub fn main() u8 {
+    const count = fillList() catch return 1;
+    if (count != 1) return 2;
+    const t = context.clock.monotonicNanos();
+    if (t < 0) return 3;
+    greet();
+    return 0;
+}
+```
+
+## Diagnostics
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| [`A3051`](/docs/language-reference/diagnostics) | `export(.c)` or C-callconv function transitively requires hosted `context` | Pass needed capabilities explicitly in an argument struct, or spawn via `Io.async` / `Io.concurrent` |
+| [`A3006`](/docs/language-reference/diagnostics) | `context` referenced when `runtime.process` is not loaded (or at an unavailable call site) | Import `runtime.process` or pass capabilities explicitly |
+| [`A3040`](/docs/language-reference/diagnostics) | Forbidden ambient access during `comptime` evaluation | Compute the value at runtime instead |
+
+## Related
+
+- [`runtime.process`](/docs/api/runtime/process)
+- [Runtime lifecycle](/docs/api/runtime/lifecycle)
+- [Language Surface](/docs/language-reference/surface#ambient-context)
+- [Effects and Capabilities](/docs/language-reference/effects)
 
 ---
 
@@ -76486,6 +76586,69 @@ pub fn main() u8 {
   <RelatedLink kind="Builtin" href="/docs/language-reference/builtins/typeof">@TypeOf / @field</RelatedLink>
   <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/comptime">comptime</RelatedLink>
   <RelatedLink kind="Learn" href="/docs/guide/comptime">Compile-time evaluation</RelatedLink>
+</Related>
+
+---
+
+# @src
+Source: https://sog-web.github.io/docs/language-reference/builtins/src
+
+<RefHeader kind="Builtin · Value" status="language.compile-time" />
+
+## Syntax
+
+```ara
+const SourceLocation = struct {
+    file: [:0]const u8,
+    line: u32,
+    column: u32,
+};
+
+fn expect(ok: bool, loc: SourceLocation = @src()) void { ... }
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">`@src()` takes no arguments and synthesizes a struct literal holding the source location of the expression.</Rule>
+  <Rule n="R2">The target type must come from context (a binding type, parameter type, or return type). Calling `@src()` with no struct type context is **A3009**.</Rule>
+  <Rule n="R3">The target struct must declare `file`, `line`, and `column` fields — and no other fields. `file` receives a string slice of the source path (`[:0]const u8` or `[]const u8`), and `line` and `column` receive 1-based integer coordinates.</Rule>
+  <Rule n="R4">When used as a default parameter (`loc: SourceLocation = @src()`), `@src()` is evaluated at the **call site**, so helper functions like `std.testing.testing.expect` report the caller's line and column.</Rule>
+</Rules>
+
+## Example: call-site location in a helper
+
+<Program
+  file="src_loc.ara"
+  code={`const SourceLocation = struct {
+    file: [:0]const u8,
+    line: u32,
+    column: u32,
+};
+
+fn here(loc: SourceLocation = @src()) u32 {   // R4: evaluated at call site
+    return loc.line;
+}
+
+pub fn main() u8 {
+    const line = here();
+    if (line == 0) return 1;
+    return 0;
+}`}
+  output=""
+  exit={0}
+/>
+
+## Diagnostics
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| [`A3009`](/docs/language-reference/diagnostics) | `@src()` lacks a target struct context, or the struct is missing/adds fields beyond `file`, `line`, and `column` | Provide a struct type with exactly `file`, `line`, and `column` |
+
+<Related>
+  <RelatedLink kind="Builtin" href="/docs/language-reference/builtins/this">@This</RelatedLink>
+  <RelatedLink kind="Builtin" href="/docs/language-reference/builtins/compileerror">@compileError</RelatedLink>
+  <RelatedLink kind="Stdlib" href="/docs/api/std/tooling">std.testing</RelatedLink>
 </Related>
 
 ---
@@ -78339,6 +78502,33 @@ pub fn main() u8 {
 
 ---
 
+# dyn
+Source: https://sog-web.github.io/docs/language-reference/keywords/dyn
+
+<RefHeader kind="Keyword · Modifier" status="language.final-syntax" />
+
+## Syntax
+
+```ara
+fn logAll(writer: *const dyn Writer, allocator: *dyn Allocator) void { ... }
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">`dyn` is always written explicitly at the erasure site (`*const dyn Interface` or `*dyn Interface`). Generic bounds (`T: Interface`) use static monomorphization and never erase implicitly.</Rule>
+  <Rule n="R2">`*const dyn Interface` dispatches read-only methods (`*const Self`) through a witness table; `*dyn Interface` allows `*Self` mutating methods.</Rule>
+  <Rule n="R3">Generic methods declared on an `interface` monomorphize when the concrete type is known or infer type arguments at a `dyn` call site when expressible (**A3012** when inference cannot determine a generic argument through `dyn`).</Rule>
+</Rules>
+
+<Related>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/interface">interface</RelatedLink>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/trait">trait</RelatedLink>
+  <RelatedLink kind="Learn" href="/docs/guide/interfaces">Interfaces</RelatedLink>
+</Related>
+
+---
+
 # enum
 Source: https://sog-web.github.io/docs/language-reference/keywords/enum
 
@@ -78690,6 +78880,36 @@ pub fn main() u8 {
   <RelatedLink kind="Learn" href="/docs/guide/extensions">Type extensions</RelatedLink>
   <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/impl">impl</RelatedLink>
   <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/pub">pub and private</RelatedLink>
+</Related>
+
+---
+
+# extern
+Source: https://sog-web.github.io/docs/language-reference/keywords/extern
+
+<RefHeader kind="Keyword · Modifier" status="language.final-syntax" />
+
+## Syntax
+
+```ara
+const CPoint = extern struct {
+    x: c_int,
+    y: c_int,
+};
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">`extern struct` guarantees the target C ABI layout (field order, natural alignment, and tail padding), matching C `struct` declarations.</Rule>
+  <Rule n="R2">Use `extern struct` whenever an Ara struct is passed by value or pointer across a C header or `export(.c)` boundary. Plain `struct` layout is compiler-private and not ABI-stable.</Rule>
+  <Rule n="R3">Fields of an `extern struct` must themselves have C-ABI-compatible types.</Rule>
+</Rules>
+
+<Related>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/struct">struct</RelatedLink>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/packed">packed</RelatedLink>
+  <RelatedLink kind="Learn" href="/docs/guide/c-interop-layout">Types, layout and ABI</RelatedLink>
 </Related>
 
 ---
@@ -79889,6 +80109,45 @@ pub fn main() u8 {
 
 ---
 
+# open
+Source: https://sog-web.github.io/docs/language-reference/keywords/open
+
+<RefHeader kind="Keyword · Modifier" status="language.final-syntax" />
+
+## Syntax
+
+```ara
+const Base = open struct {
+    const Self = @This();
+    id: u32,
+
+    virtual fn label(self: *const Self) []const u8 {
+        return "base";
+    }
+};
+
+const Derived = struct(Base) {
+    const Self = @This();
+    extra: u8,
+};
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">`open` modifies a `struct` declaration (`open struct { ... }`) so other structs can list it as a base in `struct(Base)`.</Rule>
+  <Rule n="R2">Inheriting from a struct that is not `open` is rejected with **A3026**.</Rule>
+  <Rule n="R3">Only an `open struct` may declare `virtual fn` methods. Derived structs override them with `override fn` (and may seal them with `override final fn`).</Rule>
+</Rules>
+
+<Related>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/struct">struct</RelatedLink>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/virtual">virtual / override / final</RelatedLink>
+  <RelatedLink kind="Learn" href="/docs/guide/generics-and-inheritance">Generics and inheritance</RelatedLink>
+</Related>
+
+---
+
 # orelse
 Source: https://sog-web.github.io/docs/language-reference/keywords/orelse
 
@@ -79949,6 +80208,64 @@ pub fn main() u8 {
   <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/try">try / catch</RelatedLink>
   <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/guard">guard</RelatedLink>
   <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/literals">true, false, null</RelatedLink>
+</Related>
+
+---
+
+# packed
+Source: https://sog-web.github.io/docs/language-reference/keywords/packed
+
+<RefHeader kind="Keyword · Modifier" status="language.final-syntax" />
+
+## Syntax
+
+```ara
+const PacketHeader = packed struct {
+    version: u8,
+    flags: u8,
+    length: u16,
+};
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">`packed struct` lays out fields sequentially at byte boundaries with no interior padding and no tail padding, matching C `__attribute__((packed))` / `#pragma pack(1)`.</Rule>
+  <Rule n="R2">A `packed struct` has ABI alignment `1`. `@sizeOf`, `@alignOf`, field offsets, and emitted LLVM `<{ ... }>` records agree across reflection and codegen.</Rule>
+  <Rule n="R3">Because Ara does not have sub-byte integer types, `packed` performs byte-level packing rather than bit-field packing; C bit-fields come from `.h` imports.</Rule>
+</Rules>
+
+<Related>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/struct">struct</RelatedLink>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/extern">extern</RelatedLink>
+  <RelatedLink kind="Learn" href="/docs/guide/c-interop-layout">Types, layout and ABI</RelatedLink>
+</Related>
+
+---
+
+# private
+Source: https://sog-web.github.io/docs/language-reference/keywords/private
+
+<RefHeader kind="Keyword · Visibility" status="language.final-syntax" />
+
+## Syntax
+
+```ara
+private const helper_limit: usize = 64;
+
+private fn internalHelper() void { ... }
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">`private` explicitly marks a top-level or member declaration as visible only within its declaring module.</Rule>
+  <Rule n="R2">By default, unannotated declarations are module-private; `pub` exports a declaration to importing modules and packages.</Rule>
+</Rules>
+
+<Related>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/pub">pub</RelatedLink>
+  <RelatedLink kind="Reference" href="/docs/language-reference/surface">Language Surface</RelatedLink>
 </Related>
 
 ---
@@ -81167,6 +81484,32 @@ pub fn main() u8 {
 
 ---
 
+# unchecked
+Source: https://sog-web.github.io/docs/language-reference/keywords/unchecked
+
+<RefHeader kind="Keyword · Capability" status="language.final-syntax" />
+
+## Syntax
+
+```ara
+// Reserved capability keyword in the Ara 1.0 lexical surface;
+// low-level safety escapes use `trust { ... }`, `trust fn`, and raw pointers.
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">`unchecked` is a reserved keyword in the compiler lexer (`compiler/lexer/tokens.zig`) and listed in the [surface inventory](/docs/language-reference/surface#keywords).</Rule>
+  <Rule n="R2">In current Ara 1.0 code, explicit safety escapes (raw-pointer adoption via `@ptrFromInt`, `@forget`, and inline `asm`) are gated by [`trust`](/docs/language-reference/keywords/trust) rather than `unchecked`.</Rule>
+</Rules>
+
+<Related>
+  <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/trust">trust</RelatedLink>
+  <RelatedLink kind="Learn" href="/docs/guide/memory/trust-and-raw">Trust and raw pointers</RelatedLink>
+</Related>
+
+---
+
 # union
 Source: https://sog-web.github.io/docs/language-reference/keywords/union
 
@@ -81885,6 +82228,74 @@ pointer-to-node bookkeeping themselves.
 
 ---
 
+# Compile-Time Reflection (`reflect`)
+Source: https://sog-web.github.io/docs/language-reference/reflect
+
+# Compile-Time Reflection (`reflect`)
+
+`reflect` is a built-in compile-time namespace for inspecting types and generating
+per-field or per-case code with `comptime if` and `comptime for`. Every query
+folds during semantic analysis with zero runtime metadata by default.
+
+<Status id="language.compile-time" />
+
+## Query inventory
+
+| Query | Result | Operands / Notes |
+| --- | --- | --- |
+| `reflect.kind(T)` | `[]const u8` | Kind tag string (`"struct"`, `"enum"`, `"union"`, `"void"`, etc.) |
+| `reflect.name(T)` | `[]const u8` | Display name of `T` |
+| `reflect.signed(T)` | `bool` | `true` for signed scalar types (`i8`..`i128`, `isize`, floats) |
+| `reflect.byte_slice(T)` | `bool` | `true` for `[]u8`, `[]const u8`, `[:0]u8`, `[:0]const u8` |
+| `reflect.field_count(T)` | `usize` | User-declared field count for a struct (`0` for non-structs) |
+| `reflect.fields(T)` | slice of field descriptors | Struct/tuple descriptors with `.name`, `.size`, `.alignment`, `.offset`, `.is_secret` |
+| `reflect.enum_cases(T)` | slice of case descriptors | Enum descriptors with `.name`, `.tag` |
+| `reflect.union_cases(T)` | slice of case descriptors | Union descriptors with `.name`, `.tag`, `.size`, `.alignment` |
+| `reflect.implements(T, Contract)` | `bool` | `true` if `T` has an `impl` witness for `interface` `Contract` |
+| `reflect.is_secret(T)` | `bool` | `true` if `T` is a struct marked `@(secret)` |
+| `reflect.len(T)` | `usize` | Element count of a tuple type (`A3064` for non-tuples) |
+| `reflect.elem_type(T, i)` | `type` | Element `type` at compile-time index `i` of a tuple (`A3064` if non-tuple or out of range) |
+
+## Rules
+
+<Rules>
+  <Rule n="R1">Every `reflect.*` query requires a compile-time `type` argument (incomplete/unsized types by value are rejected).</Rule>
+  <Rule n="R2">`reflect.fields(T)` excludes compiler-synthesized base/closure fields and reflects user-declared fields in source order, respecting `@(secret)` via `.is_secret`.</Rule>
+  <Rule n="R3">Tuple element types are compile-time-only values and cannot be stored in runtime field descriptors; use `reflect.len(T)` and `reflect.elem_type(T, i)` inside `comptime for (0..reflect.len(T))` to inspect tuples.</Rule>
+  <Rule n="R4">`reflect.implements(T, Contract)` requires `Contract` to name an `interface` (**A3009** otherwise).</Rule>
+</Rules>
+
+## Example: walking fields and checking tuple elements
+
+```ara
+const Point = struct {
+    x: i32,
+    y: i32,
+};
+
+fn fieldCount(comptime T: type) usize {
+    var count: usize = 0;
+    comptime for (reflect.fields(T)) |_field| {
+        count = count + 1;
+    }
+    return count;
+}
+
+fn firstTupleSize(comptime Pair: type) usize {
+    const First = reflect.elem_type(Pair, 0);
+    return @sizeOf(First);
+}
+```
+
+## Related
+
+- [Compile-time evaluation guide](/docs/guide/comptime)
+- [Tuples](/docs/language-reference/types/tuples)
+- [`@sizeOf` / `@alignOf` / `@typeName` / `@typeInfo`](/docs/language-reference/builtins/sizeof)
+- [`@(secret)`](/docs/language-reference/attributes/secret)
+
+---
+
 # Language Surface
 Source: https://sog-web.github.io/docs/language-reference/surface
 
@@ -82140,6 +82551,17 @@ The pre-cutover named containers, `import name;`/`#import`, `match`, and the old
 loop binders were removed by the Ara 1.0 hard cutover. They are not keywords,
 are not accepted by the parser, and are not compatibility aliases; the check
 fails if any of them reappears in the tables above.
+
+
+## Ambient `context`
+
+Hosted programs that include `runtime.process` expose an implicit read-only
+`context: *const App` binding inside functions that reach for `context` (for
+example `context.allocator`, `context.console`, `context.clock`, `context.io`)
+or transitively call functions that do. `fn main(app: *process.App)` receives
+the mutable startup bundle directly while also binding `context`. See
+[Ambient Context](/docs/language-reference/ambient-context) for propagation,
+`Io.async`/`Io.concurrent` snapshotting, and C/thread `A3051` restrictions.
 
 
 ## Test declaration roots

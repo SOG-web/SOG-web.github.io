@@ -80,6 +80,7 @@
 ### Reference
 
 - [Language Reference](https://sog-web.github.io/docs/language-reference): Normative language reference for the committed Ara 1.0 surface, plus pointers to the overview and guide.
+- [Ambient Context (`context`)](https://sog-web.github.io/docs/language-reference/ambient-context): How hosted programs implicitly propagate read-only `process.App` capabilities (`context.allocator`, `context.console`, `context.clock`, `context.io`, and friends) without manual parameter threading.
 - [Concurrency Safety — Send, Sync, and localAsync](https://sog-web.github.io/docs/language-reference/concurrency-safety): Compiler-known auto traits Send and Sync, negative and trusted implementations, scoped task borrows, and same-thread localAsync.
 - [Contracts and Refinements](https://sog-web.github.io/docs/language-reference/contracts-and-refinements): Parameter constraints, named refinements with fallible validators, the canonical R.new constructor, and contextual construction.
 - [Effects and Capabilities](https://sog-web.github.io/docs/language-reference/effects): Effect rows and the @effects(...) attribute — direction, opt-in status, and the interaction with capability checks.
@@ -87,6 +88,7 @@
 - [Native Strings](https://sog-web.github.io/docs/language-reference/native-strings): Ara 1.0 text, bytes, ownership, and C-string types — str, String, char, CStr, and CString.
 - [Operators](https://sog-web.github.io/docs/language-reference/operators): Every operator, its precedence, and how it groups, from the parser's own table.
 - [Recursive value types](https://sog-web.github.io/docs/language-reference/recursive-types): Owning recursive slices are the sanctioned owner-coupled form for DOM-style trees; intrusive self-referential pointers stay rejected.
+- [Compile-Time Reflection (`reflect`)](https://sog-web.github.io/docs/language-reference/reflect): Inspect types, fields, enum/union cases, contract conformance, secrets, and tuple elements at compile time.
 - [Language Surface](https://sog-web.github.io/docs/language-reference/surface): The committed Ara 1.0 lexical surface — keywords, declaration attributes, and the forms the parser accepts.
 - [Syntax overview](https://sog-web.github.io/docs/language-reference/syntax-overview): The canonical Ara 1.0 surface and the normative semantic rules behind it, on one page.
 - [Diagnostics Reference](https://sog-web.github.io/docs/language-reference/diagnostics): Stable diagnostic codes generated from the compiler Code registry.
@@ -433,6 +435,7 @@
 - [@ptrCast / @ptrFromInt / @intFromPtr / @alignCast](https://sog-web.github.io/docs/language-reference/builtins/ptrcast): Reinterpret a pointer, turn it into an address and back, or assert its alignment.
 - [@returnAddress / @frameAddress / @wasmMemoryGrow](https://sog-web.github.io/docs/language-reference/builtins/returnaddress): Platform primitives for stack inspection and WebAssembly memory.
 - [@sizeOf / @alignOf / @typeName / @typeInfo](https://sog-web.github.io/docs/language-reference/builtins/sizeof): Ask the compiler about a type at compile time.
+- [@src](https://sog-web.github.io/docs/language-reference/builtins/src): Capture the file path, line, and column of a source location at compile time.
 - [@tagName / @activeTag / @payload / @enumFromInt](https://sog-web.github.io/docs/language-reference/builtins/tagname): Read the active case of an enum or tagged union, and build an enum from its tag.
 - [@This](https://sog-web.github.io/docs/language-reference/builtins/this): Name the innermost enclosing container type.
 - [@TypeOf / @field](https://sog-web.github.io/docs/language-reference/builtins/typeof): Get the type of an expression, and read a struct field by a compile-time name.
@@ -446,9 +449,11 @@
 - [const / var](https://sog-web.github.io/docs/language-reference/keywords/const): Bind a name to a value that cannot change (const) or can change (var).
 - [defer / errdefer](https://sog-web.github.io/docs/language-reference/keywords/defer): Schedule a cleanup expression to run when the enclosing scope exits.
 - [drop / drop fn](https://sog-web.github.io/docs/language-reference/keywords/drop): Run a value's cleanup now with drop, or declare the cleanup a type runs with drop fn.
+- [dyn](https://sog-web.github.io/docs/language-reference/keywords/dyn): Opt into explicit runtime erasure through an interface fat pointer.
 - [enum](https://sog-web.github.io/docs/language-reference/keywords/enum): Declare a type whose values are one of a fixed list of named cases.
 - [error](https://sog-web.github.io/docs/language-reference/keywords/error): Declare a named set of failure cases, and combine sets from other sets.
 - [extend](https://sog-web.github.io/docs/language-reference/keywords/extend): Add methods to an existing type, or to every type that satisfies a contract.
+- [extern](https://sog-web.github.io/docs/language-reference/keywords/extern): Declare a struct with guaranteed C-ABI field layout.
 - [fn](https://sog-web.github.io/docs/language-reference/keywords/fn): Declare a function, a method, or a compile-time type factory.
 - [for](https://sog-web.github.io/docs/language-reference/keywords/for): Visit every item of a range, array, slice, or iterator.
 - [forget](https://sog-web.github.io/docs/language-reference/keywords/forget): Take a value out of the compiler's cleanup tracking, so its drop never runs.
@@ -460,7 +465,10 @@
 - [true / false / null](https://sog-web.github.io/docs/language-reference/keywords/literals): The boolean literals and the absent value of an optional.
 - [loop](https://sog-web.github.io/docs/language-reference/keywords/loop): Repeat a block until a break, and optionally hand a value out of the loop.
 - [move / mut](https://sog-web.github.io/docs/language-reference/keywords/move): Hand over ownership with move, or lend a value for writing with mut.
+- [open](https://sog-web.github.io/docs/language-reference/keywords/open): Allow a struct to be inherited from by derived structs.
 - [orelse](https://sog-web.github.io/docs/language-reference/keywords/orelse): Use a fallback when an optional is null.
+- [packed](https://sog-web.github.io/docs/language-reference/keywords/packed): Byte-packed struct layout with alignment 1 and no interior or tail padding.
+- [private](https://sog-web.github.io/docs/language-reference/keywords/private): Restrict a declaration to its owning module.
 - [pub / private](https://sog-web.github.io/docs/language-reference/keywords/pub): Control which declarations other modules can see.
 - [refine](https://sog-web.github.io/docs/language-reference/keywords/refine): Declare a named type that is a base type plus a validated condition, built through a fallible constructor.
 - [return](https://sog-web.github.io/docs/language-reference/keywords/return): Leave the current function, giving back a value if the function has one.
@@ -472,6 +480,7 @@
 - [trust / unchecked](https://sog-web.github.io/docs/language-reference/keywords/trust): Take responsibility for code the compiler cannot prove safe, and opt a pointer out of provenance checks.
 - [try / catch](https://sog-web.github.io/docs/language-reference/keywords/try): Forward an error to your caller with try, or handle it on the spot with catch.
 - [type](https://sog-web.github.io/docs/language-reference/keywords/type): The type of types. Use it for compile-time parameters, inline binders, and bound sets.
+- [unchecked](https://sog-web.github.io/docs/language-reference/keywords/unchecked): Explicit keyword reserved for unchecked low-level operations.
 - [union](https://sog-web.github.io/docs/language-reference/keywords/union): Declare a type whose value is one of several cases, each with its own payload.
 - [virtual / override / final](https://sog-web.github.io/docs/language-reference/keywords/virtual): Declare methods that a derived struct can replace, and call them through a base pointer.
 - [where](https://sog-web.github.io/docs/language-reference/keywords/where): Attach a condition to a parameter or a type, checked at the call or at construction.

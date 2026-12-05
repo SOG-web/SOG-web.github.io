@@ -342,6 +342,7 @@
   <url><loc>https://sog-web.github.io/docs/guide/structs-and-methods</loc></url>
   <url><loc>https://sog-web.github.io/docs/guide/targets</loc></url>
   <url><loc>https://sog-web.github.io/docs/guide</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/ambient-context</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/attributes/c-handle</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/attributes/effects</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/attributes/may-reallocate</loc></url>
@@ -361,6 +362,7 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/ptrcast</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/returnaddress</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/sizeof</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/builtins/src</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/tagname</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/this</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/typeof</loc></url>
@@ -379,9 +381,11 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/const</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/defer</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/drop</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/keywords/dyn</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/enum</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/error</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/extend</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/keywords/extern</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/fn</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/for</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/forget</loc></url>
@@ -393,7 +397,10 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/literals</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/loop</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/move</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/keywords/open</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/orelse</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/keywords/packed</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/keywords/private</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/pub</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/refine</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/return</loc></url>
@@ -405,6 +412,7 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/trust</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/try</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/type</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/keywords/unchecked</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/union</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/virtual</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/keywords/where</loc></url>
@@ -412,6 +420,7 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/native-strings</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/operators</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/recursive-types</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/reflect</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/surface</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/syntax-overview</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/types/arrays</loc></url>

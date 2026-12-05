@@ -216,7 +216,7 @@ Host facts live next to these: `pid`, `ppid`, `uid`, `gid`, `homeDir`, `tempDir`
 
 The `sys_*` fields next to them (`sys_console`, `sys_clock`, ...) hold the concrete OS-backed implementations. You rarely touch them.
 
-Only `main` receives the `*App`. Every other function reaches the same capabilities through accessors, with no extra parameter: `process.allocator()`, `process.console()`, `process.clock()`, `process.random()`, `process.environment()`, `process.fs()`, `process.spawner()`, `process.io()`, `process.logger()`, and `process.current()` for the whole `*const App`. Behind the scenes every function inherits a hidden read-only `context` pointing at the `App`.
+Only `main` receives the `*App`. Every other function reaches the same capabilities through accessors, with no extra parameter: `process.allocator()`, `process.console()`, `process.clock()`, `process.random()`, `process.environment()`, `process.fs()`, `process.spawner()`, `process.io()`, `process.logger()`, and `process.current()` for the whole `*const App`. Behind the scenes every function that uses them inherits a hidden read-only `context` pointing at the `App`, so code can also read `context.allocator`, `context.console`, `context.clock`, and the rest directly (see [Ambient Context](/docs/language-reference/ambient-context)).
 
 ```ara
 const process = @import("runtime.process");

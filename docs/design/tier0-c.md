@@ -11,7 +11,7 @@ port is not justified. The machine-readable inventory is
 tools/check_tier0_c.py` (`zig build test-tier0-c`) is the gate.
 
 Monocypher is **not** Tier-0 — it was removed with the crypto port. mbedTLS
-remains only for [`std.net.tls`](/docs/api/std/crypto.mdx)).
+remains only for [`std.net.tls`](/docs/api/std/crypto)).
 
 ## What stays
 

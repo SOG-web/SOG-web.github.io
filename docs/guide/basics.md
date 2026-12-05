@@ -49,7 +49,8 @@ integer". The `u8` is a *type*: it says what kind of value this is and how big i
 exit status is one byte, so `u8` fits it.
 
 `main` takes no parameters, or a single `app: *process.App` (see the
-[runtime lifecycle](/docs/api/runtime/lifecycle)). Its return type decides the exit status:
+[runtime lifecycle](/docs/api/runtime/lifecycle) and
+[Ambient Context](/docs/language-reference/ambient-context) for `context.*` capability injection). Its return type decides the exit status:
 
 | Return type | Exit status |
 | --- | --- |

@@ -261,6 +261,17 @@ are not accepted by the parser, and are not compatibility aliases; the check
 fails if any of them reappears in the tables above.
 
 
+## Ambient `context`
+
+Hosted programs that include `runtime.process` expose an implicit read-only
+`context: *const App` binding inside functions that reach for `context` (for
+example `context.allocator`, `context.console`, `context.clock`, `context.io`)
+or transitively call functions that do. `fn main(app: *process.App)` receives
+the mutable startup bundle directly while also binding `context`. See
+[Ambient Context](/docs/language-reference/ambient-context) for propagation,
+`Io.async`/`Io.concurrent` snapshotting, and C/thread `A3051` restrictions.
+
+
 ## Test declaration roots
 
 A `test` declaration belongs to the selected source container. Tests in imported
