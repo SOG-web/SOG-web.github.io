@@ -1,0 +1,374 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLA-505: ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack — Ara</title><link href="/favicon.ico" rel="icon" type="image/x-icon"><style>@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold";src:local("Times New Roman Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:119.7363%;ascent-override:81.6795%;descent-override:21.2968%;line-gap-override:0%;}:root{--blume-ff-fraunces:Fraunces-40e6ed03c17737c8,"Fraunces-40e6ed03c17737c8 fallback: Times New Roman","Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold",ui-serif,Georgia,serif;}</style><style>@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.3996%;ascent-override:115.3685%;descent-override:32.4677%;line-gap-override:0%;}:root{--blume-ff-manrope:Manrope-66d47a164e636fcb,"Manrope-66d47a164e636fcb fallback: Arial","Manrope-66d47a164e636fcb fallback: Arial Bold",ui-sans-serif,system-ui,sans-serif;}</style><link rel="preload" href="/_astro/fonts/ec7e638c79002668.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}:root{--blume-ff-geist-mono:"Geist Mono-a9fbc1beac0ead21","Geist Mono-a9fbc1beac0ead21 fallback: Courier New",ui-monospace,"SF Mono",Menlo,monospace;}</style><link rel="preload" href="/_astro/fonts/d61699fd0c85cd5a.woff2" as="font" type="font/woff2" crossorigin><link href="https://sog-web.github.io/issues/OLA-505" rel="canonical"><meta content="Ara is a Zig-shaped language and araba-lsp already implements the RFC 0010 bootstrap protocol surface (14 goldens; call/type hierarchy, CodeLens, semantic tokens, inspectors). The remaining gap is architecture and depth, not protocol methods: tools/language_server/main.zig is 4458 lines, analysis.zig is 3955 lines, requests do whole-file work, and navigation still falls back to name matching (see OLA-442/OLA-443 for…" name="description"><meta content="website" property="og:type"><meta content="Ara" property="og:site_name"><meta content="OLA-505: ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack — Ara" property="og:title"><meta content="Ara is a Zig-shaped language and araba-lsp already implements the RFC 0010 bootstrap protocol surface (14 goldens; call/type hierarchy, CodeLens, semantic tokens, inspectors). The remaining gap is architecture and depth, not protocol methods: tools/language_server/main.zig is 4458 lines, analysis.zig is 3955 lines, requests do whole-file work, and navigation still falls back to name matching (see OLA-442/OLA-443 for…" property="og:description"><meta content="https://sog-web.github.io/issues/OLA-505" property="og:url"><meta content="https://sog-web.github.io/og/issues/OLA-505.png" property="og:image"><meta content="image/png" property="og:image:type"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="OLA-505: ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack — Ara" property="og:image:alt"><meta content="https://sog-web.github.io/og/issues/OLA-505.png" name="twitter:image"><meta content="OLA-505: ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack — Ara" name="twitter:image:alt"><meta content="summary_large_image" name="twitter:card"><meta content="OLA-505: ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack — Ara" name="twitter:title"><meta content="Ara is a Zig-shaped language and araba-lsp already implements the RFC 0010 bootstrap protocol surface (14 goldens; call/type hierarchy, CodeLens, semantic tokens, inspectors). The remaining gap is architecture and depth, not protocol methods: tools/language_server/main.zig is 4458 lines, analysis.zig is 3955 lines, requests do whole-file work, and navigation still falls back to name matching (see OLA-442/OLA-443 for…" name="twitter:description"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://sog-web.github.io#website","@type":"WebSite","name":"Ara","url":"https://sog-web.github.io"},{"@id":"https://sog-web.github.io/issues/OLA-505#page","@type":"TechArticle","headline":"OLA-505: ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack — Ara","inLanguage":"en","name":"OLA-505: ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack — Ara","url":"https://sog-web.github.io/issues/OLA-505","description":"Ara is a Zig-shaped language and araba-lsp already implements the RFC 0010 bootstrap protocol surface (14 goldens; call/type hierarchy, CodeLens, semantic tokens, inspectors). The remaining gap is architecture and depth, not protocol methods: tools/language_server/main.zig is 4458 lines, analysis.zig is 3955 lines, requests do whole-file work, and navigation still falls back to name matching (see OLA-442/OLA-443 for…","isPartOf":{"@id":"https://sog-web.github.io#website"}}]}</script><script data-mode="light">(()=>{const m=document.currentScript?.dataset.mode??"system";const s=localStorage.getItem("blume-theme");const sys=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=s??(m==="system"?sys:m);})();</script><link rel="stylesheet" href="/_astro/blog.aLega1By.css"><link rel="stylesheet" href="/_astro/WebMcp.CuRppyLV.css"><link rel="stylesheet" href="/_astro/issues.CqdVW2VQ.css"><script type="module" src="/_astro/page.LAbJoB63.js"></script></head><body class="bg-background font-sans text-foreground antialiased"><a class="absolute start-[-999px] top-0 z-[100] bg-accent px-4 py-2 text-accent-foreground focus:start-0" href="#blume-content">Skip to content</a><header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur md:px-6" data-blume-header><button aria-label="Toggle navigation" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden" data-blume-nav-toggle type="button"><svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"/></svg></button><a class="inline-flex min-w-0 items-center gap-2 font-semibold text-base text-foreground" href="/"><img alt="Ara" class="h-5 w-auto shrink-0" src="/ara-sunbird-logo-dark.png"><span class="truncate">Ara</span></a><nav aria-label="Sections" class="hidden gap-1 lg:flex"><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/docs">Docs</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/blog">Blog</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a><a aria-current="page" class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/issues">Issues</a></nav><div class="flex-1"></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.Cn00B-sT.js"></script><blume-search class="contents" data-i18n-all="All" data-i18n-ask="Ask AI" data-i18n-ask-hint="Get an instant answer from AI" data-i18n-dev="Search is available in the production build." data-i18n-empty="No results found." data-i18n-error="Something went wrong. Please try again." data-i18n-popular="Popular" data-i18n-results="Results"><button aria-label="Search" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-muted-foreground text-sm transition-colors hover:border-foreground hover:text-foreground lg:min-w-40" data-blume-search-open type="button"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><span class="flex-1 text-start max-lg:hidden">Search</span><kbd class="font-mono text-[0.7rem] max-lg:hidden" data-blume-search-kbd>⌘K</kbd></button><dialog aria-label="Search docs" class="mx-auto mt-[8vh] mb-auto h-[min(480px,90dvh)] w-[min(62.5rem,94vw)] flex-col overflow-hidden rounded-blume border border-border bg-background/80 p-0 text-foreground shadow-2xl outline-none backdrop-blur-xl backdrop:bg-black/30 open:flex sm:mt-auto" data-blume-search-dialog><div class="flex items-center gap-2.5 border-border border-b px-4 py-3 text-muted-foreground"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><input aria-autocomplete="list" aria-controls="blume-search-listbox" aria-expanded="false" aria-label="Search docs" autocomplete="off" class="flex-1 border-0 bg-transparent text-foreground text-sm pointer-coarse:text-base focus:outline-none [&amp;::-webkit-search-cancel-button]:appearance-none" data-blume-search-input placeholder="Search documentation…" role="combobox" type="search"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.7rem]">Esc</kbd></div><div class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]" data-blume-search-grid><div class="flex min-h-0 flex-col md:border-border md:border-e"><div class="flex flex-wrap gap-1.5 border-border border-b px-3 py-2" data-blume-search-filters hidden></div><div aria-label="Search docs" class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2" data-blume-search-results id="blume-search-listbox" role="listbox"></div><p class="m-0 px-4 py-6 text-center text-muted-foreground text-sm" data-blume-search-message hidden></p></div><div class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block" data-blume-search-preview></div></div><div class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"><span></span><div class="flex items-center gap-3"><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↑</kbd><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↓</kbd>navigate</span><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↵</kbd>open</span><span class="flex items-center gap-1 max-md:hidden"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]" data-blume-search-preview-kbd>⌘J</kbd>preview</span></div></div></dialog><script data-blume-search-popular type="application/json">[{"label":"Docs","route":"/docs"},{"label":"Feature status","route":"/docs/status"},{"label":"Install & first program","route":"/docs/guide/quickstart"},{"label":"Tour","route":"/docs/start/tour"},{"label":"From Zig","route":"/docs/start/from-zig"},{"label":"From Rust","route":"/docs/start/from-rust"}]</script></blume-search><div class="flex items-center gap-2"><a aria-label="GitHub repository" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" href="https://github.com/SOG-web/araba" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 16 16" width="18" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"/></svg></a><button aria-label="Toggle color theme" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" data-blume-theme-toggle type="button"><span class="inline-flex dark:hidden"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g></svg></span><span class="hidden dark:inline-flex"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></span></button></div></header><script>(()=>{const dr=()=>{const h=document.querySelector("[data-blume-header]");if(h){document.documentElement.style.setProperty("--blume-drawer-top",h.getBoundingClientRect().bottom+"px");}};document.addEventListener("click",(e)=>{const t=e.target.closest("[data-blume-theme-toggle]");if(t){const d=document.documentElement;const next=d.dataset.theme==="dark"?"light":"dark";const s=document.createElement("style");s.appendChild(document.createTextNode("*,*::before,*::after{transition:none!important}"));document.head.appendChild(s);d.dataset.theme=next;localStorage.setItem("blume-theme",next);window.getComputedStyle(d).opacity;setTimeout(()=>document.head.removeChild(s),1);}const n=e.target.closest("[data-blume-nav-toggle]");if(n){const d=document.documentElement;const open=d.toggleAttribute("data-blume-nav-open");if(open){dr();}d.style.overflow=open?"hidden":"";}const b=e.target.closest("[data-blume-banner-dismiss]");if(b){const bar=b.closest("[data-blume-banner]");const k=bar&&bar.getAttribute("data-banner-key");if(k){localStorage.setItem("blume-banner:"+k,"1");}document.documentElement.setAttribute("data-blume-banner-hidden","");requestAnimationFrame(dr);}});addEventListener("resize",()=>{const d=document.documentElement;if(!d.hasAttribute("data-blume-nav-open")){return;}if(matchMedia("(min-width:64rem)").matches){d.removeAttribute("data-blume-nav-open");d.style.overflow="";}else{dr();}});})();</script><main id="blume-content"><div class="ara-journal ara-issues"><header class="ara-masthead ara-adire ara-spec-head"><div class="ara-journal-wrap"><a class="ara-spec-back" href="/issues">← Open issues</a><p class="ara-masthead-kicker">OLA-505 <span>·</span> Open <span>·</span> High priority</p><h1>ZLS adaptation program — port ZLS server machinery, config, build runner, and editor tooling into the Araba stack</h1></div></header><main class="ara-journal-wrap ara-journal-body ara-spec-layout"><aside class="ara-spec-meta"><dl><dt>Status</dt><dd><span class="ara-is-badge">Open</span></dd><dt>Milestone</dt><dd>M7 — Tooling / RFC 0010</dd><dt>Labels</dt><dd><span class="ara-is-label">Tooling</span><span class="ara-is-label">Architecture</span></dd><dt>Parent</dt><dd><a href="/issues/OLA-444">OLA-444</a></dd><dt>Related</dt><dd><a class="ara-spec-ref" href="/issues/OLA-442">OLA-442</a><span class="ara-spec-ref is-closed">OLA-443</span><span class="ara-spec-ref is-closed">OLA-446</span><a class="ara-spec-ref" href="/issues/OLA-454">OLA-454</a><span class="ara-spec-ref is-closed">OLA-457</span><a class="ara-spec-ref" href="/issues/OLA-466">OLA-466</a><span class="ara-spec-ref is-closed">OLA-467</span><span class="ara-spec-ref is-closed">OLA-468</span><span class="ara-spec-ref is-closed">OLA-469</span><span class="ara-spec-ref is-closed">OLA-477</span><span class="ara-spec-ref is-closed">OLA-506</span><span class="ara-spec-ref is-closed">OLA-507</span><span class="ara-spec-ref is-closed">OLA-508</span><span class="ara-spec-ref is-closed">OLA-509</span><span class="ara-spec-ref is-closed">OLA-510</span><span class="ara-spec-ref is-closed">OLA-667</span><span class="ara-spec-ref is-closed">OLA-669</span><span class="ara-spec-ref is-closed">OLA-670</span><span class="ara-spec-ref is-closed">OLA-671</span></dd></dl><a class="ara-spec-source" href="https://github.com/SOG-web/araba/blob/master/linear/open/OLA-505.md" target="_blank" rel="noreferrer">View source on GitHub ↗</a></aside><article class="ara-spec-body"><h2 id="context">Context</h2>
+<p>Ara is a Zig-shaped language and <code>araba-lsp</code> already implements the RFC 0010
+bootstrap protocol surface (14 goldens; call/type hierarchy, CodeLens, semantic
+tokens, inspectors). The remaining gap is <strong>architecture and depth</strong>, not protocol
+methods: <code>tools/language_server/main.zig</code> is 4458 lines, <code>analysis.zig</code> is 3955
+lines, requests do whole-file work, and navigation still falls back to name
+matching (see OLA-442/OLA-443 for the concrete gaps).</p>
+<p>ZLS <code>0.16.x</code> is the mature reference implementation of exactly that architecture.
+Both servers use <strong>zigtools/lsp-kit</strong> as their <code>lsp</code> module, and ZLS builds with
+the same Zig 0.16 toolchain as this repository. ZLS source is therefore directly
+portable machinery — with one hard rule: <strong>Araba&#39;s compiler HIR/sema identities
+remain the only source of semantics.</strong> ZLS&#39;s <code>analysis.zig</code>/<code>analyser/</code> is a
+structural template, never a second type system.</p>
+<p>Adapted code is MIT-licensed and must ship attribution (W0/OLA-506).</p>
+<h2 id="reference-checkout-external-never-committed">Reference checkout (external, never committed)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Location</td>
+<td><code>&lt;repo-root&gt;/zls</code> (gitignored via <code>/zls/</code>); on this machine it was built and verified at that path</td>
+</tr>
+<tr>
+<td>Upstream</td>
+<td><code>https://github.com/zigtools/zls</code></td>
+</tr>
+<tr>
+<td>Branch / pin</td>
+<td><code>0.16.x</code> @ <code>3e0d082084be43e36865136a138c1fe2023b33ca</code> (<code>zls 0.16.1-dev.5+3e0d0820</code>, 2026-05-25)</td>
+</tr>
+<tr>
+<td>Toolchain</td>
+<td><code>minimum_zig_version = &quot;0.16.0&quot;</code>; builds with local Zig 0.16.0 (<code>zig build</code> → <code>zig-out/bin/zls</code>, verified)</td>
+</tr>
+<tr>
+<td>License</td>
+<td>MIT, &quot;Copyright (c) ZLS contributors&quot;</td>
+</tr>
+<tr>
+<td>Deps</td>
+<td><code>known_folders</code>, <code>diffz</code>, <code>lsp_kit</code> (<code>b886a2b0d5cee85ecbcc3089b863f7517cc9ff7f</code>), lazy <code>tracy</code></td>
+</tr>
+</tbody></table>
+<p>Policies:</p>
+<ul>
+<li>ZLS source is <strong>donor/reference code</strong>, not a dependency. Nothing from ZLS is
+committed to this repository, added to <code>build.zig.zon</code>, or shipped as a binary.</li>
+<li>Locally verified lsp-kit pins differ: ZLS <code>b886a2b0…</code>, Araba <code>cf0ff08a…</code>
+(<code>lsp_kit-0.1.0-bi_PL8cxDAAxREwBYHZFTGG2xVuzAjgnZPMmwiajkFu0</code> in
+<code>build.zig.zon</code>). W2 reconciles API deltas explicitly — no silent dependency bump.</li>
+<li>Pin updates are deliberate re-pins: review the upstream diff, update the notice
+file, and re-run the ported tests. No automated fork sync.</li>
+</ul>
+<h2 id="module-map-zls-016x-3e0d0820">Module map (ZLS 0.16.x @ <code>3e0d0820</code>)</h2>
+<p>Line counts are for the pinned checkout. &quot;Disposition&quot; states what happens to the
+module; every row maps to a work item that owns the work.</p>
+<table>
+<thead>
+<tr>
+<th>ZLS module</th>
+<th align="right">Lines</th>
+<th>Disposition</th>
+<th>Work item</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>src/main.zig</code></td>
+<td align="right">604</td>
+<td><strong>reference</strong> [2026-09-18]: entry/args/logging/transport shape studied; built on lsp-kit <code>basic_server</code> + this repo&#39;s driver, no code copied</td>
+<td>W2 — OLA-442</td>
+</tr>
+<tr>
+<td><code>src/Server.zig</code></td>
+<td align="right">2029</td>
+<td><strong>reference</strong> [2026-09-18]: loop/dispatch/capability shape studied; the async loop adapts lsp-kit <code>basic_server.run</code>, not ZLS</td>
+<td>W2 — OLA-442</td>
+</tr>
+<tr>
+<td><code>src/features/*.zig</code> (13 handlers)</td>
+<td align="right">8545</td>
+<td>Adapt layout (one file per method) and handler structure; our compiler-backed bodies stay</td>
+<td>W2 — OLA-442 (depth: W4/W5)</td>
+</tr>
+<tr>
+<td><code>src/DocumentStore.zig</code></td>
+<td align="right">2058</td>
+<td>Adapt: open-document lifecycle, snapshots, dependency invalidation; backs onto compiler session/HIR caches</td>
+<td>W2 — OLA-442</td>
+</tr>
+<tr>
+<td><code>src/DocumentScope.zig</code></td>
+<td align="right">1345</td>
+<td><strong>reference</strong> [2026-09-18]: superseded by the compiler ordered-container + use-site identity query (OLA-477/856/891/1261); a parallel LSP scope tree would be the second declaration model this program forbids</td>
+<td>W2 — OLA-442</td>
+</tr>
+<tr>
+<td><code>src/DiagnosticsCollection.zig</code></td>
+<td align="right">647</td>
+<td><strong>landed</strong> [2026-09-18]: tag-separated per-document entries, version gating, stale set, drain-and-publish (<code>ErrorBundle</code> arm not ported)</td>
+<td>W2 — OLA-442</td>
+</tr>
+<tr>
+<td><code>src/analysis.zig</code> + <code>src/analyser/InternPool.zig</code>, <code>string_pool.zig</code></td>
+<td align="right">7015 + 5649</td>
+<td><strong>Template only</strong>: <code>resolveTypeOfNode</code> / <code>resolveFuncProtoOfCallable</code> / self-detection / doc tooltips as design patterns; never ported as semantics</td>
+<td>W2 — OLA-442 (with OLA-446/OLA-477)</td>
+</tr>
+<tr>
+<td><code>src/analyser/completions.zig</code> + <code>src/snippets.zig</code></td>
+<td align="right">468 + 65</td>
+<td>Adapt: completion generation and a final-syntax snippet table</td>
+<td>W4 — OLA-508</td>
+</tr>
+<tr>
+<td><code>src/analyser/segmented_list.zig</code>, <code>degibberish.zig</code>, <code>error_msg.zig</code></td>
+<td align="right">879</td>
+<td>Adapt/rewrite: completion-context structures and prefix filtering</td>
+<td>W4 — OLA-508</td>
+</tr>
+<tr>
+<td><code>src/configuration.zig</code> + <code>src/Config.zig</code></td>
+<td align="right">777 + 84</td>
+<td>Adapt: layered config (<code>ara.json</code> global + workspace, initializationOptions, push/pull)</td>
+<td>W3 — OLA-443</td>
+</tr>
+<tr>
+<td><code>src/build_runner/*</code></td>
+<td align="right">1946</td>
+<td><strong>reference</strong> [2026-09-18]: the in-house <code>tools/language_server/build_runner.zig</code> implements build-on-save against the committed <code>araba build --diagnostic-format=json check</code> contract (OLA-1191 fixed); the ZLS runner/protocol/check helpers are not ported</td>
+<td>W3 — OLA-443</td>
+</tr>
+<tr>
+<td><code>src/BuildAssociatedConfig.zig</code></td>
+<td align="right">42</td>
+<td><strong>skipped</strong> [2026-09-18]: per-build-file options not ported; the runner resolves the nearest <code>araba.aon</code> package and runs its check step</td>
+<td>W3 — OLA-443</td>
+</tr>
+<tr>
+<td><code>src/TrigramStore.zig</code></td>
+<td align="right">694</td>
+<td>Adapt: workspace-symbol fuzzy index over HIR-backed symbol facts</td>
+<td>W5 — OLA-509</td>
+</tr>
+<tr>
+<td><code>src/offsets.zig</code>, <code>src/Uri.zig</code>, <code>src/diff.zig</code></td>
+<td align="right">805 + 578 + 147</td>
+<td>Adapt: byte ↔ UTF-8/UTF-16 position, path ↔ URI, text diff utilities</td>
+<td>W1 — OLA-507</td>
+</tr>
+<tr>
+<td><code>src/testing.zig</code>, <code>tests/context.zig</code>, <code>tests/language_features/</code>, <code>tests/lsp_features/</code>, <code>tests/analysis/</code></td>
+<td align="right">280 + harness</td>
+<td>Adapt: Zig-native feature test harness (complements the Python <code>tests/lsp_protocol</code> goldens)</td>
+<td>W1 — OLA-507</td>
+</tr>
+<tr>
+<td><code>src/ast.zig</code></td>
+<td align="right">1849</td>
+<td>Not ported: patterns only; our AST is compiler-owned and final-syntax</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>schema.json</code> (repo root, not <code>src/</code>)</td>
+<td align="right">131</td>
+<td>Adapt: editor config JSON schema for <code>ara.json</code></td>
+<td>W6 — OLA-510</td>
+</tr>
+<tr>
+<td><code>src/print_ast.zig</code>, <code>src/tracy.zig</code></td>
+<td align="right">949 + 343</td>
+<td>Optional dev instrumentation; not a 1.0 gate</td>
+<td>W7 — optional, unfiled</td>
+</tr>
+<tr>
+<td><code>src/translate_c.zig</code></td>
+<td align="right">301</td>
+<td>Skipped: Araba owns <code>c_frontend</code> and <code>araba translate-c</code></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<h2 id="workstreams">Workstreams</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Scope</th>
+<th>Issue</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>W0</td>
+<td>Provenance: <code>THIRD_PARTY_NOTICES.md</code> with the MIT text and pin, per-file adaptation headers, <code>/zls/</code> ignore, audit</td>
+<td>OLA-506 (blocks all copying)</td>
+</tr>
+<tr>
+<td>W1</td>
+<td>Shared LSP foundation: offsets/URI/diff utilities + Zig-native feature-test harness</td>
+<td>OLA-507</td>
+</tr>
+<tr>
+<td>W2</td>
+<td>Server skeleton, <code>features/</code> split, DocumentStore/DocumentScope, diagnostics bookkeeping, capability negotiation</td>
+<td>OLA-442</td>
+</tr>
+<tr>
+<td>W3</td>
+<td>Layered config, watched-file invalidation, build-on-save runner</td>
+<td>OLA-443</td>
+</tr>
+<tr>
+<td>W4</td>
+<td>Completion depth, final-syntax snippets, <code>willSaveWaitUntil</code> autofix, match-arm fill UI</td>
+<td>OLA-508</td>
+</tr>
+<tr>
+<td>W5</td>
+<td>Workspace symbol index (TrigramStore analog) with invalidation and memory budget</td>
+<td>OLA-509</td>
+</tr>
+<tr>
+<td>W6</td>
+<td>Editor config schema and VS Code/Zed client parity</td>
+<td>OLA-510</td>
+</tr>
+<tr>
+<td>W7</td>
+<td>Optional dev instrumentation (AST dump, profiling)</td>
+<td>unfiled; not a 1.0 gate</td>
+</tr>
+</tbody></table>
+<p>Order: <strong>W0 first</strong> (it blocks every row that copies code) → W1 → W2/W3 → W4/W5/W6.
+W2/W3 may start non-copying scaffolding while their compiler dependencies
+(OLA-446/OLA-454/OLA-468/OLA-469) land, but no ZLS-derived code is committed
+before W0.</p>
+<h2 id="license-plan-mit-compliance">License plan (MIT compliance)</h2>
+<p>MIT requires the copyright and permission notice to accompany copies. Plan:</p>
+<ol>
+<li><code>tools/language_server/THIRD_PARTY_NOTICES.md</code> (committed) contains:<ul>
+<li>the full ZLS MIT license text and <code>Copyright (c) ZLS contributors</code>;</li>
+<li>the pinned commit <code>3e0d082084be43e36865136a138c1fe2023b33ca</code> and upstream URL;</li>
+<li>a ledger mapping each adapted file to its upstream path(s).</li>
+</ul>
+</li>
+<li>Every adapted file carries a header in this form:
+<code>// Portions adapted from ZLS src/&lt;path&gt; @ 3e0d0820 (MIT). See tools/language_server/THIRD_PARTY_NOTICES.md.</code></li>
+<li>Copied non-Zig assets (e.g. a config JSON schema) get attribution in the
+notice file and a comment in the file or its editor README.</li>
+<li><code>/zls/</code> stays gitignored; <code>git status</code> must remain clean with the checkout present.</li>
+<li>Audit: no file containing adapted code lacks a header, and every ledger row
+exists. A small checker (e.g. <code>tools/check_third_party_notices.py</code>) wired into
+an existing gate is desirable but not a blocker; manual grep audit is the minimum.</li>
+<li>This plan is a release-security input to OLA-456.</li>
+</ol>
+<h2 id="non-goals">Non-goals</h2>
+<ul>
+<li>Vendoring ZLS source, forking it, syncing it automatically, or shipping <code>zls</code>.</li>
+<li>Porting <code>analyser/InternPool.zig</code> or any ZLS type/decl resolution as Araba
+semantics; compiler HIR/sema identities (OLA-446/OLA-477) stay authoritative.</li>
+<li>Invoking <code>zig</code> at runtime; the build runner invokes <code>araba build</code> only.</li>
+<li>Zig standard-library tables or Zig-specific build semantics.</li>
+<li>DAP changes — ZLS has no DAP counterpart.</li>
+</ul>
+<h2 id="acceptance">Acceptance</h2>
+<ul>
+<li><input disabled="" type="checkbox"> The reference pin is recorded in <code>tools/language_server/THIRD_PARTY_NOTICES.md</code>; no ZLS source, binary, or artifact is committed; <code>build.zig.zon</code> has no ZLS dependency.</li>
+<li><input disabled="" type="checkbox"> Every module-map row with a disposition is owned by a filed OLA issue; skipped rows state the reason.</li>
+<li><input disabled="" type="checkbox"> W0 lands before any adapted code: notice file + per-file headers + audit.</li>
+<li><input disabled="" type="checkbox"> W2/W3 close OLA-442/OLA-443 acceptance using the mapped ZLS structure (feature split, <code>main.zig</code> under ~800 lines, zero name-equality lookups, build-on-save, watcher invalidation).</li>
+<li><input disabled="" type="checkbox"> W4/W5/W6 close their specs with protocol cases/feature tests; <code>zig build test-lsp</code> green with reviewed goldens.</li>
+<li><input disabled="" type="checkbox"> A review audit confirms no ZLS-derived semantic layer exists: the compiler frontend/HIR/sema is the only source of types, declarations, and ownership facts.</li>
+<li><input disabled="" type="checkbox"> The module map is maintained as a port ledger (ported/adapted/skipped, issue, status) until the program closes.</li>
+</ul>
+<h2 id="implementation-log">Implementation log</h2>
+<h3 id="landed">Landed</h3>
+<ul>
+<li>(2026-09-15) Upstream <code>0.16.x</code> @ <code>3e0d0820</code> cloned to <code>&lt;repo-root&gt;/zls</code>,
+built with local Zig 0.16.0 (<code>zls 0.16.1-dev.5+3e0d0820</code>), and <code>/zls/</code> added
+to <code>.gitignore</code>. Module inventory and line counts above taken from this checkout.</li>
+<li>(2026-09-15) Local issue-hygiene fix: the 8 stale <code>linear/open/</code> duplicates of
+<code>done/</code> specs (OLA-481/487/489/491/493/496/497/498) removed; hygiene green.</li>
+<li>(2026-09-16) W0 landed (OLA-506): <code>tools/language_server/THIRD_PARTY_NOTICES.md</code>
+(MIT text, pin, header template, 44-row port ledger),
+<code>tools/check_third_party_notices.py</code> + <code>zig build test-notices</code> + the
+<code>Third-party notices</code> CI step, and <code>/zls/</code> verified ignored with the pinned
+checkout present. OLA-442/443/507–510 <code>blocked_by</code> cleared. The module map
+above was checked against the pin: the only correction is <code>schema.json</code>
+living at the repository root, not under <code>src/</code>.</li>
+<li>(2026-09-16) Pin drift found while landing W0: the machine&#39;s canonical
+<code>&lt;repo-root&gt;/zls</code> holds <code>0.17.0-dev</code> (<code>lsp_kit d148676a…</code>, no <code>.git</code>), not the
+<code>0.16.x</code> pin (<code>0.16.1-dev</code>, <code>lsp_kit b886a2b0…</code>). The audit now prints a
+non-fatal drift note and skips upstream checks against a mismatched tree;
+making that a hard reviewer gate and reconciling the checkout is OLA-667.</li>
+<li>(2026-09-16) W4 landed (OLA-508): <code>completions/{context,hir_items,match_arms}.zig</code>,
+<code>snippets.zig</code>, and <code>autofix.zig</code> adapt the completion feature/analyser split,
+the snippet table, and the code-action/will-save shape, with all items sourced
+from compiler HIR/sema/SIR facts. Completion now resolves receiver types and
+container members by identity, offers a committed-grammar snippet table, fills
+missing <code>switch</code> arms with <code>SnippetTextEdit</code> placeholders for capable clients,
+and exposes an opt-in <code>willSaveWaitUntil</code> autofix. Ledger rows updated;
+follow-ups filed as OLA-700 (incomplete-buffer identity completion), OLA-701
+(rich pattern/guard fill), OLA-702 (configuration layering).</li>
+<li>(2026-09-18) W1 residual landed (OLA-671): <code>util/diff.zig</code> adapts ZLS
+<code>src/diff.zig</code>&#39;s <code>applyContentChanges</code> (now the <code>textDocument/didChange</code>
+implementation, with the last-whole-document short-circuit) and
+<code>applyTextEdits</code>, with unit tests and the provenance header; the <code>diffz</code>-backed
+<code>edits</code> producer is not ported (no consumer, no new dependency). The donor&#39;s
+non-strict-weak-ordering comparator is corrected to order by start then end.
+Ledger row flipped <code>skipped</code> → <code>landed</code>; OLA-671 moved to <code>linear/done/</code>.</li>
+<li>(2026-09-18) W2 residual landed (OLA-442/OLA-505):
+<code>diagnostics_collection.zig</code> adapts ZLS <code>src/DiagnosticsCollection.zig</code> as a
+per-document, tag-separated collection (<code>.syntax</code> fast tier and <code>.compiler</code>
+full pass; <code>.build</code> reserved for W3) with arena-owned lists, version gating,
+a stale-document set, and <code>popOutdated</code> drain-and-publish. <code>features/ diagnostics.zig</code> now builds into collection-owned arenas; the full pass clears
+the superseded syntax tag; <code>didClose</code> and watched-file deletion clear all tags
+and publish an empty snapshot. The donor&#39;s <code>std.zig.ErrorBundle</code> arm is not
+ported (Araba diagnostics are already <code>lsp.types.Diagnostic</code>). Six native
+tests added.</li>
+<li>(2026-09-18) Ledger disposition reconciliation: the <code>main.zig</code> and <code>server.zig</code>
+rows are <code>reference</code> (the binary follows lsp-kit <code>basic_server</code> and the async
+loop adapts lsp-kit, not ZLS), and <code>document_scope.zig</code> is <code>reference</code>
+(compiler ordered-container + use-site identity, OLA-477/856/891/1261,
+supersedes a parallel LSP scope tree — the program&#39;s explicit non-goal). The
+four build-runner rows stay <code>planned</code>, now with the OLA-1191 blocker recorded.
+Notices ledger: 32 landed, 4 planned, 6 reference, 9 skipped; both checker
+modes green.</li>
+<li>(2026-09-18) Verification for the above: <code>zig build test-lsp</code> (all protocol
+goldens unchanged + native 139/139), <code>zig build test-lsp-native</code>,
+<code>check_third_party_notices.py</code> (default and <code>--require-checkout</code>), and
+<code>check_issue_hygiene.py</code> green.</li>
+<li>(2026-09-18) W7 disposition (supersedes the &quot;four build-runner rows stay
+planned&quot; note above): <code>src/build_runner/*</code> is <code>reference</code> and
+<code>src/BuildAssociatedConfig.zig</code> is <code>skipped</code>. The in-house
+<code>tools/language_server/build_runner.zig</code> covers the W3 build-on-save scope by
+spawning <code>araba build --diagnostic-format=json check</code> (OLA-1191 fixed) and
+publishing through the <code>.build</code> tag; it does not port the ZLS runner wire
+protocol. Ledger now 32 landed, 7 reference, 12 skipped; both checker modes
+green.</li>
+<li>(2026-09-19) W2 residual, branch <code>ola-lsp3</code>: <code>.aon</code> literal-data routing.
+<code>manifest.isLiteralDataPath</code> (any <code>.aon</code>) and <code>manifest.parseLiteralData</code>
+(syntax-only, no schema) join <code>isManifestPath</code>/<code>parse</code>. The LSP routes every
+<code>.aon</code> to a new <code>analyzeLiteralData</code>; only <code>araba.aon</code> applies the manifest
+schema, and completion/hover/link/format/on-type-formatting dispatch on
+<code>isLiteralDataPath</code>. The driver routes <code>araba check &lt;file.aon&gt;</code> and
+<code>araba fmt &lt;file.aon&gt;</code> to the literal-data parser/formatter. Regression
+coverage: Zig-native <code>tests/features/literal_data.zig</code> (4 tests), the
+<code>literal_data_aon</code> protocol golden (valid <code>version.aon</code> = zero diagnostics;
+malformed <code>.aon</code> = A5013), and CLI assertions in <code>tests/snapshots/run.sh</code>.
+No ZLS-derived code; no ledger change (32 landed / 7 reference / 12 skipped).</li>
+<li>(2026-09-19) W2/W3 residual, branch <code>ola-lsp3</code>: resolver C-module flag and
+the C-import invalidation fixture (OLA-443 box 4). <code>analysis.analyzeModules</code>
+now marks C-module inputs <code>c_module = true</code> like <code>compiler/root.zig</code>, so a
+<code>.h</code> import binds to the translated module instead of failing A4001; the
+<code>c_import_invalidation</code> protocol case drives a header edit through
+<code>didChangeWatchedFiles</code> and asserts the importer republishes A4005. Stale
+completion goldens regenerated for additive stdlib modules (<code>log</code>,
+<code>text.template</code>); 342 added lines, none removed.</li>
+</ul>
+<p>Residual (why OLA-505 stays open):</p>
+<ul>
+<li>No ledger row is <code>planned</code>; the port ledger is 32 landed / 7 reference /
+12 skipped and <code>check_third_party_notices.py</code> is green in both modes.</li>
+<li>W2/W3 closure names OLA-442, which is still open. OLA-443 closed on
+2026-09-19 (W4 addendum); W4/W5/W6 (OLA-508/509/510) are done.</li>
+<li><code>test-lsp-native</code> is green; the stale completion goldens were regenerated
+(additive stdlib modules only). The full protocol harness ran with 23 cases:
+20 golden <code>ok</code>, <code>watched_files</code>/<code>c_import_invalidation</code> passed, and the only
+failure was the pre-existing <code>cross_module_hover</code> 120 s timeout under a load
+average near 40 (whole-stdlib analysis).</li>
+</ul>
+</article></main></div></main><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(a,s,c)=>s in a?g(a,s,{enumerable:!0,configurable:!0,writable:!0,value:c}):a[s]=c;var l=(a,s,c)=>w(a,typeof s!="symbol"?s+"":s,c);var E=new Set(["__proto__","constructor","prototype"]);{let a={0:t=>y(t),1:t=>c(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(c(t)),5:t=>new Set(c(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in a?a[p](e):void 0},c=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let r=this.querySelectorAll("astro-slot"),n={},d=this.querySelectorAll("template[data-astro-template]");for(let o of d){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of r){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let i=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(i+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${i}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),r.disconnect(),this.childrenConnectedCallback()},r=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});r.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let r=new URL(e,document.baseURI);return r.searchParams.set("astro-retry",Date.now().toString()),r.toString()}async importWithRetry(e){try{return await import(e)}catch(r){return await new Promise(n=>setTimeout(n,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let r=this.getAttribute("component-url"),n=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:r}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${r}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),r=this.getAttribute("client");if(Astro[r]===void 0){window.addEventListener(`astro:${r}`,()=>this.start(),{once:!0});return}try{await Astro[r](async()=>{let n=this.getAttribute("renderer-url");try{let[d,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),n?this.importWithRetry(n):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=d;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=d[h]}return this.hydrator=u,this.hydrate}catch(d){return this.handleHydrationError(d),()=>{}}},e,this)}catch(n){this.handleHydrationError(n)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="Z4Evtw" prefix="r1" component-url="/_astro/Footer.CtrqrNF6.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;slot&quot;:[0,&quot;footer&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer class="px-4 pt-14 pb-10 sm:px-6" style="background:#0b0c24;color:#ecebf7;border-top:1px solid #252961"><div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><div class="flex items-center gap-3"><img src="/ara-sunbird-logo-dark.png" alt="Ara" class="size-10 object-contain"/><span class="font-(family-name:--ara-serif) text-2xl italic" style="color:#ecebf7">Àràbà Àrà</span></div><p class="mt-4 max-w-xs text-sm leading-6" style="color:#c5c4de">A compiled systems language that grows from what it can prove.</p></div><nav aria-label="Learn"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Learn</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/start/tour" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Start here</a></li><li><a href="/docs/guide/quickstart" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Install &amp; first program</a></li><li><a href="/docs/guide" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">The book</a></li><li><a href="/docs/guide/memory" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Memory</a></li><li><a href="/tutorial" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Tutorial</a></li></ul></nav><nav aria-label="Reference"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Reference</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/language-reference" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Language reference</a></li><li><a href="/docs/language-reference/diagnostics" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Diagnostics</a></li><li><a href="/docs/api" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Standard library</a></li><li><a href="/docs/status" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Feature status</a></li></ul></nav><nav aria-label="Project"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Project</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/blog" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Blog</a></li><li><a href="/roadmap" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Roadmap</a></li><li><a href="https://github.com/SOG-web/araba" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de" target="_blank" rel="noreferrer">GitHub</a></li></ul></nav></div><div class="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 pt-6 text-xs" style="border-top:1px solid #252961;font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);font-size:12px;color:#9a9cc0"><span>© <!-- -->2026<!-- --> The Àràbà Àrà project · MIT License</span><span>àrà · wonder — àràbà · the kapok tree</span></div></footer><!--astro:end--></astro-island><blume-webmcp data-llms="true" data-search="true" hidden="true"></blume-webmcp><script type="module" src="/_astro/WebMcp.astro_astro_type_script_index_0_lang.Dec9vINc.js"></script><aside aria-label="Navigation" class="fixed top-[var(--blume-drawer-top,4rem)] start-0 z-[35] h-[calc(100dvh-var(--blume-drawer-top,4rem))] w-64 max-w-[80vw] -translate-x-[105%] overflow-y-auto border-border border-e bg-background px-5 pt-4 pb-6 transition-transform rtl:translate-x-[105%] [:where([data-blume-nav-open])_&amp;]:translate-x-0! lg:hidden" data-blume-nav-drawer><nav aria-label="Sections"><ul class="m-0 list-none p-0"><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/docs">Docs</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/blog">Blog</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a></li><li><a aria-current="page" class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/issues">Issues</a></li></ul></nav></aside><button aria-label="Close navigation" class="fixed inset-0 z-[30] hidden cursor-pointer border-0 bg-black/40 [:where([data-blume-nav-open])_&amp;]:block lg:hidden" data-blume-nav-toggle type="button"></button><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang._Yx_CdUq.js"></script></body></html>

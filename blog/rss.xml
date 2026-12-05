@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Ara — Blog</title>
+  <link>https://sog-web.github.io</link>
+  <description>A compiled, strongly typed systems language for predictable performance and explicit resource management.</description>
+  <atom:link href="https://sog-web.github.io/blog/rss.xml" rel="self" type="application/rss+xml" />
+  <item>
+    <title>Optimized Observability: Traces, Types, Ownership, and the Heap</title>
+    <link>https://sog-web.github.io/blog/optimized-observability</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/optimized-observability</guid>
+    <description>Ara&#39;s crash traces symbolize optimized and stripped builds through embedded DWARF, the debug adapter steps the desugared forms and reads real composite types, ownership is recorded and read back from a versioned table, allocation sites and a bounded stack walk make a checking allocator possible — that checker now ships as std.mem.safe, and the large-object heap path is measurably 13× faster.</description>
+    <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Packages and Builds: One Package Model, From Identity to Binary</title>
+    <link>https://sog-web.github.io/blog/packages-and-builds</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/packages-and-builds</guid>
+    <description>Ara&#39;s package system separates identity (literal-data .aon files and the araba.aon manifest) from logic (an optional per-package build.ara over a typed, category-safe graph whose generated outputs are importable modules), enforces one version per package, writes and verifies a crash-safe lockfile, publishes exactly what the manifest declares, confines every step with the OS&#39;s own sandbox, extends programs with typed native plugins, and derives a signed, inventoried release from one version identity.</description>
+    <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Ara Swallows C — and the Native Surface Beneath It</title>
+    <link>https://sog-web.github.io/blog/swallowing-c-ergonomics</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/swallowing-c-ergonomics</guid>
+    <description>How Ara treats C as a compiler-supported input — .h-dispatched @import containers configured in build.ara, zero-cost coercions with a one-way boundary, honest layout and ABI at the edge — and how Ara&#39;s own primitives retire C shims for Unicode width, TOML, crypto, and atomics, up through the targets it promoted from unsupported, the C it keeps on purpose, and generated C ABI shims for C++.</description>
+    <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Verification Is Part of the Language</title>
+    <link>https://sog-web.github.io/blog/testing-and-verification</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/testing-and-verification</guid>
+    <description>Ara treats tests, codegen proofs, fuzzing, and sanitizers as first-class gates — in-language test blocks, a differential optimizer harness, IR-shape assertions, hermetic end-to-end cases, coverage-guided fuzzing on the pinned toolchain, UBSan over Ara-generated code, dogfood applications in CI, and a release signing path that runs before it is needed.</description>
+    <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Tooling and Docs: Identity All the Way to the Editor</title>
+    <link>https://sog-web.github.io/blog/tooling-and-docs</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/tooling-and-docs</guid>
+    <description>Stable diagnostic codes, identity-based navigation and completion on incomplete buffers, layered editor configuration with exact invalidation, one format template that selects its sink and is verified by the compiler before it runs, typed log records, secrets that stay redacted through every sink, a make executor that runs custom steps and promoted outputs, and a reference manual generated from typed HIR — one model, applied across the whole toolchain.</description>
+    <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Compiler Architecture: Identity, Incrementality, Cost, and Backends</title>
+    <link>https://sog-web.github.io/blog/compiler-architecture</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/compiler-architecture</guid>
+    <description>Ara keys every semantic fact on stable identity, rebuilds around memoized queries instead of lazy loading, owns its proofs in typed MIR — including the compile-time evaluator and the passes that prune constant branches and elide proven bounds checks — separates optimization level from safety policy, runs a fast baseline backend beside LLVM, and bootstraps a self-hosted compiler against the Zig one as the semantic oracle.</description>
+    <pubDate>Thu, 17 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>The Core Language: One Model from Files to Compile Time</title>
+    <link>https://sog-web.github.io/blog/core-language</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/core-language</guid>
+    <description>Ara builds abstraction, control flow, failure, effects, concurrency, and metaprogramming from one small model: every file is a container, named types are values, generics are functions, sums are tagged unions checked by one exhaustive switch, and a type-erased callable is one type at every arity. What a function may do is an inferred effect set the compiler enforces, tasks are scoped values on an inline, threaded, or evented executor, and compile-time execution is ordinary code run under purity — with reflection intrinsics built to fold and adopted across the library.</description>
+    <pubDate>Thu, 17 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Memory and Ownership: Inferred, Explicit, and Guaranteed</title>
+    <link>https://sog-web.github.io/blog/memory-and-ownership</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/memory-and-ownership</guid>
+    <description>Ara infers pointer provenance instead of asking for lifetime parameters — across reconstructed views, heap owners, recursive owning slices, and package boundaries — tracks initialization per field so a resource can move one field at a time, narrows the escape hatch to raw types with runtime-checked containers as the middle ground, makes cleanup affine or linear by declaration, routes every allocation through an explicit allocator with an arena as the everyday default, and carries the resulting proofs into the optimizer.</description>
+    <pubDate>Thu, 17 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Ara, Rust, Zig, and C++: The Axes We Optimized For</title>
+    <link>https://sog-web.github.io/blog/positioning</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/positioning</guid>
+    <description>A fair comparison on the axes that actually differ — the safety model, explicit cost, C and C++ interop, compile-time behavior, and abstraction — rather than a scoreboard.</description>
+    <pubDate>Thu, 17 Sep 2026 00:00:00 GMT</pubDate>
+  </item>
+  <item>
+    <title>Introducing Ara: Safety You Can Enforce, Performance You Can Measure</title>
+    <link>https://sog-web.github.io/blog/introducing-ara</link>
+    <guid isPermaLink="true">https://sog-web.github.io/blog/introducing-ara</guid>
+    <description>Why we are building Ara — deterministic ownership without lifetime annotations, checked effects that make &#39;no hidden allocation, I/O, or panic&#39; a compiler fact, and a provenance-aware optimizer that turns the safety proof into faster code.</description>
+    <pubDate>Thu, 27 Aug 2026 00:00:00 GMT</pubDate>
+  </item>
+</channel>
+</rss>

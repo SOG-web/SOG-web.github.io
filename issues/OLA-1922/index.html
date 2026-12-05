@@ -1,0 +1,399 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLA-1922: zig build test-unit takes its verdict from the test-runner protocol instead of the test binary&#39;s exit status, so a run whose child misbehaves can be reported green — Ara</title><link href="/favicon.ico" rel="icon" type="image/x-icon"><style>@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold";src:local("Times New Roman Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:119.7363%;ascent-override:81.6795%;descent-override:21.2968%;line-gap-override:0%;}:root{--blume-ff-fraunces:Fraunces-40e6ed03c17737c8,"Fraunces-40e6ed03c17737c8 fallback: Times New Roman","Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold",ui-serif,Georgia,serif;}</style><style>@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.3996%;ascent-override:115.3685%;descent-override:32.4677%;line-gap-override:0%;}:root{--blume-ff-manrope:Manrope-66d47a164e636fcb,"Manrope-66d47a164e636fcb fallback: Arial","Manrope-66d47a164e636fcb fallback: Arial Bold",ui-sans-serif,system-ui,sans-serif;}</style><link rel="preload" href="/_astro/fonts/ec7e638c79002668.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}:root{--blume-ff-geist-mono:"Geist Mono-a9fbc1beac0ead21","Geist Mono-a9fbc1beac0ead21 fallback: Courier New",ui-monospace,"SF Mono",Menlo,monospace;}</style><link rel="preload" href="/_astro/fonts/d61699fd0c85cd5a.woff2" as="font" type="font/woff2" crossorigin><link href="https://sog-web.github.io/issues/OLA-1922" rel="canonical"><meta content="The issue as filed claimed that a failing araba-compiler-tests makes zig build test-unit exit 0. On the toolchain this repository builds with (Zig 0.16.0, x86-64 macOS, -Dllvm-prefix=/usr/local/opt/llvm@20) that is false, and was false before this change: with a deliberately broken expectation planted in a suite the step runs, the base build.zig exits 1 and names the test. Measured, both directions, in Measurements…" name="description"><meta content="website" property="og:type"><meta content="Ara" property="og:site_name"><meta content="OLA-1922: zig build test-unit takes its verdict from the test-runner protocol instead of the test binary's exit status, so a run whose child misbehaves can be reported green — Ara" property="og:title"><meta content="The issue as filed claimed that a failing araba-compiler-tests makes zig build test-unit exit 0. On the toolchain this repository builds with (Zig 0.16.0, x86-64 macOS, -Dllvm-prefix=/usr/local/opt/llvm@20) that is false, and was false before this change: with a deliberately broken expectation planted in a suite the step runs, the base build.zig exits 1 and names the test. Measured, both directions, in Measurements…" property="og:description"><meta content="https://sog-web.github.io/issues/OLA-1922" property="og:url"><meta content="https://sog-web.github.io/og/issues/OLA-1922.png" property="og:image"><meta content="image/png" property="og:image:type"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="OLA-1922: zig build test-unit takes its verdict from the test-runner protocol instead of the test binary's exit status, so a run whose child misbehaves can be reported green — Ara" property="og:image:alt"><meta content="https://sog-web.github.io/og/issues/OLA-1922.png" name="twitter:image"><meta content="OLA-1922: zig build test-unit takes its verdict from the test-runner protocol instead of the test binary's exit status, so a run whose child misbehaves can be reported green — Ara" name="twitter:image:alt"><meta content="summary_large_image" name="twitter:card"><meta content="OLA-1922: zig build test-unit takes its verdict from the test-runner protocol instead of the test binary's exit status, so a run whose child misbehaves can be reported green — Ara" name="twitter:title"><meta content="The issue as filed claimed that a failing araba-compiler-tests makes zig build test-unit exit 0. On the toolchain this repository builds with (Zig 0.16.0, x86-64 macOS, -Dllvm-prefix=/usr/local/opt/llvm@20) that is false, and was false before this change: with a deliberately broken expectation planted in a suite the step runs, the base build.zig exits 1 and names the test. Measured, both directions, in Measurements…" name="twitter:description"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://sog-web.github.io#website","@type":"WebSite","name":"Ara","url":"https://sog-web.github.io"},{"@id":"https://sog-web.github.io/issues/OLA-1922#page","@type":"TechArticle","headline":"OLA-1922: zig build test-unit takes its verdict from the test-runner protocol instead of the test binary's exit status, so a run whose child misbehaves can be reported green — Ara","inLanguage":"en","name":"OLA-1922: zig build test-unit takes its verdict from the test-runner protocol instead of the test binary's exit status, so a run whose child misbehaves can be reported green — Ara","url":"https://sog-web.github.io/issues/OLA-1922","description":"The issue as filed claimed that a failing araba-compiler-tests makes zig build test-unit exit 0. On the toolchain this repository builds with (Zig 0.16.0, x86-64 macOS, -Dllvm-prefix=/usr/local/opt/llvm@20) that is false, and was false before this change: with a deliberately broken expectation planted in a suite the step runs, the base build.zig exits 1 and names the test. Measured, both directions, in Measurements…","isPartOf":{"@id":"https://sog-web.github.io#website"}}]}</script><script data-mode="light">(()=>{const m=document.currentScript?.dataset.mode??"system";const s=localStorage.getItem("blume-theme");const sys=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=s??(m==="system"?sys:m);})();</script><link rel="stylesheet" href="/_astro/blog.aLega1By.css"><link rel="stylesheet" href="/_astro/WebMcp.CuRppyLV.css"><link rel="stylesheet" href="/_astro/issues.CqdVW2VQ.css"><script type="module" src="/_astro/page.LAbJoB63.js"></script></head><body class="bg-background font-sans text-foreground antialiased"><a class="absolute start-[-999px] top-0 z-[100] bg-accent px-4 py-2 text-accent-foreground focus:start-0" href="#blume-content">Skip to content</a><header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur md:px-6" data-blume-header><button aria-label="Toggle navigation" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden" data-blume-nav-toggle type="button"><svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"/></svg></button><a class="inline-flex min-w-0 items-center gap-2 font-semibold text-base text-foreground" href="/"><img alt="Ara" class="h-5 w-auto shrink-0" src="/ara-sunbird-logo-dark.png"><span class="truncate">Ara</span></a><nav aria-label="Sections" class="hidden gap-1 lg:flex"><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/docs">Docs</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/blog">Blog</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a><a aria-current="page" class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/issues">Issues</a></nav><div class="flex-1"></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.Cn00B-sT.js"></script><blume-search class="contents" data-i18n-all="All" data-i18n-ask="Ask AI" data-i18n-ask-hint="Get an instant answer from AI" data-i18n-dev="Search is available in the production build." data-i18n-empty="No results found." data-i18n-error="Something went wrong. Please try again." data-i18n-popular="Popular" data-i18n-results="Results"><button aria-label="Search" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-muted-foreground text-sm transition-colors hover:border-foreground hover:text-foreground lg:min-w-40" data-blume-search-open type="button"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><span class="flex-1 text-start max-lg:hidden">Search</span><kbd class="font-mono text-[0.7rem] max-lg:hidden" data-blume-search-kbd>⌘K</kbd></button><dialog aria-label="Search docs" class="mx-auto mt-[8vh] mb-auto h-[min(480px,90dvh)] w-[min(62.5rem,94vw)] flex-col overflow-hidden rounded-blume border border-border bg-background/80 p-0 text-foreground shadow-2xl outline-none backdrop-blur-xl backdrop:bg-black/30 open:flex sm:mt-auto" data-blume-search-dialog><div class="flex items-center gap-2.5 border-border border-b px-4 py-3 text-muted-foreground"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><input aria-autocomplete="list" aria-controls="blume-search-listbox" aria-expanded="false" aria-label="Search docs" autocomplete="off" class="flex-1 border-0 bg-transparent text-foreground text-sm pointer-coarse:text-base focus:outline-none [&amp;::-webkit-search-cancel-button]:appearance-none" data-blume-search-input placeholder="Search documentation…" role="combobox" type="search"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.7rem]">Esc</kbd></div><div class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]" data-blume-search-grid><div class="flex min-h-0 flex-col md:border-border md:border-e"><div class="flex flex-wrap gap-1.5 border-border border-b px-3 py-2" data-blume-search-filters hidden></div><div aria-label="Search docs" class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2" data-blume-search-results id="blume-search-listbox" role="listbox"></div><p class="m-0 px-4 py-6 text-center text-muted-foreground text-sm" data-blume-search-message hidden></p></div><div class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block" data-blume-search-preview></div></div><div class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"><span></span><div class="flex items-center gap-3"><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↑</kbd><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↓</kbd>navigate</span><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↵</kbd>open</span><span class="flex items-center gap-1 max-md:hidden"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]" data-blume-search-preview-kbd>⌘J</kbd>preview</span></div></div></dialog><script data-blume-search-popular type="application/json">[{"label":"Docs","route":"/docs"},{"label":"Feature status","route":"/docs/status"},{"label":"Install & first program","route":"/docs/guide/quickstart"},{"label":"Tour","route":"/docs/start/tour"},{"label":"From Zig","route":"/docs/start/from-zig"},{"label":"From Rust","route":"/docs/start/from-rust"}]</script></blume-search><div class="flex items-center gap-2"><a aria-label="GitHub repository" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" href="https://github.com/SOG-web/araba" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 16 16" width="18" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"/></svg></a><button aria-label="Toggle color theme" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" data-blume-theme-toggle type="button"><span class="inline-flex dark:hidden"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g></svg></span><span class="hidden dark:inline-flex"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></span></button></div></header><script>(()=>{const dr=()=>{const h=document.querySelector("[data-blume-header]");if(h){document.documentElement.style.setProperty("--blume-drawer-top",h.getBoundingClientRect().bottom+"px");}};document.addEventListener("click",(e)=>{const t=e.target.closest("[data-blume-theme-toggle]");if(t){const d=document.documentElement;const next=d.dataset.theme==="dark"?"light":"dark";const s=document.createElement("style");s.appendChild(document.createTextNode("*,*::before,*::after{transition:none!important}"));document.head.appendChild(s);d.dataset.theme=next;localStorage.setItem("blume-theme",next);window.getComputedStyle(d).opacity;setTimeout(()=>document.head.removeChild(s),1);}const n=e.target.closest("[data-blume-nav-toggle]");if(n){const d=document.documentElement;const open=d.toggleAttribute("data-blume-nav-open");if(open){dr();}d.style.overflow=open?"hidden":"";}const b=e.target.closest("[data-blume-banner-dismiss]");if(b){const bar=b.closest("[data-blume-banner]");const k=bar&&bar.getAttribute("data-banner-key");if(k){localStorage.setItem("blume-banner:"+k,"1");}document.documentElement.setAttribute("data-blume-banner-hidden","");requestAnimationFrame(dr);}});addEventListener("resize",()=>{const d=document.documentElement;if(!d.hasAttribute("data-blume-nav-open")){return;}if(matchMedia("(min-width:64rem)").matches){d.removeAttribute("data-blume-nav-open");d.style.overflow="";}else{dr();}});})();</script><main id="blume-content"><div class="ara-journal ara-issues"><header class="ara-masthead ara-adire ara-spec-head"><div class="ara-journal-wrap"><a class="ara-spec-back" href="/issues">← Open issues</a><p class="ara-masthead-kicker">OLA-1922 <span>·</span> Open <span>·</span> High priority</p><h1><code>zig build test-unit</code> takes its verdict from the test-runner protocol instead of the test binary&#39;s exit status, so a run whose child misbehaves can be reported green</h1></div></header><main class="ara-journal-wrap ara-journal-body ara-spec-layout"><aside class="ara-spec-meta"><dl><dt>Status</dt><dd><span class="ara-is-badge">Open</span></dd><dt>Labels</dt><dd><span class="ara-is-label">CI</span><span class="ara-is-label">Test-Gate</span><span class="ara-is-label">Correctness</span></dd><dt>Parent</dt><dd><a href="/issues/OLA-1723">OLA-1723</a></dd><dt>Related</dt><dd><a class="ara-spec-ref" href="/issues/OLA-1815">OLA-1815</a><span class="ara-spec-ref is-closed">OLA-1860</span><span class="ara-spec-ref is-closed">OLA-1731</span><span class="ara-spec-ref is-closed">OLA-1931</span><a class="ara-spec-ref" href="/issues/OLA-1980">OLA-1980</a><span class="ara-spec-ref is-closed">OLA-1981</span><span class="ara-spec-ref is-closed">OLA-1982</span></dd></dl><a class="ara-spec-source" href="https://github.com/SOG-web/araba/blob/master/linear/open/OLA-1922.md" target="_blank" rel="noreferrer">View source on GitHub ↗</a></aside><article class="ara-spec-body"><h2 id="the-premise-did-not-reproduce-and-the-real-defect-is-narrower-and-worse">The premise did not reproduce, and the real defect is narrower and worse</h2>
+<p>The issue as filed claimed that <strong>a failing <code>araba-compiler-tests</code> makes
+<code>zig build test-unit</code> exit 0</strong>. On the toolchain this repository builds with
+(Zig 0.16.0, x86-64 macOS, <code>-Dllvm-prefix=/usr/local/opt/llvm@20</code>) that is
+<strong>false, and was false before this change</strong>: with a deliberately broken
+expectation planted in a suite the step runs, the <em>base</em> <code>build.zig</code> exits 1
+and names the test. Measured, both directions, in
+<a href="#measurements">Measurements</a> below.</p>
+<p>What is true is the mechanism underneath the claim, and it is the reason the
+claim was easy to believe: <strong><code>test-unit</code> contained no check of the test binary&#39;s
+exit status at all.</strong> Every suite went through <code>b.addRunArtifact(b.addTest(…))</code>,
+which on a host that speaks Zig&#39;s test-runner protocol takes a path that adds
+<strong>no termination check</strong>:</p>
+<ul>
+<li><code>std/Build.zig:986-992</code> (Zig 0.16.0) — <code>addRunArtifact</code> calls
+<code>enableTestRunnerMode()</code> when <code>test_server_mode</code> is true, and
+<code>expectExitCode(0)</code> is added only on the <code>else if</code> branch, i.e. only for a
+runner that does <em>not</em> speak the protocol. <code>use_llvm = true</code> on x86-64
+macOS means <code>test_server_mode</code> is true, so the check is never added.</li>
+<li><code>std/Build/Step/Run.zig:244-252</code> — <code>enableTestRunnerMode</code> sets
+<code>stdio = .zig_test</code> and appends <code>--cache-dir=</code>, <code>--seed=</code>, <code>--listen=-</code>.</li>
+<li><code>std/Build/Step/Run.zig:1576</code> — in that mode the step&#39;s verdict is
+<code>evalZigTest</code>&#39;s protocol bookkeeping (<code>fail</code>/<code>crash</code>/<code>timeout</code>/leak counts
+via <code>TestResults.isSuccess</code>). The child&#39;s own exit status is consulted only on
+the crash and EOF paths inside that loop, never as an independent gate.</li>
+</ul>
+<p>So the gate&#39;s only witness was a transport that the test binary itself can
+break, and the two consequences below were measured rather than inferred.</p>
+<h2 id="what-actually-reproduces-in-a-scratch-tree-with-the-same-wiring">What actually reproduces, in a scratch tree with the same wiring</h2>
+<p>A four-line scratch <code>build.zig</code> (<code>~/.cache/ola1922/probe</code>) that wires one test
+binary exactly as <code>test-unit</code> did, one generated test per case, run with
+<code>zig build probe -Dcase=&lt;file&gt;</code>:</p>
+<table>
+<thead>
+<tr>
+<th>case</th>
+<th>what the test binary does</th>
+<th><code>zig build</code> exit</th>
+<th>what the build reported</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A</td>
+<td>failing expectation</td>
+<td><strong>1</strong></td>
+<td><code>0 pass, 1 fail (1 total)</code>, names the test</td>
+</tr>
+<tr>
+<td>B</td>
+<td><code>@panic</code> in the test</td>
+<td><strong>1</strong></td>
+<td><code>1 crash</code>, names the test, prints the trace</td>
+</tr>
+<tr>
+<td>F</td>
+<td>writes to stderr, then fails</td>
+<td><strong>1</strong></td>
+<td>names the test</td>
+</tr>
+<tr>
+<td>C</td>
+<td><strong>passes</strong>, writes to stderr</td>
+<td><strong>0</strong></td>
+<td><strong><code>1 pass</code> — and prints <code>failed command:</code></strong></td>
+</tr>
+<tr>
+<td>D</td>
+<td>writes to <strong>stdout</strong> (the protocol stream)</td>
+<td><strong>hangs forever</strong></td>
+<td>nothing; killed at 90 s with an empty log</td>
+</tr>
+</tbody></table>
+<p>Case C&#39;s whole log, verbatim:</p>
+<pre><code>probe
++- run test probe-tests w
+production noise on the protocol stream
+failed command: ./.zig-cache/o/af166c046037083913d7e059eb7f1d07/probe-tests --cache-dir=./.zig-cache --seed=0x9237736e --listen=-
+</code></pre>
+<p><code>--summary all</code> on the same run says <code>Build Summary: 3/3 steps succeeded; 1/1 tests passed</code>. The <code>w</code> is <code>build_runner.zig:1170-1173</code>: a step with no errors,
+no error messages and <em>successful</em> test results, but non-empty <code>result_stderr</code>,
+is still walked into <code>printErrorMessages</code>, whose fallback branch prints <code> w</code>.</p>
+<p>Why <code>failed command:</code> on a green build:</p>
+<ul>
+<li><code>std/Build/Step.zig:355-356</code> — <code>captureChildProcess</code> populates
+<code>result_failed_command</code> when the child is spawned, and nothing in 0.16.0 ever
+clears it on success. The only place that assigns <code>null</code> is <code>Step.reset</code>
+(<code>Step.zig:979-986</code>), which runs between watch-mode re-evaluations.</li>
+<li><code>build_runner.zig:1381-1389</code> — <em>any</em> step whose <code>result_stderr</code> is non-empty
+is passed to <code>printErrorMessages</code> regardless of its own state, and
+<code>build_runner.zig:1518</code> prints <code>failed command:</code> from that stale field.</li>
+</ul>
+<p><strong>This is the most useful thing in this spec.</strong> The log signature
+<code>failed command:</code> with <strong>no</strong> <code>error:</code> line and <strong>no</strong> <code>Build Summary:</code> line is
+a <em>green</em> build whose child wrote to stderr. Every red run measured here — in
+the scratch tree and on this repository&#39;s gate, before and after the fix —
+printed an <code>error:</code> line. The OLA-1922 and OLA-1931 logs (<code>failed command:</code>
+followed by the child&#39;s <code>git</code>/<code>git_source:</code> output, exit 0, no <code>error:</code>) have
+the signature of case C, not of a caught failure. Filed as OLA-1980.</p>
+<p>Case D is the shape that <em>can</em> wedge a gate: production code writing to the
+protocol stream leaves the build runner and the test binary waiting on each
+other, so there is no verdict at all. Filed as OLA-1981.</p>
+<h2 id="the-fix">The fix</h2>
+<p><code>build.zig</code> only. All seven <code>test-unit</code> run steps now go through one helper,
+<code>gateTestRun</code> (end of <code>build.zig</code>), which:</p>
+<ul>
+<li>builds the Run step from <code>std.Build.Step.Run.create</code> + <code>addArtifactArg</code>
+instead of <code>addRunArtifact</code>, so <code>--listen=-</code> is never passed and the binary
+runs in the runner&#39;s simple mode, where its exit status is a complete verdict
+(failed expectation, panic, leak, logged error, fatal signal all end
+non-zero);</li>
+<li>attaches <code>expectExitCode(0)</code> — <strong>the verdict</strong> — and
+<code>expectStdErrMatch(&quot; passed&quot;)</code>, a <em>completion</em> marker: both summary forms the
+runner prints on an exit-0 run contain <code> passed</code>, so what it rules out is a
+child that produced no runner output at all. It is deliberately <strong>not</strong>
+<code>&quot;0 failed.&quot;</code>: that string is absent from the zero-skip form
+(<code>All N tests passed.</code>), so asserting it would redden a fully green suite the
+first time a suite stopped skipping anything;</li>
+<li>sets <code>has_side_effects = true</code>, so the run is never cacheable — the run <em>is</em>
+the measurement (see <strong>The cached case</strong> below).</li>
+</ul>
+<p>Case D is now unreachable for this step: a protocol-stream write is an ordinary
+stdout write in simple mode, and the suite&#39;s exit status is checked either way.</p>
+<h2 id="the-regression-test-for-the-gate-itself-and-why-it-cannot-be-skipped">The regression test for the gate itself, and why it cannot be skipped</h2>
+<p>A gate that can silently pass is the defect, so the test for it is part of the
+step, not something a person remembers to run. Three parts:</p>
+<ol>
+<li><strong>A red suite that must be red.</strong> <code>zig build test-unit</code> depends on
+<code>run test araba-unit-gate-selftest-fail (must be red)</code>: a generated
+one-test suite whose only test fails, wired like the gate but satisfied
+<em>only</em> by <code>expectExitCode(1)</code>. The source is generated into the build cache
+by <code>b.addWriteFiles</code>, never committed, so a deliberately failing test cannot
+be collected by the test inventory, by this step, or by a reader. A green
+run, a skipped run, or a binary that crashed (a signal, not a code) all fail
+the step.</li>
+<li><strong>A green suite that must be green.</strong> The same helper wires
+<code>araba-unit-gate-selftest-pass</code>, so the mechanism is exercised in the
+accepting direction too: if the wiring were ever loosened to tolerate a
+failing suite, half 1 goes red; if it were tightened into false reds, half 2
+does.</li>
+<li><strong>A configure-time assertion, <code>assertUnitGateIsChecked(&quot;test-unit&quot;, …)</code>.</strong>
+It walks the step&#39;s own dependency list and panics if any Run step lacks a
+termination check or is cacheable. The build script runs to build the graph
+on <strong>every</strong> <code>zig build</code> of <strong>any</strong> step, so the wiring cannot be reverted by
+editing a run step, and it cannot be skipped by not running <code>test-unit</code>.
+This is the analogue of the <code>--self-test</code> dependency the other four gates
+carry (<code>tools/case_gate.py</code>, <code>tools/format_gate.py</code>,
+<code>tools/std_guard_gate.py</code>, <code>tools/capability_matrix.py</code>), expressed in the
+build graph because <code>tools/**</code> is not in this lane&#39;s grant.</li>
+</ol>
+<p>Both halves demonstrated, not asserted:</p>
+<ul>
+<li><p><em>Assertion 3 has teeth</em> — deleting the single line
+<code>run.expectExitCode(0);</code> from <code>gateTestRun</code> and running
+<strong><code>zig build test-doc-sync -Dllvm-prefix=/usr/local/opt/llvm@20</code></strong> (a step
+with nothing to do with unit tests) exits <strong>1</strong>:</p>
+<pre><code>panic: OLA-1922: test-unit depends on &#39;run test araba-compiler-tests&#39;, which
+has no termination check. In test-runner mode Zig adds none, so the gate
+would take its verdict from the protocol stream alone. Wire it with gateTestRun().
+</code></pre>
+</li>
+<li><p><em>The red half has teeth</em> — changing that step&#39;s <code>expectExitCode(1)</code> to
+<code>expectExitCode(0)</code> (i.e. simulating a tolerant gate) and running the two
+self-test steps exits <strong>1</strong> with
+<code>error: process exited with code 1 (expected exited with code 0)</code>, attributed
+to <code>run test araba-unit-gate-selftest-fail (must be red)</code>. With the correct
+<code>expectExitCode(1)</code> the same step is green, measured twice in the full
+<code>test-unit</code> runs below.</p>
+</li>
+</ul>
+<h2 id="measurements">Measurements</h2>
+<p>Every line below is a command run by hand in
+<code>~/Documents/ROU/worktrees/roc/ola-1922-unit-gate</code> on the branch
+<code>ola-1922-unit-gate</code>, with the exact command and the observed output. A step is
+a measurement only if its log was read; a zero count on an empty log is not a
+result, which is why the line count is reported next to the status.</p>
+<h3 id="the-gate-failing-direction-this-change">The gate, failing direction (this change)</h3>
+<p>A deliberately broken expectation appended to
+<code>compiler/package/object_identity.zig</code>, a suite <code>test-unit</code> runs, then
+restored with <code>git checkout 3522d707 -- compiler/package/object_identity.zig</code>
+(<code>git checkout --</code> restores from the index, which would have restored the fix):</p>
+<pre><code>$ zig build test-unit -Dllvm-prefix=/usr/local/opt/llvm@20
+EXIT=1   LINES=11   failed command: 1
+test-unit
++- run test araba-object-identity-tests failure
+error: process exited with code 1 (expected exited with code 0)
+failed command: ./.zig-cache/o/41d0fd0024c035bca3c0778f403c953d/araba-object-identity-tests
+Build Summary: 21/23 steps succeeded (1 failed)
+</code></pre>
+<h3 id="the-same-planted-failure-against-the-base-buildzig-the-premise-tested">The same planted failure against the base <code>build.zig</code> (the premise, tested)</h3>
+<pre><code>$ git checkout 3522d707 -- build.zig      # base wiring, planted failure still present
+$ zig build test-unit -Dllvm-prefix=/usr/local/opt/llvm@20
+EXIT=1   LINES=31   failed command: 1
++- run test araba-object-identity-tests 3 pass, 1 fail (4 total)
+error: &#39;object_identity.test.OLA-1922 measurement: this failure must be reported&#39; failed:
+Build Summary: 16/18 steps succeeded (1 failed); 754/756 tests passed (1 skipped, 1 failed)
+</code></pre>
+<p>The base wiring also exits 1, and it names the test and prints the trace. <strong>So
+the filed claim does not hold on this toolchain, and this change did not fix a
+false green, because there was not one to fix for a clean failure.</strong> What the
+change fixes is the absence of any independent check (the three cases above),
+and it costs the inline per-test output on a red run — see the residual.</p>
+<h3 id="the-gate-passing-direction-this-change">The gate, passing direction (this change)</h3>
+<pre><code>$ zig build test-unit -Dllvm-prefix=/usr/local/opt/llvm@20 --summary all
+EXIT=0   LINES=31   failed command: 0
+Build Summary: 23/23 steps succeeded
++- run test araba-compiler-tests success 3m
++- run test araba-object-identity-tests success 655ms
++- run test araba-lsp-tests success 2m
++- run test araba-format-tests success 738ms
++- run test araba-ownership-tests success 639ms
++- run test araba-doc-gen-tests success 670ms
++- run test araba-dap-tests success 33ms
++- run test araba-unit-gate-selftest-pass success 27ms
++- run test araba-unit-gate-selftest-fail (must be red) success 324ms
+</code></pre>
+<h3 id="the-authoritative-unit-count-the-binary-run-directly">The authoritative unit count (the binary, run directly)</h3>
+<pre><code>$ B=$(ls -t .zig-cache/o/*/araba-compiler-tests | head -1) &amp;&amp; /usr/bin/time -l &quot;$B&quot;
+643 passed; 1 skipped; 0 failed.
+EXIT=0   195.64 real   maximum resident set size 1046695936 (1.0 GB)
+</code></pre>
+<p>Peak RSS in simple mode is 1.0 GB, the same figure test-runner mode reported
+per step, so the switch did not make the gate a memory hog.</p>
+<h3 id="the-other-gates-each-read-from-its-own-output">The other gates, each read from its own output</h3>
+<table>
+<thead>
+<tr>
+<th>command (<code>-Dllvm-prefix=/usr/local/opt/llvm@20</code> appended)</th>
+<th>exit</th>
+<th>log lines</th>
+<th><code>failed command:</code></th>
+<th>read</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>zig build check</code></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>compile-only step; silence is success</td>
+</tr>
+<tr>
+<td><code>zig build test-unit --summary all</code></td>
+<td>0</td>
+<td>31</td>
+<td>0</td>
+<td><code>23/23 steps succeeded</code></td>
+</tr>
+<tr>
+<td><code>zig build test-snapshots</code></td>
+<td>0</td>
+<td>31</td>
+<td>0</td>
+<td><code>Snapshot tests passed.</code></td>
+</tr>
+<tr>
+<td><code>zig build test-format</code></td>
+<td>0</td>
+<td>28</td>
+<td>0</td>
+<td><code>format gate self-test: 25/25</code>, <code>878 sources checked, 0 unformatted, 0 format error(s), 0 lint error(s)</code></td>
+</tr>
+<tr>
+<td><code>zig build test-pending</code></td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><strong>no-op step</strong> — see OLA-1982</td>
+</tr>
+<tr>
+<td><code>zig build test-doc-sync</code></td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td><code>doc-sync gate: 0 error(s)</code></td>
+</tr>
+<tr>
+<td><code>zig build test-case-inventory</code></td>
+<td>0</td>
+<td>47</td>
+<td>0</td>
+<td><code>case gate self-test: 45/45</code>, <code>663 registered case(s) in 7 table(s), 0 integrity defect(s)</code></td>
+</tr>
+<tr>
+<td><code>zig build test-std-guards</code></td>
+<td>0</td>
+<td>27</td>
+<td>0</td>
+<td><code>std guard gate self-test: 24/24</code>, <code>0 finding(s) across 3 class(es), 7/7 fixture(s) green, 1 known instance(s) tracked</code></td>
+</tr>
+</tbody></table>
+<p>Two of four full <code>test-unit</code> runs on this branch were killed with
+<code>error: the following build command terminated with signal KILL</code> at ~3m43s,
+i.e. near the end of a run that otherwise takes 3m43s. It is host contention,
+not the change: at the time <code>vm_stat</code> showed ~30 MB free with two neighbouring
+lanes&#39; <code>araba</code> processes resident at 2.6 GB and 2.4 GB and swap at 2.1 of
+3.0 GB, the <em>same command</em> succeeded before and after (exit 0, 23/23), and the
+direct binary run needs 1.0 GB and succeeds every time. The killed runs also
+left an orphaned <code>araba-lsp-tests --cache-dir=… --listen=-</code> behind, still
+waiting on a stdin whose build runner was gone — the same dangling-server shape
+OLA-1931 recorded from the other side, and a reminder that a killed runner
+leaves the suite&#39;s server child alive.</p>
+<p>Final confirmation on the committed tree (<code>38a0ee7e</code>):</p>
+<pre><code>$ zig build test-unit -Dllvm-prefix=/usr/local/opt/llvm@20 --summary all
+EXIT=0   LINES=31   failed command: 0
+Build Summary: 23/23 steps succeeded
++- run test araba-compiler-tests success 4m
++- run test araba-object-identity-tests success 397ms
++- run test araba-lsp-tests success 4m
++- run test araba-format-tests success 474ms
++- run test araba-ownership-tests success 383ms
++- run test araba-doc-gen-tests success 540ms
++- run test araba-dap-tests success 29ms
++- run test araba-unit-gate-selftest-pass success 27ms
++- run test araba-unit-gate-selftest-fail (must be red) success 342ms
+</code></pre>
+<p>Note what is absent from that list: no <code>cached</code> on any <code>run test</code> line, while
+every <code>compile test</code> line under them says <code>cached</code>. That contrast is the whole
+answer to &quot;did this measure anything&quot;.</p>
+<h2 id="the-cached-case">The cached case</h2>
+<p>The half of the issue that is not about exit codes.</p>
+<p><strong><code>test-unit</code> never cached its run, and now cannot.</strong> Before the change, the
+run steps reported <code>success &lt;time&gt;</code> on every invocation (measured on two
+consecutive runs) — the compile steps under them reported <code>cached</code>, so the
+distinction was visible, but nothing <em>enforced</em> it. <code>has_side_effects = true</code>
+removes the possibility rather than documenting it: a cached gate step prints
+nothing, and nothing else distinguishes it from a measurement.</p>
+<p><strong>The signal that distinguishes ran-and-passed from cached</strong> is
+<code>--summary all</code>, which prints <code>cached</code> per step. That is the only reliable
+answer, and it is not in the tree&#39;s verification recipes.</p>
+<p><strong>The HANDOFF rule &quot;also check the log&#39;s line count&quot; is unsound</strong>, measured
+here in both directions: <code>zig build check</code> and <code>zig build test-pending</code> are both
+0-line on a green run, so a 0-line log is not evidence of a cached step; and a
+green <code>test-unit</code> log is 0 lines <em>without</em> <code>--summary all</code> too, because the
+child&#39;s output is captured for the check rather than relayed.</p>
+<p><strong><code>zig build test-pending</code> measures nothing at all.</strong> <code>pending_cases</code> is an
+empty table, so the step has zero dependencies: <code>--summary all</code> reports
+<code>test-pending cached</code> / <code>1/1 steps succeeded</code> for a no-op, and the gate that
+&quot;goes red when a gap reopens&quot; cannot go red while its table is empty. Filed as
+OLA-1982.</p>
+<h2 id="verification-residual">Verification residual</h2>
+<p>The change is landed; the issue is <strong>not</strong> closed, because three acceptance
+items are unmet and one is invalidated.</p>
+<ul>
+<li><input disabled="" type="checkbox"> <strong>Untick — invalidated, not met.</strong> &quot;<code>zig build test-unit</code> exits non-zero
+when <code>araba-compiler-tests</code> fails.&quot; It does exit non-zero, and it did
+before this change: the base wiring&#39;s own measurement is in
+<a href="#measurements">Measurements</a>. What was fixed is that the step now
+carries an independent exit-status check instead of a protocol
+transcript. Nobody should read this as &quot;a red suite used to be reported
+green&quot; — on Zig 0.16.0 it was not.</li>
+<li><input disabled="" type="checkbox"> <strong>Untick — not done.</strong> &quot;Every <code>zig build</code> step in <code>.github/workflows/ci.yml</code>
+is checked for a non-zero status … a short audit of which other steps can
+fail silently.&quot; Partial only. Established: <code>test-unit</code>&#39;s seven steps had
+no termination check; <code>addSystemCommand</code> steps with no output arguments
+are <em>not</em> cacheable and always run; a step with <strong>no</strong> dependencies is a
+no-op that reports success and <code>cached</code> (<code>test-pending</code>); a step whose
+child writes to stderr prints <code>failed command:</code> on a green build. Not
+established: the remaining <code>addRunArtifact(b.addTest(…))</code> steps
+(<code>test-lsp-native</code>, <code>test-dap</code>, <code>test-fuzz</code>, and the LSP/DAP protocol
+halves) still have no termination check, and nothing audits that. That is
+OLA-1981.</li>
+<li><input disabled="" type="checkbox"> <strong>Untick — regression, stated.</strong> &quot;The unit-test binary&#39;s failure is
+named.&quot; After this change a red <code>test-unit</code> log names the failing
+<strong>binary</strong> and its exit status
+(<code>error: process exited with code 1 (expected exited with code 0)</code>), not
+the failing test, because the child&#39;s stderr is captured for the check
+rather than relayed. The failing test is named by running the binary
+(<code>.zig-cache/o/*/araba-compiler-tests</code>, 195 s) — the same direct run this
+file already prescribes for the authoritative count. The trade is
+deliberate: a sound verdict over a chatty red log, and <code>zig build test-unit --summary all</code> still names every suite. Also lost:
+<code>--summary all</code> no longer prints per-suite test counts for the seven
+suites (it printed <code>643 pass, 1 skip</code> before), because those counts came
+from the protocol that is no longer used. Recover them from the direct run.</li>
+<li><input disabled="" type="checkbox"> <strong>Untick — partial.</strong> &quot;<code>HANDOFF.md</code>&#39;s &#39;every short gate is green&#39; line is
+re-established by output.&quot; Eight gates re-measured from their own output
+(table above). Not re-measured: <code>test-capabilities</code>, <code>test-version</code>, the
+remaining Python gates, <code>test-docs</code>, <code>test-doc-gen</code>. <code>HANDOFF.md</code> is not in
+this lane&#39;s grant, and <strong>its top warning is now actively misleading</strong>:
+&quot;grep the gate&#39;s log for <code>failed command:</code>&quot; is a false positive on a green
+build (OLA-1980), and &quot;check the log&#39;s line count as well&quot; is unsound
+(green <code>check</code> and green <code>test-pending</code> are both 0-line). The orchestrator
+has to rewrite that block; the replacement is <code>--summary all</code> plus the
+gate&#39;s own count line.</li>
+</ul>
+<h2 id="acceptance-original-carried-forward">Acceptance (original, carried forward)</h2>
+<ul>
+<li><input disabled="" type="checkbox"> <code>zig build test-unit</code> exits non-zero when <code>araba-compiler-tests</code> fails.
+Met for the step as wired, and shown above to have been met for the base
+wiring too; the independent check is new. See the residual.</li>
+<li><input disabled="" type="checkbox"> Every <code>zig build</code> step in <code>.github/workflows/ci.yml</code> is checked for a
+non-zero status, or the build system is fixed so the status is
+trustworthy; a short audit of which other steps can fail silently.
+Partial — OLA-1981.</li>
+<li><input disabled="" type="checkbox"> The unit-test binary&#39;s failure is named. Partial — the binary is named,
+the test is named by the direct run. See the residual.</li>
+<li><input disabled="" type="checkbox"> <code>HANDOFF.md</code>&#39;s &quot;every short gate is green&quot; line is re-established by
+<em>output</em>. Partial — eight gates; <code>HANDOFF.md</code> is outside this grant.</li>
+</ul>
+</article></main></div></main><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(a,s,c)=>s in a?g(a,s,{enumerable:!0,configurable:!0,writable:!0,value:c}):a[s]=c;var l=(a,s,c)=>w(a,typeof s!="symbol"?s+"":s,c);var E=new Set(["__proto__","constructor","prototype"]);{let a={0:t=>y(t),1:t=>c(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(c(t)),5:t=>new Set(c(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in a?a[p](e):void 0},c=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let r=this.querySelectorAll("astro-slot"),n={},d=this.querySelectorAll("template[data-astro-template]");for(let o of d){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of r){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let i=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(i+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${i}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),r.disconnect(),this.childrenConnectedCallback()},r=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});r.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let r=new URL(e,document.baseURI);return r.searchParams.set("astro-retry",Date.now().toString()),r.toString()}async importWithRetry(e){try{return await import(e)}catch(r){return await new Promise(n=>setTimeout(n,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let r=this.getAttribute("component-url"),n=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:r}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${r}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),r=this.getAttribute("client");if(Astro[r]===void 0){window.addEventListener(`astro:${r}`,()=>this.start(),{once:!0});return}try{await Astro[r](async()=>{let n=this.getAttribute("renderer-url");try{let[d,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),n?this.importWithRetry(n):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=d;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=d[h]}return this.hydrator=u,this.hydrate}catch(d){return this.handleHydrationError(d),()=>{}}},e,this)}catch(n){this.handleHydrationError(n)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="Z4Evtw" prefix="r1" component-url="/_astro/Footer.CtrqrNF6.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;slot&quot;:[0,&quot;footer&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer class="px-4 pt-14 pb-10 sm:px-6" style="background:#0b0c24;color:#ecebf7;border-top:1px solid #252961"><div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><div class="flex items-center gap-3"><img src="/ara-sunbird-logo-dark.png" alt="Ara" class="size-10 object-contain"/><span class="font-(family-name:--ara-serif) text-2xl italic" style="color:#ecebf7">Àràbà Àrà</span></div><p class="mt-4 max-w-xs text-sm leading-6" style="color:#c5c4de">A compiled systems language that grows from what it can prove.</p></div><nav aria-label="Learn"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Learn</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/start/tour" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Start here</a></li><li><a href="/docs/guide/quickstart" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Install &amp; first program</a></li><li><a href="/docs/guide" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">The book</a></li><li><a href="/docs/guide/memory" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Memory</a></li><li><a href="/tutorial" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Tutorial</a></li></ul></nav><nav aria-label="Reference"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Reference</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/language-reference" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Language reference</a></li><li><a href="/docs/language-reference/diagnostics" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Diagnostics</a></li><li><a href="/docs/api" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Standard library</a></li><li><a href="/docs/status" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Feature status</a></li></ul></nav><nav aria-label="Project"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Project</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/blog" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Blog</a></li><li><a href="/roadmap" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Roadmap</a></li><li><a href="https://github.com/SOG-web/araba" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de" target="_blank" rel="noreferrer">GitHub</a></li></ul></nav></div><div class="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 pt-6 text-xs" style="border-top:1px solid #252961;font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);font-size:12px;color:#9a9cc0"><span>© <!-- -->2026<!-- --> The Àràbà Àrà project · MIT License</span><span>àrà · wonder — àràbà · the kapok tree</span></div></footer><!--astro:end--></astro-island><blume-webmcp data-llms="true" data-search="true" hidden="true"></blume-webmcp><script type="module" src="/_astro/WebMcp.astro_astro_type_script_index_0_lang.Dec9vINc.js"></script><aside aria-label="Navigation" class="fixed top-[var(--blume-drawer-top,4rem)] start-0 z-[35] h-[calc(100dvh-var(--blume-drawer-top,4rem))] w-64 max-w-[80vw] -translate-x-[105%] overflow-y-auto border-border border-e bg-background px-5 pt-4 pb-6 transition-transform rtl:translate-x-[105%] [:where([data-blume-nav-open])_&amp;]:translate-x-0! lg:hidden" data-blume-nav-drawer><nav aria-label="Sections"><ul class="m-0 list-none p-0"><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/docs">Docs</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/blog">Blog</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a></li><li><a aria-current="page" class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/issues">Issues</a></li></ul></nav></aside><button aria-label="Close navigation" class="fixed inset-0 z-[30] hidden cursor-pointer border-0 bg-black/40 [:where([data-blume-nav-open])_&amp;]:block lg:hidden" data-blume-nav-toggle type="button"></button><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang._Yx_CdUq.js"></script></body></html>

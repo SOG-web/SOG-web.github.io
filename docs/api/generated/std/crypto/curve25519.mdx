@@ -1,0 +1,141 @@
+---
+title: "std.crypto.curve25519"
+description: "Generated API reference for std.crypto.curve25519."
+sidebar:
+  label: "std.crypto.curve25519"
+---
+
+# API Reference: `std.crypto.curve25519`
+
+Source: `crypto/curve25519.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+Curve25519 field arithmetic, X25519 (RFC 7748), and Ed25519 (RFC 8032).
+
+Pure Ara. Field elements use five 51-bit limbs in `[5]u64`. X25519 uses the
+Montgomery ladder; Ed25519 uses extended twisted-Edwards coordinates. Secret-
+dependent paths (clamping, ladder cswap, scalar mult) are branch-free on the
+secret bits. Point decoding / verify reject on the public input.
+
+Constants and formulas follow RFC 7748 / RFC 8032. Local wipe uses seq_cst
+atomic stores so the optimizer cannot elide secret erasure (same contract as
+`std.crypto.secureZero`).
+
+---
+
+## Structs
+
+### `const Fe = struct`
+
+Field element in GF(2^255 - 19), five 51-bit limbs.
+
+
+**Fields:**
+
+- `v`
+
+**Methods:**
+
+- `fn zero(...)`
+- `fn one(...)`
+- `fn copy(...)`
+- `fn set(...)`
+- `fn cswap(...)`
+- `fn add(...)`
+- `fn sub(...)`
+- `fn carry(...)`
+- `fn mul(...)`
+- `fn sq(...)`
+- `fn mulSmall(...)`
+- `fn invert(...)`
+- `fn fromBytes(...)`
+- `fn toBytes(...)`
+- `fn isNegative(...)`
+- `fn isZero(...)`
+- `fn negate(...)`
+- `fn pow22523(...)`
+
+### `const Ge = struct`
+
+Extended twisted-Edwards point (X:Y:Z:T) with XY = ZT.
+
+
+**Fields:**
+
+- `X`
+- `Y`
+- `Z`
+- `T`
+
+**Methods:**
+
+- `fn identity(...)`
+- `fn base(...)`
+- `fn copy(...)`
+- `fn add(...)`
+
+  Unified addition for a = -1 (Hisil–Wong–Carter–Dawson).
+
+- `fn dbl(...)`
+- `fn encode(...)`
+- `fn decode(...)`
+- `fn scalarmult(...)`
+- `fn scalarmultBase(...)`
+
+## Functions
+
+### `fn wipe(`bytes`)`
+
+### `fn trimScalarX(`out, inp`)`
+
+### `fn scalarBit(`s, pos`)`
+
+### `fn montLadder(`out, scalar, u`)`
+
+### `fn x25519(`out, secret, peer_public`)`
+
+X25519: `out = X25519(secret, peer_public)`.
+
+
+### `fn x25519PublicKey(`out, secret`)`
+
+X25519 public key from a 32-byte secret scalar.
+
+
+### `fn feCmov(`a, b, mask`)`
+
+### `fn scalarReduce(`out, wide`)`
+
+Load a little-endian 64-byte integer and reduce mod L into `out` (32 bytes).
+Barrett reduction matching Monocypher `mod_l` (16×u32 little-endian limbs).
+
+
+### `fn modL(`out, x`)`
+
+### `fn scalarMulAdd(`out, a, b, c`)`
+
+out = (a * b + c) mod L, all 32-byte little-endian.
+
+
+### `fn trimScalarEd(`out, inp`)`
+
+### `fn ed25519PublicFromHash(`public_key, az`)`
+
+Derive Ed25519 public key from the clamped scalar half of SHA-512(seed).
+`az` is the first 32 bytes of SHA-512(seed) still unclamped; clamping is applied here.
+
+
+### `fn ed25519SignFinish(`signature, az, rwide, kwide, public_key`)`
+
+Ed25519 sign given SHA-512(seed)=az||prefix and SHA-512(prefix||msg)=rwide,
+SHA-512(R||pk||msg)=kwide. Writes 64-byte signature.
+
+
+### `fn ed25519Check(`public_key, message_hash_ram, signature`)`
+
+Ed25519 verify. Returns true if valid.
+
+

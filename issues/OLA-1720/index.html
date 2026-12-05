@@ -1,0 +1,310 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLA-1720: Zig-style comptime format-string printing: print(&quot;{}&quot;, .{value}) across std.io, std.text.fmt, and std.log — Ara</title><link href="/favicon.ico" rel="icon" type="image/x-icon"><style>@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold";src:local("Times New Roman Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:119.7363%;ascent-override:81.6795%;descent-override:21.2968%;line-gap-override:0%;}:root{--blume-ff-fraunces:Fraunces-40e6ed03c17737c8,"Fraunces-40e6ed03c17737c8 fallback: Times New Roman","Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold",ui-serif,Georgia,serif;}</style><style>@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.3996%;ascent-override:115.3685%;descent-override:32.4677%;line-gap-override:0%;}:root{--blume-ff-manrope:Manrope-66d47a164e636fcb,"Manrope-66d47a164e636fcb fallback: Arial","Manrope-66d47a164e636fcb fallback: Arial Bold",ui-sans-serif,system-ui,sans-serif;}</style><link rel="preload" href="/_astro/fonts/ec7e638c79002668.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}:root{--blume-ff-geist-mono:"Geist Mono-a9fbc1beac0ead21","Geist Mono-a9fbc1beac0ead21 fallback: Courier New",ui-monospace,"SF Mono",Menlo,monospace;}</style><link rel="preload" href="/_astro/fonts/d61699fd0c85cd5a.woff2" as="font" type="font/woff2" crossorigin><link href="https://sog-web.github.io/issues/OLA-1720" rel="canonical"><meta content="The idiomatic formatted-print form in Zig is: Ara has no equivalent free function today. The three pieces that come closest are all partial and none of them is type-driven at the call site:" name="description"><meta content="website" property="og:type"><meta content="Ara" property="og:site_name"><meta content="OLA-1720: Zig-style comptime format-string printing: print(&quot;{}&quot;, .{value}) across std.io, std.text.fmt, and std.log — Ara" property="og:title"><meta content="The idiomatic formatted-print form in Zig is: Ara has no equivalent free function today. The three pieces that come closest are all partial and none of them is type-driven at the call site:" property="og:description"><meta content="https://sog-web.github.io/issues/OLA-1720" property="og:url"><meta content="https://sog-web.github.io/og/issues/OLA-1720.png" property="og:image"><meta content="image/png" property="og:image:type"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="OLA-1720: Zig-style comptime format-string printing: print(&quot;{}&quot;, .{value}) across std.io, std.text.fmt, and std.log — Ara" property="og:image:alt"><meta content="https://sog-web.github.io/og/issues/OLA-1720.png" name="twitter:image"><meta content="OLA-1720: Zig-style comptime format-string printing: print(&quot;{}&quot;, .{value}) across std.io, std.text.fmt, and std.log — Ara" name="twitter:image:alt"><meta content="summary_large_image" name="twitter:card"><meta content="OLA-1720: Zig-style comptime format-string printing: print(&quot;{}&quot;, .{value}) across std.io, std.text.fmt, and std.log — Ara" name="twitter:title"><meta content="The idiomatic formatted-print form in Zig is: Ara has no equivalent free function today. The three pieces that come closest are all partial and none of them is type-driven at the call site:" name="twitter:description"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://sog-web.github.io#website","@type":"WebSite","name":"Ara","url":"https://sog-web.github.io"},{"@id":"https://sog-web.github.io/issues/OLA-1720#page","@type":"TechArticle","headline":"OLA-1720: Zig-style comptime format-string printing: print(\"{}\", .{value}) across std.io, std.text.fmt, and std.log — Ara","inLanguage":"en","name":"OLA-1720: Zig-style comptime format-string printing: print(\"{}\", .{value}) across std.io, std.text.fmt, and std.log — Ara","url":"https://sog-web.github.io/issues/OLA-1720","description":"The idiomatic formatted-print form in Zig is: Ara has no equivalent free function today. The three pieces that come closest are all partial and none of them is type-driven at the call site:","isPartOf":{"@id":"https://sog-web.github.io#website"}}]}</script><script data-mode="light">(()=>{const m=document.currentScript?.dataset.mode??"system";const s=localStorage.getItem("blume-theme");const sys=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=s??(m==="system"?sys:m);})();</script><link rel="stylesheet" href="/_astro/blog.aLega1By.css"><link rel="stylesheet" href="/_astro/WebMcp.CuRppyLV.css"><link rel="stylesheet" href="/_astro/issues.CqdVW2VQ.css"><script type="module" src="/_astro/page.LAbJoB63.js"></script></head><body class="bg-background font-sans text-foreground antialiased"><a class="absolute start-[-999px] top-0 z-[100] bg-accent px-4 py-2 text-accent-foreground focus:start-0" href="#blume-content">Skip to content</a><header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur md:px-6" data-blume-header><button aria-label="Toggle navigation" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden" data-blume-nav-toggle type="button"><svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"/></svg></button><a class="inline-flex min-w-0 items-center gap-2 font-semibold text-base text-foreground" href="/"><img alt="Ara" class="h-5 w-auto shrink-0" src="/ara-sunbird-logo-dark.png"><span class="truncate">Ara</span></a><nav aria-label="Sections" class="hidden gap-1 lg:flex"><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/docs">Docs</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/blog">Blog</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a><a aria-current="page" class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/issues">Issues</a></nav><div class="flex-1"></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.Cn00B-sT.js"></script><blume-search class="contents" data-i18n-all="All" data-i18n-ask="Ask AI" data-i18n-ask-hint="Get an instant answer from AI" data-i18n-dev="Search is available in the production build." data-i18n-empty="No results found." data-i18n-error="Something went wrong. Please try again." data-i18n-popular="Popular" data-i18n-results="Results"><button aria-label="Search" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-muted-foreground text-sm transition-colors hover:border-foreground hover:text-foreground lg:min-w-40" data-blume-search-open type="button"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><span class="flex-1 text-start max-lg:hidden">Search</span><kbd class="font-mono text-[0.7rem] max-lg:hidden" data-blume-search-kbd>⌘K</kbd></button><dialog aria-label="Search docs" class="mx-auto mt-[8vh] mb-auto h-[min(480px,90dvh)] w-[min(62.5rem,94vw)] flex-col overflow-hidden rounded-blume border border-border bg-background/80 p-0 text-foreground shadow-2xl outline-none backdrop-blur-xl backdrop:bg-black/30 open:flex sm:mt-auto" data-blume-search-dialog><div class="flex items-center gap-2.5 border-border border-b px-4 py-3 text-muted-foreground"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><input aria-autocomplete="list" aria-controls="blume-search-listbox" aria-expanded="false" aria-label="Search docs" autocomplete="off" class="flex-1 border-0 bg-transparent text-foreground text-sm pointer-coarse:text-base focus:outline-none [&amp;::-webkit-search-cancel-button]:appearance-none" data-blume-search-input placeholder="Search documentation…" role="combobox" type="search"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.7rem]">Esc</kbd></div><div class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]" data-blume-search-grid><div class="flex min-h-0 flex-col md:border-border md:border-e"><div class="flex flex-wrap gap-1.5 border-border border-b px-3 py-2" data-blume-search-filters hidden></div><div aria-label="Search docs" class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2" data-blume-search-results id="blume-search-listbox" role="listbox"></div><p class="m-0 px-4 py-6 text-center text-muted-foreground text-sm" data-blume-search-message hidden></p></div><div class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block" data-blume-search-preview></div></div><div class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"><span></span><div class="flex items-center gap-3"><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↑</kbd><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↓</kbd>navigate</span><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↵</kbd>open</span><span class="flex items-center gap-1 max-md:hidden"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]" data-blume-search-preview-kbd>⌘J</kbd>preview</span></div></div></dialog><script data-blume-search-popular type="application/json">[{"label":"Docs","route":"/docs"},{"label":"Feature status","route":"/docs/status"},{"label":"Install & first program","route":"/docs/guide/quickstart"},{"label":"Tour","route":"/docs/start/tour"},{"label":"From Zig","route":"/docs/start/from-zig"},{"label":"From Rust","route":"/docs/start/from-rust"}]</script></blume-search><div class="flex items-center gap-2"><a aria-label="GitHub repository" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" href="https://github.com/SOG-web/araba" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 16 16" width="18" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"/></svg></a><button aria-label="Toggle color theme" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" data-blume-theme-toggle type="button"><span class="inline-flex dark:hidden"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g></svg></span><span class="hidden dark:inline-flex"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></span></button></div></header><script>(()=>{const dr=()=>{const h=document.querySelector("[data-blume-header]");if(h){document.documentElement.style.setProperty("--blume-drawer-top",h.getBoundingClientRect().bottom+"px");}};document.addEventListener("click",(e)=>{const t=e.target.closest("[data-blume-theme-toggle]");if(t){const d=document.documentElement;const next=d.dataset.theme==="dark"?"light":"dark";const s=document.createElement("style");s.appendChild(document.createTextNode("*,*::before,*::after{transition:none!important}"));document.head.appendChild(s);d.dataset.theme=next;localStorage.setItem("blume-theme",next);window.getComputedStyle(d).opacity;setTimeout(()=>document.head.removeChild(s),1);}const n=e.target.closest("[data-blume-nav-toggle]");if(n){const d=document.documentElement;const open=d.toggleAttribute("data-blume-nav-open");if(open){dr();}d.style.overflow=open?"hidden":"";}const b=e.target.closest("[data-blume-banner-dismiss]");if(b){const bar=b.closest("[data-blume-banner]");const k=bar&&bar.getAttribute("data-banner-key");if(k){localStorage.setItem("blume-banner:"+k,"1");}document.documentElement.setAttribute("data-blume-banner-hidden","");requestAnimationFrame(dr);}});addEventListener("resize",()=>{const d=document.documentElement;if(!d.hasAttribute("data-blume-nav-open")){return;}if(matchMedia("(min-width:64rem)").matches){d.removeAttribute("data-blume-nav-open");d.style.overflow="";}else{dr();}});})();</script><main id="blume-content"><div class="ara-journal ara-issues"><header class="ara-masthead ara-adire ara-spec-head"><div class="ara-journal-wrap"><a class="ara-spec-back" href="/issues">← Open issues</a><p class="ara-masthead-kicker">OLA-1720 <span>·</span> Open <span>·</span> High priority</p><h1>Zig-style comptime format-string printing: print(&quot;{}&quot;, .{value}) across std.io, std.text.fmt, and std.log</h1></div></header><main class="ara-journal-wrap ara-journal-body ara-spec-layout"><aside class="ara-spec-meta"><dl><dt>Status</dt><dd><span class="ara-is-badge">In progress</span></dd><dt>Labels</dt><dd><span class="ara-is-label">Std</span><span class="ara-is-label">Formatting</span><span class="ara-is-label">Language-Surface</span></dd><dt>Related</dt><dd><span class="ara-spec-ref is-closed">OLA-477</span><span class="ara-spec-ref is-closed">OLA-1446</span><a class="ara-spec-ref" href="/issues/OLA-955">OLA-955</a></dd></dl><a class="ara-spec-source" href="https://github.com/SOG-web/araba/blob/master/linear/open/OLA-1720.md" target="_blank" rel="noreferrer">View source on GitHub ↗</a></aside><article class="ara-spec-body"><h2 id="context">Context</h2>
+<p>The idiomatic formatted-print form in Zig is:</p>
+<pre><code class="language-zig">std.io.print(&quot;{}\n&quot;, .{ip});   // std.mem/stdio style: one `{}` per tuple element, in order
+</code></pre>
+<p>Ara has <strong>no</strong> equivalent free function today. The three pieces that come
+closest are all partial and none of them is type-driven at the call site:</p>
+<ul>
+<li><code>std.io.Console.print/eprint</code> (<code>std/src/io/io.ara:31-33</code>) take a plain
+<code>[]const u8</code> message. No format string, no args.</li>
+<li><code>std.text.fmt.printPattern/eprintPattern</code> (<code>std/src/text/fmt.ara:209,222</code>)
+accept a pattern + <code>args: []const []const u8</code>. Placeholders are <strong>indexed</strong>
+(<code>{0}</code>, <code>{1}</code>) and the parser (<code>fmt.ara:60</code> <code>formatPattern</code>, <code>:126</code>
+<code>formatPatternBuf</code>) <em>rejects</em> a bare <code>{}</code> (a <code>{</code> not followed by digits
+returns <code>null</code>). Crucially the args are <strong>pre-stringified byte slices</strong> — the
+caller must already have turned each typed value into bytes. No comptime
+type dispatch happens at the print call.</li>
+<li><code>std.log</code> (<code>std/src/log/log.ara</code>) <em>does</em> do comptime type-driven rendering —
+<code>emitRecord</code> (<code>log.ara:801</code>) and <code>packScalarField</code> (<code>log.ara:742</code>) reflect over
+a typed anonymous-struct record and stringify each field through
+<code>std.text.render</code> — but it is a <em>named-field structured record</em> API, not a
+positional <code>{}</code>-per-argument format string, and it is scoped to logging.</li>
+</ul>
+<p>The type-driven machinery the feature needs <strong>already exists and is proven</strong>:
+<code>std.text.render.render(sink, value)</code> (<code>std/src/text/render.ara:102</code>) dispatches
+generically on <code>reflect.kind(V)</code> / <code>reflect.signed(V)</code> (<code>:112</code>+) for integers,
+floats, bools, byte slices, enums, error sets, and aggregates, with a
+<code>renderFormat</code> override path (<code>:21</code>). <code>std.log</code> consumes it. The missing work is
+a <strong>positional, comptime format-string layer</strong> on top of <code>render</code>, surfaced
+uniformly across <code>io</code>, <code>text.fmt</code>, and <code>log</code>.</p>
+<h2 id="empirical-findings-2026-09-25-verified-on-the-built-araba">Empirical findings (2026-09-25, verified on the built <code>araba</code>)</h2>
+<p>These narrow the scope and name the one hard prerequisite:</p>
+<ul>
+<li><strong>Tuple values already work.</strong> <code>(1, 2.5, true)</code> binds, <code>t.0/t.1/t.2</code> index,
+<code>@TypeOf</code> yields the tuple type, and <code>reflect.kind(T) == &quot;tuple&quot;</code> (a bootstrap
+probe ran clean). So the <em>runtime</em> representation is done.</li>
+<li><strong>The tuple-literal spelling is <code>(a, b, ...)</code>, NOT <code>.{a, b}</code>.</strong> <code>.{...}</code> is a
+struct literal (<code>compiler/parser/expressions.zig:900-902</code> →
+<code>parseStructLiteral</code>); the positional tuple is parenthesized
+(<code>expressions.zig:864-887</code>; <code>(a)</code> is grouping, <code>(a,)</code> / <code>(a, b)</code> are tuples,
+mirroring the type grammar <code>(T,)</code> in <code>parser/types.zig:65-84</code>). The literal
+Zig form <code>print(&quot;{}&quot;, .{ip})</code> is therefore a <strong>rejected struct literal</strong>
+(A3009). <strong>Decision for this issue:</strong> target the actual Ara tuple form
+<code>print(&quot;{}&quot;, (ip,))</code>; do <strong>not</strong> overload <code>.{...}</code> (that would collide with
+struct literals). If a <code>.{a, b}</code> tuple-inference sugar is wanted, it is a
+separate parser proposal — record it, do not smuggle it in here.</li>
+<li><strong>The only compiler gap is comptime tuple-type introspection</strong> — element count
+and per-element types. <code>reflect.fields(T)</code> returns empty for non-structs
+(<code>compiler/sema/function/reflect.zig:178-184</code>), so a formatter cannot learn how
+many <code>{}</code> slots a tuple fills nor each element&#39;s type. That is
+<strong>OLA-1721</strong>, this issue&#39;s <code>blocked_by</code>.</li>
+<li><strong>Secondary constraint:</strong> passing the tuple <em>type</em> to an unrelated
+<code>fn f(T: type, t: T)</code> generic is rejected A3014, so the formatter must observe
+the tuple type through its <strong>own comptime parameters</strong> and drive OLA-1721&#39;s
+<code>reflect.len</code> / <code>reflect.elem_type</code> — not via a generic call.</li>
+</ul>
+<h2 id="empirical-findings-2026-09-25-second-pass-the-compiler-gap-is-precisely-located">Empirical findings (2026-09-25, second pass — the compiler gap is precisely located)</h2>
+<p>Probes against the built <code>araba</code> (all verified, with the exact diagnostics) replace
+the earlier &quot;iterate a tuple at comptime&quot; guesswork:</p>
+<ul>
+<li><code>reflect.len(A)</code> over a tuple type <strong>works</strong> and folds (<code>(10, 20)</code> -&gt; <code>2</code>).</li>
+<li><code>reflect.fields(A)</code> over a tuple type returns <strong>empty</strong> (measured, not assumed),
+so <code>std.text.template</code>&#39;s packed lowering (<code>comptime for (reflect.fields(Args))</code> +
+<code>@field(args, field.name)</code>, <code>std/src/text/template.ara:651,679,700</code>) silently
+produces zero arguments for a tuple record. This is the single load-bearing gap.</li>
+<li><code>@validateTemplate</code> rejects anything but a struct <strong>type</strong>: the field view is
+<code>.structure =&gt; userFieldsOf(...)</code> with <code>else =&gt;</code> &quot;arguments must be a struct
+type&quot; (<code>compiler/sema/function/expr.zig:2928-2931</code>), while the placeholder loop
+directly below already binds anonymous <code>{}</code> <strong>positionally in order</strong>
+(<code>name.len == 0</code> -&gt; <code>positional += 1</code>, <code>:2969-2974</code>) and reports arity, unknown
+name, and spec/type mismatch as <code>A3043</code> with a span on the placeholder.</li>
+<li><code>Type.tuple</code> is <code>[]const Type</code> (<code>compiler/types/types.zig:40</code>), so a tuple&#39;s
+positional field view is free — no new representation is needed.</li>
+<li>Comptime <em>statement</em> blocks cannot see enclosing parameters for this purpose:
+inside <code>comptime { ... }</code>, <code>pat.asBytes()</code> is A4005 and integer indexing of a
+<code>comptime []const u8</code> parameter is A3059, and a <code>comptime const x = f(comptimeParam)</code>
+helper call is A3042 (calls over comptime parameters do not constant-fold). A
+hand-rolled comptime slot counter in Ara is therefore <strong>not expressible</strong> — do not
+attempt it. The existing <code>@validateTemplate</code>/<code>@formatPlan</code> compiler passes are the
+only correct place for slot/arity checking.</li>
+</ul>
+<p><strong>Consequence for scope (decided on this evidence):</strong> OLA-1720 is a <em>tuple positional
+field view</em> in the compiler plus a thin std surface, not a new formatter.</p>
+<ol>
+<li>Compiler: give a tuple type a positional field view — <code>reflect.fields(Tuple)</code>
+yields synthetic fields named <code>&quot;0&quot;..&quot;N-1&quot;</code> carrying the element types, <code>@field(v, &quot;k&quot;)</code> resolves an index name against a tuple value, and <code>@validateTemplate</code> accepts
+a tuple type through that same view. One view, used by all three.</li>
+<li>Std: <code>print</code>/<code>eprint</code> in <code>std.io</code>, a positional entry in <code>std.text.fmt</code>, and a
+leveled <code>logf</code> in <code>std.log</code> are then thin wrappers over <code>std.text.template</code> —
+<code>validate</code> + <code>@formatPlan</code> + the existing <code>render</code>-based packing. <strong>Do not</strong> add a
+second template parser or a second slot counter (the OLA-1722 lesson: never
+duplicate a canonical encoder/renderer when adding a consumer).</li>
+</ol>
+<p>The first implementation pass in <code>worktrees/roc/ola-1720-printf</code> (a standalone
+<code>std/src/text/printf.ara</code> with an unrolled literal-index ladder and its own brace
+scanner) is checkpointed at <code>dcd8940c</code> for reference and is superseded by the above;
+it never compiled and duplicates <code>std.text.template</code>&#39;s validation.</p>
+<h2 id="goal">Goal</h2>
+<p>Add a tuple-shaped, comptime, positional format-string printing surface so that
+<code>print(&quot;{}\n&quot;, (ip,))</code> (and <code>eprint</code>, and a <code>log</code>-level analog) compiles,
+type-checks each argument against its placeholder count at comptime, and renders
+each value through the existing <code>std.text.render</code> type dispatch — no manual
+pre-stringification at the call site. The arguments are an Ara <strong>tuple value</strong>
+(<code>(ip,)</code>, <code>(a, b, c)</code>), gated on OLA-1721 for comptime introspection.</p>
+<p>Concretely, a call <code>print(fmt, args_tuple)</code>:</p>
+<ol>
+<li>Parses <code>fmt</code> at comptime, counting <code>{}</code> slots and honoring <code>{{</code> / <code>}}</code> as
+literal braces.</li>
+<li>Reads <code>reflect.len(@TypeOf(args_tuple))</code> (OLA-1721) and requires it to equal
+the <code>{}</code> slot count; a mismatch is a <strong>compile-time error</strong>, not a runtime
+<code>null</code>.</li>
+<li>Renders each positional argument by binding <code>V = reflect.elem_type(Tuple, i)</code>
+(OLA-1721) and calling <code>std.text.render</code> for that concrete type (so <code>u32</code>,
+<code>f64</code>, <code>bool</code>, <code>[]const u8</code>, enums, and aggregates all &quot;just work&quot;),
+interleaved with the literal text.</li>
+<li>Writes the assembled bytes to the target sink (<code>Console</code> / a <code>LogSink</code> / an
+explicit <code>[]u8</code> destination).</li>
+</ol>
+<h2 id="scope">Scope</h2>
+<h3 id="stdsrctextfmtara-the-core"><code>std/src/text/fmt.ara</code> — the core</h3>
+<ul>
+<li>Add <code>formatBuf</code> (or <code>formatTo</code>) — the positional twin of <code>formatPatternBuf</code> —
+taking a comptime <code>pattern: []const u8</code> and a comptime tuple <code>args</code>, writing
+into a caller <code>[]u8</code>, returning the byte count (or an error on overflow).
+<code>{}</code> is consumed <strong>sequentially</strong>: the Nth <code>{}</code> maps to the Nth tuple element
+(<code>args</code> accessed via OLA-1721&#39;s <code>reflect.elem_type</code> + <code>args.N</code> indexing).</li>
+<li>Add <code>countSlots(comptime pattern: []const u8) usize</code> used by callers to
+comptime-assert slot/arg parity.</li>
+<li>Keep <code>printPattern</code>/<code>formatPattern</code> (indexed <code>{0}</code>) intact — this is
+<strong>additive</strong>, not a replacement. Existing callers must not change.</li>
+<li><code>{}</code> must remain <strong>distinct</strong> from <code>{N}</code>: a pattern may not mix the two styles
+(comptime error), so the semantics stay unambiguous.</li>
+</ul>
+<h3 id="stdsrcioioara-the-free-functions"><code>std/src/io/io.ara</code> — the free functions</h3>
+<ul>
+<li>Add package-level <code>print(comptime fmt: []const u8, args: anytype-tuple) void</code>
+and <code>eprint(...)</code> that write to a default <code>OsConsole{}</code> (<code>io.ara:153</code>), sized
+via a fixed stack buffer with an explicit overflow diagnostic (no silent
+truncation of a <code>{}</code> argument). These are the direct <code>std.io.print(&quot;{}&quot;, .{ip})</code>
+targets.</li>
+<li>These must carry the correct effect ceilings. <code>print</code>/<code>eprint</code> reach the OS
+write, so they are <code>io</code>-effecting; wire them to the same ceiling discipline the
+existing <code>Console.print</code> methods use under OLA-1446 / OLA-955 so the effects
+gate stays green (<code>@effects(io)</code> on the write path).</li>
+</ul>
+<h3 id="stdsrcloglogara-a-leveled-format-string-emit"><code>std/src/log/log.ara</code> — a leveled format-string emit</h3>
+<ul>
+<li>Add a <code>Logger</code> method (e.g. <code>logf(self, level, comptime fmt, args)</code>) that
+comptime-formats via the <code>text.fmt</code> core and feeds the resulting message into
+the existing <code>log()</code>/sink path. This is the logging analog of <code>print(&quot;{}&quot;, ...)</code>.
+Keep <code>emitRecord</code> untouched; <code>logf</code> is a convenience over the string surface.</li>
+</ul>
+<h3 id="design-decisions-to-settle-during-implementation">Design decisions to settle during implementation</h3>
+<ul>
+<li><strong>Buffer policy.</strong> <code>printPattern</code> uses a fixed <code>[512]u8</code> stack buffer and can
+drop output. For <code>{}</code>-driven printing, overflowing must be a <em>loud</em> failure
+(grow or diagnose), not silent truncation — record which.</li>
+<li><strong>Tuple reflection.</strong> Resolved by <strong>OLA-1721</strong> (<code>blocked_by</code>): comptime
+<code>reflect.len</code> / <code>reflect.elem_type</code> over the tuple type. If, when implementing,
+positional tuple iteration still proves inexpressible, that is a hard stop to
+surface — do <strong>not</strong> fake it with a homogeneous <code>[]const []const u8</code> fallback.</li>
+<li><strong>Literal spelling.</strong> Use the real Ara tuple form <code>(ip,)</code> / <code>(a, b, c)</code>, not
+<code>.{...}</code> (which is a struct literal — see Empirical findings). Keeping <code>.{}</code>
+for structs and <code>()</code> for tuples preserves the existing grammar.</li>
+<li><strong>No <code>{}</code>-in-args re-parsing.</strong> A rendered argument&#39;s own bytes must not be
+re-scanned for placeholders (avoid format-injection).</li>
+</ul>
+<h2 id="what-landed-2026-09-26">What landed (2026-09-26)</h2>
+<p><strong>Compiler.</strong> <code>compiler/sema/{function/expr.zig,function/places.zig,function/reflect.zig,generic/functions.zig,shared.zig}</code>
+— 116 lines, landed from the recovered commit <code>fcfe0a4b</code> unchanged (the five
+files were byte-identical between that branch&#39;s base <code>170c13de</code> and the merged
+mainline <code>30013d93</code>, so it applies as written). <code>reflect.fields</code> synthesizes
+<code>N</code> descriptors named <code>&quot;0&quot;..&quot;N-1&quot;</code> for a tuple type, <code>@field(v, name)</code> accepts
+those names and lowers to the existing <code>.tuple_index</code> place, <code>@validateTemplate</code>
+admits <code>.tuple</code> through <code>tupleTemplateFields</code>, generic <code>comptime for</code> unrolling
+(<code>descriptorMembers</code>) and <code>@field</code> inference agree on the spelling, and
+<code>shared.tupleFieldNameIndex</code> is the one canonical decimal parser. The superseded
+<code>std/src/text/printf.ara</code> draft at <code>dcd8940c</code> was <strong>not</strong> resurrected: the
+second-pass findings record that hand-rolled comptime brace counting is
+inexpressible in Ara, which is exactly why the fix belongs in sema.</p>
+<p><strong>Std.</strong> <code>std/src/io/printf.ara</code> (new) is a thin wrapper over
+<code>std.text.template</code> — the single engine, no second parser, no second slot
+counter. <code>print</code> / <code>eprint</code> / <code>printTo</code> / <code>eprintTo</code> reach the console through
+one <code>Console.print</code> / <code>Console.eprint</code> call; <code>format</code> is the caller-chosen <code>[]u8</code>
+destination returning <code>null</code> on overflow; <code>printToWriter</code> / <code>formatWriter</code> stream
+through any <code>io.Writer</code> with no fixed buffer. <code>std/src/io/io.ara</code> gains
+<code>ConsoleWriter</code>, which adapts a <code>Console</code> to <code>io.Writer</code> through the console&#39;s own
+<code>print</code>/<code>eprint</code> methods. <code>std/src/log/log.ara</code> gains <code>logf</code>, a leveled
+comptime-format emit over the same engine feeding the existing <code>log()</code>/sink path;
+<code>emitRecord</code> and <code>log()</code> are untouched. <code>std/src/text/fmt.ara</code> and
+<code>std/src/text/template.ara</code> gain documentation only — no semantic change to
+either, and no second parser anywhere.</p>
+<h2 id="acceptance">Acceptance</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> A positional comptime <code>{}</code> formatter exists and <code>printf.format(dest, &quot;{}&quot;, (ip,))</code>
+prints the value with <strong>no manual stringification</strong> at the call.
+Verified: <code>zig build check</code> exit 0; <code>zig-out/bin/araba tests/bootstrap/printf_tuple_binding.ara /tmp/ptb8</code>
+exit 0 and <code>/tmp/ptb8</code> → <code>RUN_EXIT=42</code> (heterogeneous four-arity with a spec,
+a positional swap, a one-argument tuple, an empty tuple with <code>{{</code>/<code>}}</code>).</li>
+<li><input checked="" disabled="" type="checkbox"> Slot/arg count mismatch is a <strong>compile-time</strong> error with a named diagnostic
+and a fixture. Verified: <code>araba check tests/compile_fail/printf_tuple_arity_mismatch.ara</code>
+→ <code>error[A3043]: template has more positional placeholders than argument fields</code>
+with the span on the third <code>{}</code>; <code>printf_tuple_index_out_of_range.ara</code> →
+<code>error[A3043]: template positional index is out of range</code>; and
+<code>printf_tuple_named_placeholder.ara</code> → <code>error[A3043]: template placeholder `name` does not name a field of the argument type</code>.
+All three are registered in <code>build.zig</code>&#39;s <code>fail_cases</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> <code>std.io.print</code> / <code>std.io.eprint</code> exist and write to <code>OsConsole</code> (via
+<code>OsConsole</code> passed to <code>printTo</code>). <strong>The effects row is live but no
+<code>@effects(...)</code> ceiling is declared, deliberately</strong> — see the residual.</li>
+<li><input checked="" disabled="" type="checkbox"> <code>std.log</code> gains a leveled <code>logf</code> over the same core; <code>emitRecord</code> and
+<code>log()</code> are unchanged (the diff to <code>log.ara</code> is additive plus doc comments).
+Verified by <code>araba test tests/unit/std/printf_test.ara</code> → <code>Test result: 7 passed; 0 failed</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> Type matrix exercised end-to-end: signed/unsigned ints, float, bool,
+<code>[]const u8</code>, an enum, and one aggregate each round-trip through the
+positional formatter to the <code>std.text.render</code> representation. Verified:
+<code>zig-out/bin/araba tests/bootstrap/printf_type_matrix.ara /tmp/printf_type_matrix</code>
+exit 0 and <code>RUN_EXIT=42</code>, asserting
+<code>-300 18446744073709551615 0.500000 ara Green Point { x: 3, y: -4 }</code>.</li>
+<li><input checked="" disabled="" type="checkbox"> Format-injection guard: a <code>[]const u8</code> argument containing <code>{}</code> or <code>{{</code>
+is emitted verbatim. Verified in
+<code>tests/bootstrap/printf_type_matrix.ara</code> (<code>raw={}</code> over <code>&quot;{} and {{&quot;</code> →
+<code>raw={} and {{</code>) and in the unit test, which also pins the two-argument
+form so the injected <code>{}</code> cannot consume a slot.</li>
+<li><input checked="" disabled="" type="checkbox"> Unit tests green: <code>zig-out/bin/araba test tests/unit/std/printf_test.ara</code> →
+<code>Test result: 7 passed; 0 failed</code> (every case listed above with its exact
+bytes). Hygiene and identity gates green: <code>tools/check_issue_hygiene.py</code>
+<code>0 error(s), 0 warning(s)</code>; <code>tools/doc_link_check.py</code> <code>0 broken link(s) across 408 file(s)</code>; <code>tools/capability_matrix.py --check</code> validated;
+<code>tools/version_check.py</code> <code>110 stable codes ... all copies agree</code>;
+<code>tools/release.py check</code> <code>all release blockers are done</code>;
+<code>tools/check_third_party_notices.py</code> <code>0 error(s)</code>;
+<code>zig build test-doc-sync</code> <code>doc-sync gate: 0 error(s)</code>.</li>
+<li><input disabled="" type="checkbox"> Docs updated in the same series. <strong>Not done — see the residual.</strong></li>
+<li><input disabled="" type="checkbox"> Mixed <code>{}</code>/<code>{N}</code> in one template is rejected. <strong>Intentionally not done —
+see the residual.</strong></li>
+</ul>
+<h2 id="verification-residual">Verification residual</h2>
+<ol>
+<li><strong><code>zig build test-format</code> is red on any source containing a one-element tuple
+literal, and the formatter is the wrong side.</strong> <code>araba fmt</code> rewrites <code>(ip,)</code>
+to <code>(ip)</code> — the trailing comma of an arity-1 tuple is dropped, so a tuple
+becomes a parenthesized expression and the program no longer compiles
+(<code>error[A3009]: tuple index requires a tuple</code>). The same rewrite hits the
+arity-1 tuple <em>type</em> <code>(i32,)</code> → <code>(i32)</code>, and no whitespace variant survives
+(<code>(x ,)</code>, <code>(  x  ,  )</code> all normalize to <code>(x)</code>); a multi-element trailing comma
+<em>is</em> normalized correctly, so the defect is specific to arity 1. This is filed
+as <strong>OLA-1770</strong> with the reproduction. <code>tools/format_gate.py</code>&#39;s OLA-1722
+<code>ATTRIBUTE-LOSS</code> guard is declaration-attribute-shaped and cannot see this
+class of loss, so the gate&#39;s byte-for-byte <code>--check</code> pushes an author toward
+the broken output. The one-argument cases in
+<code>tests/bootstrap/printf_tuple_binding.ara</code> and
+<code>tests/unit/std/printf_test.ara</code> are committed with their commas intact and
+carry a note saying not to re-run the formatter on them. Fixing the formatter
+is outside this issue&#39;s file lanes.</li>
+<li><strong>No <code>@effects(...)</code> ceiling is declared on <code>print</code> / <code>eprint</code> / <code>printTo</code> /
+<code>eprintTo</code> / <code>logf</code>.</strong> Declaring <code>@effects(io)</code> — as <code>Console.print</code> itself
+does — is <em>rejected by the compiler</em> (A4010) because the engine dispatches
+through <code>text.fmt.Sink</code> and <code>io.Writer</code>, two <code>dyn</code> interfaces whose <code>write</code>
+declares no effect row, so a call through them carries the conservative full
+row. A ceiling that covers that row is the full set, which promises nothing
+while looking like a contract, so the module docs state the inferred row and
+the reason instead. The load-bearing RFC 0019 guarantee is intact and
+unchanged: the row contains <code>io</code>, so a <code>@effects(pure)</code> / <code>@effects(no_io)</code>
+caller is rejected with A4010. Narrowing the row so a tight ceiling becomes
+expressible needs declared effect rows on <code>io.Writer</code> and <code>text.fmt.Sink</code>,
+which has a blast radius across every <code>impl</code> in std; that is separate work and
+is <strong>not filed here</strong> because I could not scope it honestly in the time
+available — it should be picked up as its own issue.</li>
+<li><strong>An untyped literal inside a tuple literal does not resolve the element
+type</strong>, so a generic binder cannot be inferred from it:
+<code>log.logf(&amp;l, .Info, &quot;port {}&quot;, (5432,))</code> reports A3003 &quot;value does not fit in
+u8&quot; (the literal defaulted to <code>u8</code>), and <code>printf.format(d, &quot;{}{}&quot;, (7, 9))</code>
+needs typed bindings. Every tuple element in the committed fixtures is a
+declared binding, and the fixture comments say so. This is a real inference
+gap and is a candidate for its own issue; it is recorded here rather than
+filed because a full characterization (which literal kinds, which contexts)
+was out of reach in this pass.</li>
+<li><strong>Docs not updated.</strong> The DoD asks for the <code>docs/language-reference/</code>
+formatting/printing page, the affected <code>docs/guide/</code> chapter, and
+<code>tools/doc_sync/doc_map.json</code>. I ran <code>zig build test-doc-sync</code> (green, 0
+errors) and <code>tools/doc_link_check.py</code> (0 broken links) as the gates those
+edits must satisfy, but did not write the prose: an unverified docs edit in
+this series would have been worse than none, since the surface is still
+missing its effect-row story (residual 2). This box stays unticked and the
+issue should not be merged as <code>done</code> until it is written and gated.</li>
+<li><strong>Long gates not run here.</strong> <code>zig build test-native</code> (which runs both new
+bootstrap fixtures), <code>test-e2e</code>, and <code>test-lsp</code> are owed on the combined
+mainline. <code>zig build test-snapshots</code>, <code>test-pending</code>, and <code>test-format</code> were
+also not run in this pass.</li>
+</ol>
+<h2 id="note-on-the-spec39s-original-scope-text">Note on the spec&#39;s original scope text</h2>
+<p><code>std.text.fmt</code> could not gain the positional entry point: <code>text.template</code>
+imports <code>text.fmt</code>, so a <code>fmt</code> → <code>template</code> import is a cycle, and a module
+import cycle has no defined outcome in the loader — it spins a core forever with
+no diagnostic (filed as <strong>OLA-1771</strong> with a reproduction). The positional entry
+point therefore lives in <code>std.text.template</code> itself (<code>format</code>, which is what
+<code>std.io.printf.format</code> forwards to), and <code>text.fmt</code> is unchanged apart from
+documentation. For the same reason <code>print</code>/<code>eprint</code> live in
+<code>std/src/io/printf.ara</code> rather than in <code>std/src/io/io.ara</code>: <code>io.io</code> is imported
+by <code>text.template</code>.</p>
+<p><code>std.text.fmt</code>&#39;s own <code>printPattern</code>/<code>formatPattern</code> (indexed <code>{0}</code>) and
+<code>log.emitRecord</code> are untouched, as the out-of-scope section requires.</p>
+<h2 id="out-of-scope">Out of scope</h2>
+<ul>
+<li>Replacement of <code>printPattern</code>/<code>formatPattern</code> (indexed) or <code>emitRecord</code> —
+those stay.</li>
+<li>Full Zig <code>Formatter</code> spec-string grammar (<code>{:x}</code>, <code>{s:&gt;8}</code>, etc.) beyond the
+<code>{}</code> / <code>{{</code> / <code>}}</code> positional subset described here. A follow-on may widen it.</li>
+<li>Runtime (non-comptime) format strings — the whole point is comptime arity
+checking; a dynamic pattern keeps using the existing indexed <code>formatPattern</code>.</li>
+</ul>
+</article></main></div></main><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(a,s,c)=>s in a?g(a,s,{enumerable:!0,configurable:!0,writable:!0,value:c}):a[s]=c;var l=(a,s,c)=>w(a,typeof s!="symbol"?s+"":s,c);var E=new Set(["__proto__","constructor","prototype"]);{let a={0:t=>y(t),1:t=>c(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(c(t)),5:t=>new Set(c(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in a?a[p](e):void 0},c=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let r=this.querySelectorAll("astro-slot"),n={},d=this.querySelectorAll("template[data-astro-template]");for(let o of d){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of r){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let i=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(i+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${i}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),r.disconnect(),this.childrenConnectedCallback()},r=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});r.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let r=new URL(e,document.baseURI);return r.searchParams.set("astro-retry",Date.now().toString()),r.toString()}async importWithRetry(e){try{return await import(e)}catch(r){return await new Promise(n=>setTimeout(n,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let r=this.getAttribute("component-url"),n=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:r}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${r}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),r=this.getAttribute("client");if(Astro[r]===void 0){window.addEventListener(`astro:${r}`,()=>this.start(),{once:!0});return}try{await Astro[r](async()=>{let n=this.getAttribute("renderer-url");try{let[d,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),n?this.importWithRetry(n):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=d;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=d[h]}return this.hydrator=u,this.hydrate}catch(d){return this.handleHydrationError(d),()=>{}}},e,this)}catch(n){this.handleHydrationError(n)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="Z4Evtw" prefix="r1" component-url="/_astro/Footer.CtrqrNF6.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;slot&quot;:[0,&quot;footer&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer class="px-4 pt-14 pb-10 sm:px-6" style="background:#0b0c24;color:#ecebf7;border-top:1px solid #252961"><div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><div class="flex items-center gap-3"><img src="/ara-sunbird-logo-dark.png" alt="Ara" class="size-10 object-contain"/><span class="font-(family-name:--ara-serif) text-2xl italic" style="color:#ecebf7">Àràbà Àrà</span></div><p class="mt-4 max-w-xs text-sm leading-6" style="color:#c5c4de">A compiled systems language that grows from what it can prove.</p></div><nav aria-label="Learn"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Learn</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/start/tour" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Start here</a></li><li><a href="/docs/guide/quickstart" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Install &amp; first program</a></li><li><a href="/docs/guide" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">The book</a></li><li><a href="/docs/guide/memory" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Memory</a></li><li><a href="/tutorial" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Tutorial</a></li></ul></nav><nav aria-label="Reference"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Reference</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/language-reference" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Language reference</a></li><li><a href="/docs/language-reference/diagnostics" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Diagnostics</a></li><li><a href="/docs/api" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Standard library</a></li><li><a href="/docs/status" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Feature status</a></li></ul></nav><nav aria-label="Project"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Project</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/blog" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Blog</a></li><li><a href="/roadmap" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Roadmap</a></li><li><a href="https://github.com/SOG-web/araba" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de" target="_blank" rel="noreferrer">GitHub</a></li></ul></nav></div><div class="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 pt-6 text-xs" style="border-top:1px solid #252961;font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);font-size:12px;color:#9a9cc0"><span>© <!-- -->2026<!-- --> The Àràbà Àrà project · MIT License</span><span>àrà · wonder — àràbà · the kapok tree</span></div></footer><!--astro:end--></astro-island><blume-webmcp data-llms="true" data-search="true" hidden="true"></blume-webmcp><script type="module" src="/_astro/WebMcp.astro_astro_type_script_index_0_lang.Dec9vINc.js"></script><aside aria-label="Navigation" class="fixed top-[var(--blume-drawer-top,4rem)] start-0 z-[35] h-[calc(100dvh-var(--blume-drawer-top,4rem))] w-64 max-w-[80vw] -translate-x-[105%] overflow-y-auto border-border border-e bg-background px-5 pt-4 pb-6 transition-transform rtl:translate-x-[105%] [:where([data-blume-nav-open])_&amp;]:translate-x-0! lg:hidden" data-blume-nav-drawer><nav aria-label="Sections"><ul class="m-0 list-none p-0"><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/docs">Docs</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/blog">Blog</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a></li><li><a aria-current="page" class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/issues">Issues</a></li></ul></nav></aside><button aria-label="Close navigation" class="fixed inset-0 z-[30] hidden cursor-pointer border-0 bg-black/40 [:where([data-blume-nav-open])_&amp;]:block lg:hidden" data-blume-nav-toggle type="button"></button><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang._Yx_CdUq.js"></script></body></html>

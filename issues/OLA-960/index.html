@@ -1,0 +1,773 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLA-960: Query-based incremental compiler core — Ara</title><link href="/favicon.ico" rel="icon" type="image/x-icon"><style>@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold";src:local("Times New Roman Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:119.7363%;ascent-override:81.6795%;descent-override:21.2968%;line-gap-override:0%;}:root{--blume-ff-fraunces:Fraunces-40e6ed03c17737c8,"Fraunces-40e6ed03c17737c8 fallback: Times New Roman","Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold",ui-serif,Georgia,serif;}</style><style>@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.3996%;ascent-override:115.3685%;descent-override:32.4677%;line-gap-override:0%;}:root{--blume-ff-manrope:Manrope-66d47a164e636fcb,"Manrope-66d47a164e636fcb fallback: Arial","Manrope-66d47a164e636fcb fallback: Arial Bold",ui-sans-serif,system-ui,sans-serif;}</style><link rel="preload" href="/_astro/fonts/ec7e638c79002668.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}:root{--blume-ff-geist-mono:"Geist Mono-a9fbc1beac0ead21","Geist Mono-a9fbc1beac0ead21 fallback: Courier New",ui-monospace,"SF Mono",Menlo,monospace;}</style><link rel="preload" href="/_astro/fonts/d61699fd0c85cd5a.woff2" as="font" type="font/woff2" crossorigin><link href="https://sog-web.github.io/issues/OLA-960" rel="canonical"><meta content="RFC 0017 specifies the compiler core as a demand-driven query engine keyed by stable identities. OLA-454 wants a persistent cache and OLA-633 wants lazy std loading; both are naturally queries. This is the architectural rewrite that makes incremental builds, sub-second analysis, and shared LSP facts possible." name="description"><meta content="website" property="og:type"><meta content="Ara" property="og:site_name"><meta content="OLA-960: Query-based incremental compiler core — Ara" property="og:title"><meta content="RFC 0017 specifies the compiler core as a demand-driven query engine keyed by stable identities. OLA-454 wants a persistent cache and OLA-633 wants lazy std loading; both are naturally queries. This is the architectural rewrite that makes incremental builds, sub-second analysis, and shared LSP facts possible." property="og:description"><meta content="https://sog-web.github.io/issues/OLA-960" property="og:url"><meta content="https://sog-web.github.io/og/issues/OLA-960.png" property="og:image"><meta content="image/png" property="og:image:type"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="OLA-960: Query-based incremental compiler core — Ara" property="og:image:alt"><meta content="https://sog-web.github.io/og/issues/OLA-960.png" name="twitter:image"><meta content="OLA-960: Query-based incremental compiler core — Ara" name="twitter:image:alt"><meta content="summary_large_image" name="twitter:card"><meta content="OLA-960: Query-based incremental compiler core — Ara" name="twitter:title"><meta content="RFC 0017 specifies the compiler core as a demand-driven query engine keyed by stable identities. OLA-454 wants a persistent cache and OLA-633 wants lazy std loading; both are naturally queries. This is the architectural rewrite that makes incremental builds, sub-second analysis, and shared LSP facts possible." name="twitter:description"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://sog-web.github.io#website","@type":"WebSite","name":"Ara","url":"https://sog-web.github.io"},{"@id":"https://sog-web.github.io/issues/OLA-960#page","@type":"TechArticle","headline":"OLA-960: Query-based incremental compiler core — Ara","inLanguage":"en","name":"OLA-960: Query-based incremental compiler core — Ara","url":"https://sog-web.github.io/issues/OLA-960","description":"RFC 0017 specifies the compiler core as a demand-driven query engine keyed by stable identities. OLA-454 wants a persistent cache and OLA-633 wants lazy std loading; both are naturally queries. This is the architectural rewrite that makes incremental builds, sub-second analysis, and shared LSP facts possible.","isPartOf":{"@id":"https://sog-web.github.io#website"}}]}</script><script data-mode="light">(()=>{const m=document.currentScript?.dataset.mode??"system";const s=localStorage.getItem("blume-theme");const sys=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=s??(m==="system"?sys:m);})();</script><link rel="stylesheet" href="/_astro/blog.aLega1By.css"><link rel="stylesheet" href="/_astro/WebMcp.CuRppyLV.css"><link rel="stylesheet" href="/_astro/issues.CqdVW2VQ.css"><script type="module" src="/_astro/page.LAbJoB63.js"></script></head><body class="bg-background font-sans text-foreground antialiased"><a class="absolute start-[-999px] top-0 z-[100] bg-accent px-4 py-2 text-accent-foreground focus:start-0" href="#blume-content">Skip to content</a><header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur md:px-6" data-blume-header><button aria-label="Toggle navigation" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden" data-blume-nav-toggle type="button"><svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"/></svg></button><a class="inline-flex min-w-0 items-center gap-2 font-semibold text-base text-foreground" href="/"><img alt="Ara" class="h-5 w-auto shrink-0" src="/ara-sunbird-logo-dark.png"><span class="truncate">Ara</span></a><nav aria-label="Sections" class="hidden gap-1 lg:flex"><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/docs">Docs</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/blog">Blog</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a><a aria-current="page" class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/issues">Issues</a></nav><div class="flex-1"></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.Cn00B-sT.js"></script><blume-search class="contents" data-i18n-all="All" data-i18n-ask="Ask AI" data-i18n-ask-hint="Get an instant answer from AI" data-i18n-dev="Search is available in the production build." data-i18n-empty="No results found." data-i18n-error="Something went wrong. Please try again." data-i18n-popular="Popular" data-i18n-results="Results"><button aria-label="Search" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-muted-foreground text-sm transition-colors hover:border-foreground hover:text-foreground lg:min-w-40" data-blume-search-open type="button"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><span class="flex-1 text-start max-lg:hidden">Search</span><kbd class="font-mono text-[0.7rem] max-lg:hidden" data-blume-search-kbd>⌘K</kbd></button><dialog aria-label="Search docs" class="mx-auto mt-[8vh] mb-auto h-[min(480px,90dvh)] w-[min(62.5rem,94vw)] flex-col overflow-hidden rounded-blume border border-border bg-background/80 p-0 text-foreground shadow-2xl outline-none backdrop-blur-xl backdrop:bg-black/30 open:flex sm:mt-auto" data-blume-search-dialog><div class="flex items-center gap-2.5 border-border border-b px-4 py-3 text-muted-foreground"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><input aria-autocomplete="list" aria-controls="blume-search-listbox" aria-expanded="false" aria-label="Search docs" autocomplete="off" class="flex-1 border-0 bg-transparent text-foreground text-sm pointer-coarse:text-base focus:outline-none [&amp;::-webkit-search-cancel-button]:appearance-none" data-blume-search-input placeholder="Search documentation…" role="combobox" type="search"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.7rem]">Esc</kbd></div><div class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]" data-blume-search-grid><div class="flex min-h-0 flex-col md:border-border md:border-e"><div class="flex flex-wrap gap-1.5 border-border border-b px-3 py-2" data-blume-search-filters hidden></div><div aria-label="Search docs" class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2" data-blume-search-results id="blume-search-listbox" role="listbox"></div><p class="m-0 px-4 py-6 text-center text-muted-foreground text-sm" data-blume-search-message hidden></p></div><div class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block" data-blume-search-preview></div></div><div class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"><span></span><div class="flex items-center gap-3"><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↑</kbd><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↓</kbd>navigate</span><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↵</kbd>open</span><span class="flex items-center gap-1 max-md:hidden"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]" data-blume-search-preview-kbd>⌘J</kbd>preview</span></div></div></dialog><script data-blume-search-popular type="application/json">[{"label":"Docs","route":"/docs"},{"label":"Feature status","route":"/docs/status"},{"label":"Install & first program","route":"/docs/guide/quickstart"},{"label":"Tour","route":"/docs/start/tour"},{"label":"From Zig","route":"/docs/start/from-zig"},{"label":"From Rust","route":"/docs/start/from-rust"}]</script></blume-search><div class="flex items-center gap-2"><a aria-label="GitHub repository" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" href="https://github.com/SOG-web/araba" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 16 16" width="18" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"/></svg></a><button aria-label="Toggle color theme" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" data-blume-theme-toggle type="button"><span class="inline-flex dark:hidden"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g></svg></span><span class="hidden dark:inline-flex"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></span></button></div></header><script>(()=>{const dr=()=>{const h=document.querySelector("[data-blume-header]");if(h){document.documentElement.style.setProperty("--blume-drawer-top",h.getBoundingClientRect().bottom+"px");}};document.addEventListener("click",(e)=>{const t=e.target.closest("[data-blume-theme-toggle]");if(t){const d=document.documentElement;const next=d.dataset.theme==="dark"?"light":"dark";const s=document.createElement("style");s.appendChild(document.createTextNode("*,*::before,*::after{transition:none!important}"));document.head.appendChild(s);d.dataset.theme=next;localStorage.setItem("blume-theme",next);window.getComputedStyle(d).opacity;setTimeout(()=>document.head.removeChild(s),1);}const n=e.target.closest("[data-blume-nav-toggle]");if(n){const d=document.documentElement;const open=d.toggleAttribute("data-blume-nav-open");if(open){dr();}d.style.overflow=open?"hidden":"";}const b=e.target.closest("[data-blume-banner-dismiss]");if(b){const bar=b.closest("[data-blume-banner]");const k=bar&&bar.getAttribute("data-banner-key");if(k){localStorage.setItem("blume-banner:"+k,"1");}document.documentElement.setAttribute("data-blume-banner-hidden","");requestAnimationFrame(dr);}});addEventListener("resize",()=>{const d=document.documentElement;if(!d.hasAttribute("data-blume-nav-open")){return;}if(matchMedia("(min-width:64rem)").matches){d.removeAttribute("data-blume-nav-open");d.style.overflow="";}else{dr();}});})();</script><main id="blume-content"><div class="ara-journal ara-issues"><header class="ara-masthead ara-adire ara-spec-head"><div class="ara-journal-wrap"><a class="ara-spec-back" href="/issues">← Open issues</a><p class="ara-masthead-kicker">OLA-960 <span>·</span> Open <span>·</span> Urgent priority</p><h1>Query-based incremental compiler core</h1></div></header><main class="ara-journal-wrap ara-journal-body ara-spec-layout"><aside class="ara-spec-meta"><dl><dt>Status</dt><dd><span class="ara-is-badge">In progress</span></dd><dt>Milestone</dt><dd>M9 — Language and compiler advancement</dd><dt>Labels</dt><dd><span class="ara-is-label">Compiler</span><span class="ara-is-label">Architecture</span><span class="ara-is-label">Performance</span></dd><dt>Parent</dt><dd><a href="/issues/OLA-950">OLA-950</a></dd><dt>Related</dt><dd><span class="ara-spec-ref is-closed">OLA-446</span><span class="ara-spec-ref is-closed">OLA-449</span><a class="ara-spec-ref" href="/issues/OLA-454">OLA-454</a><span class="ara-spec-ref is-closed">OLA-633</span><a class="ara-spec-ref" href="/issues/OLA-930">OLA-930</a><span class="ara-spec-ref is-closed">OLA-951</span><span class="ara-spec-ref is-closed">OLA-963</span><span class="ara-spec-ref is-closed">OLA-968</span></dd></dl><a class="ara-spec-source" href="https://github.com/SOG-web/araba/blob/master/linear/open/OLA-960.md" target="_blank" rel="noreferrer">View source on GitHub ↗</a></aside><article class="ara-spec-body"><h2 id="context">Context</h2>
+<p>RFC 0017 specifies the compiler core as a demand-driven query engine keyed by
+stable identities. OLA-454 wants a persistent cache and OLA-633 wants lazy std
+loading; both are naturally queries. This is the architectural rewrite that makes
+incremental builds, sub-second analysis, and shared LSP facts possible.</p>
+<h2 id="goal">Goal</h2>
+<p>Replace the batch driver/session with a memoized, red-green, parallel,
+cancellable query engine; route resolution/types/lowering through it; add a
+deterministic content-addressed cache with <code>--no-cache</code> and
+<code>--explain-invalidation</code>; and prove parity with the batch compiler.</p>
+<h2 id="scope">Scope</h2>
+<ul>
+<li>Engine: query identity, memo table, dependency edges, red-green invalidation,
+cooperative cancellation, deterministic scheduling-independent diagnostics.</li>
+<li>Query taxonomy per RFC 0017: source → resolution → types → semantics →
+lowering → backend → diagnostics.</li>
+<li>Stable keys via <code>ContainerId</code>/<code>DefId</code>/<code>TypeId</code>/<code>InstantiationId</code>; semantic
+fingerprints (never mtime/paths); target/profile/feature/toolchain as inputs.</li>
+<li>Persistent content-addressed store versioned with <code>version.aon</code>; locked builds
+verify and never rewrite resolution state.</li>
+<li>LSP embedding for long-lived incremental analysis (consumed by OLA-962).</li>
+<li>Shadow/differential mode: batch and query pipelines must produce identical
+diagnostics and behavior before the batch path is deleted.</li>
+</ul>
+<h2 id="slices">Slices</h2>
+<ul>
+<li><strong>Slice 1 — OLA-968 (done):</strong> query-scoped resolution + the coherence header
+index. Engine, memoization, red-green invalidation for resolution; declaration
+headers vs bodies; <code>planAnalysis</code> demand plan; shadow parity;
+<code>--explain-loading</code>. Unblocks OLA-633.</li>
+<li><strong>Later slices (residuals):</strong><ul>
+<li>HIR/MIR/backend query taxonomy and swap-in of the query path (retire batch).</li>
+<li>Persistent content-addressed store (<code>--no-cache</code>, <code>--explain-invalidation</code>
+across all layers) — coordinates with OLA-454/OLA-449.</li>
+<li>Parallel query scheduling with proven diagnostic determinism across thread
+counts.</li>
+<li>LSP embedding of the long-lived engine (OLA-962).</li>
+<li>Whole-pipeline <code>--explain-rebuild</code>.</li>
+<li>Optional follow-ups if carved out: OLA-1660–1669.</li>
+</ul>
+</li>
+</ul>
+<h2 id="documentation-required-on-close">Documentation (required on close)</h2>
+<ul>
+<li><code>docs/design/compile-time-baseline.mdx</code> — hit rates and latencies.</li>
+<li><code>docs/design/ci.mdx</code> — cache in CI.</li>
+<li><code>docs/guide/14-developer-tools.mdx</code> — <code>--no-cache</code>/<code>--explain-invalidation</code>.</li>
+<li><code>docs/repository-plan.mdx</code> — architecture.</li>
+<li><code>rfcs/0009-compiler-architecture.mdx</code> — supersede the batch execution notes.</li>
+</ul>
+<h2 id="acceptance">Acceptance</h2>
+<ul>
+<li><input disabled="" type="checkbox"> All derived facts are queries keyed by stable identities; no name-keyed joins remain. <em>(resolution layer done via OLA-968; types layer computed + shadow-parity green 2026-09-25 (behind shadow mode, not yet consumed by codegen); semantics/lowering/backend remain)</em></li>
+<li><input disabled="" type="checkbox"> Red-green invalidation with <code>--explain-invalidation</code>; only dependents recompute. <em>(resolution fingerprint + <code>--explain-invalidation</code> landed 2026-09-22; lowering-stack cone HIR→MIR→instantiation wired into <code>--explain-invalidation</code> shadow-only 2026-09-25; persistent store + whole-pipeline <code>--explain-rebuild</code> remain)</em></li>
+<li>[~] Persistent cache is deterministic, verifiable, and <code>--no-cache</code>-bypassable. <em>(HIR query layer persisted into the shared content-addressed store (artifact layer 3) 2026-09-25, shadow-mode only — written + read-verified, never consumed on the codegen path; corrupt/wrong-version/wrong-layer quarantine to clean miss, <code>--no-cache</code> bypasses every HIR read/write, per-key atomic temp→rename write proven. Resolution/types/MIR/instantiation/backend layers not yet persisted, and no batch HIR is <em>replaced</em> by the store yet — batch stays 100% authoritative; whole-pipeline store coverage + batch-swap remain)</em>
+<em>(prose correction 2026-09-25: MIR and instantiation HAVE since landed the same
+shadow way — <code>cache/mir_artifact.zig</code> + <code>session/mir_persist.zig</code> and
+<code>cache/instance_artifact.zig</code> + <code>session/instance_persist.zig</code>, mainline
+<code>98e165f5</code>. Still not persisted: resolution, types, backend. Still true and
+still the blocker: <strong>nothing is consumed</strong> — every layer is write + read-verify
+only, the batch driver remains 100% authoritative, and no store read replaces a
+batch computation.)</em></li>
+<li><input disabled="" type="checkbox"> Diagnostics identical across thread counts and cold/warm cache; parity with the batch path proven. <em>(resolution shadow parity landed; types-layer header/digest shadow parity landed 2026-09-25; threaded scheduling remains)</em></li>
+<li><input disabled="" type="checkbox"> A leaf compile reuses unchanged facts; measured before/after recorded (coordinate with OLA-930).</li>
+<li><input disabled="" type="checkbox"> <code>docs/</code> pages above updated; <code>test-docs</code> and gates green. <em>(guide + RFC + repository-plan updated for fingerprints/<code>--explain-invalidation</code>; full close docs remain)</em></li>
+</ul>
+<h2 id="agent-notes">Agent notes</h2>
+<p>This is a large rewrite: land it behind shadow mode and keep mainline green at
+every step. Do not change diagnostics or semantics while migrating. Coordinate
+cache schema with OLA-449 and facts serialization with OLA-951. Update <code>docs/</code>
+before done.</p>
+<h3 id="residual-after-ola-968-2026-09-22">Residual after OLA-968 (2026-09-22)</h3>
+<p>Slice 1 is closed. Remaining work is the later slices above — do <strong>not</strong> mark
+this issue done until HIR/MIR/backend queries, the persistent store, and
+batch-path retirement land. OLA-633 can proceed on the package loader now that
+the query-scoped <code>ContainerId</code>/<code>DefId</code> boundary and coherence header index exist.</p>
+<h3 id="foundational-fingerprints---explain-invalidation-2026-09-22">Foundational fingerprints + <code>--explain-invalidation</code> (2026-09-22)</h3>
+<p>Landed on <code>cursor/ola-960-incremental-core-4334</code> behind shadow mode (batch path
+untouched):</p>
+<ul>
+<li><code>compiler/session/query_engine.zig</code>: semantic <code>Fingerprint</code> inputs
+(<code>module_source</code> / <code>options</code> / <code>toolchain</code>), <code>fingerprintBytes</code> /
+<code>fingerprintOptions</code> / <code>fingerprintToolchain</code> helpers (Wyhash over semantic
+bytes — never mtime/path), reserved RFC taxonomy <code>QueryKind</code>s
+(<code>source_file</code>…<code>file_diagnostics</code>), invalidation event log with
+<code>input_changed</code> vs <code>dep_red</code> reasons, and <code>renderInvalidation</code>.</li>
+<li><code>compiler/session/resolution_queries.zig</code>: <code>explainInvalidation</code> seeds
+fingerprints, warms the resolution memo, simulates a root-module edit, and
+reports the dependent cone.</li>
+<li>CLI: <code>--explain-invalidation</code> on the direct compile path and <code>araba build</code>
+(session + driver + <code>root.zig</code>).</li>
+<li>Docs: <code>docs/guide/14-developer-tools.mdx</code>, <code>docs/repository-plan.mdx</code>,
+<code>rfcs/0017-incremental-query-compiler.mdx</code>.</li>
+</ul>
+<p><strong>Still open (why the issue stays open):</strong> HIR/MIR/backend query bodies, the
+persistent content-addressed store versioned with <code>version.aon</code>, LSP embedding
+(OLA-962), whole-pipeline <code>--explain-rebuild</code>, cold/warm leaf-compile
+measurements for query reuse, and retiring the batch driver.</p>
+<h2 id="ola-951-coordination-fact-cache-payload">OLA-951 coordination (fact cache payload)</h2>
+<p>OLA-951&#39;s stable fact byte form is <code>FactSet.encode</code>/<code>decode</code> in
+<code>compiler/mir/facts.zig</code> (tag + little-endian u64 payload per fact, preceded by
+count; canonical ordered sets). When HIR/MIR/backend queries gain a persistent
+store, cache MIR fact overlays with that encoding — do not invent a parallel
+schema. Unit tests already round-trip every vocabulary member; the persistent
+cache round-trip gate is owned here.</p>
+<h3 id="residual-update-after-ola-633-2026-09-22">Residual update after OLA-633 (2026-09-22)</h3>
+<p>OLA-633 landed demand-driven package-loader materialization of public re-export
+siblings on top of this slice&#39;s <code>importBinding</code>/<code>materializeBody</code>/
+<code>planAnalysis</code>/coherence-header surfaces. The std root form is now the same
+order of magnitude as a direct leaf import; see
+<code>docs/design/compile-time-baseline.mdx</code>. No new open residual in 1660–1669 —
+later OLA-960 slices still own HIR/MIR/backend queries, the persistent store,
+and batch-path retirement.</p>
+<h3 id="progress-agent-2026-09-25-types-layer-query-slice">Progress (agent, 2026-09-25, types-layer query slice)</h3>
+<p>Landed on <code>ola-960-query-slice</code> behind shadow mode (batch path untouched,
+nothing on the codegen path consumes these queries yet):</p>
+<ul>
+<li><code>compiler/session/type_queries.zig</code> (new): the first query layer <em>above</em>
+resolution. <code>moduleHeaders</code> (<code>module -&gt; DeclHeader slice</code>, taxonomy kind
+<code>module_header</code>) computes one module&#39;s header aggregate through
+<code>header_index.extractModuleHeaders</code> (new per-module extraction exported from
+the batch index, same bucket order / first-wins duplicate rule);
+<code>moduleInterfaceFingerprint</code> (<code>module -&gt; public-interface fingerprint</code>, new
+taxonomy kind <code>module_interface</code>, distinct <code>module_interface_seed</code>) digests
+the canonical syntactic public surface (sorted by tag/name/index; spans
+never hashed; private members folded out; impl/extension coherence
+contributions folded with the private bit recorded, never a filter).</li>
+<li>Shadow parity: <code>verifyTypeParity</code>/<code>warmTypeLayer</code> replay the batch header
+index field-for-field per module and check the memoized digest against a
+one-shot recompute plus memo-hit stability — <strong>zero mismatches</strong> on the
+rich-module fixture (functions over many type shapes, struct with
+fields/methods/drop/attrs, enum, union, error set with bases, constants,
+trait + impl); <code>explainInvalidation</code> now warms the types layer and renders
+its dependent cone (&quot;types layer: modules=N parity_checked=M mismatches=0&quot;).</li>
+<li>Bug fix 1 (memo recompute slice-payload leak): <code>query_engine.finish</code> now
+releases the replaced memoized value&#39;s engine-owned slice payload
+(<code>freeValue</code>, covering the <code>headers</code> variant added here) and installs the
+new deps/inputs/value <em>before</em> freeing the old closure, so an allocation
+failure leaves the previous green entry intact rather than half-freed.
+Regression tests: &quot;recomputing a memoized query releases the previous slice
+payload&quot; (<code>query_engine.zig</code>, counted <code>FailingAllocator</code> asserts the free
+happens during recompute and the engine balances alloc/free at teardown)
+and &quot;moduleHeaders recompute releases the previous headers payload&quot;
+(<code>type_queries.zig</code>, the <code>headers</code> variant through the real query).</li>
+<li>Bug fix 2 (parity-test engine reuse): the private-vs-public digest test
+gave each synthetic graph its own <code>Engine</code> (<code>QueryKey</code> is
+<code>(kind, module)</code>-indexed, so one engine across <em>different</em> graphs
+correctly — and unsoundly for the test&#39;s intent — answers module 0 of the
+second graph from the first graph&#39;s memo). Assertions kept strict: with
+per-graph engines the digest equality (<code>private surface ignored</code>) and
+inequality (<code>param type change detected</code>) are genuine, unfakeable by a
+shared stale memo.</li>
+<li>Gates green on this slice: <code>zig build check</code>, <code>test-unit</code> (incl. the new
+types-layer tests), <code>test-snapshots</code>, issue-hygiene, doc-link,
+version-identity.</li>
+</ul>
+<p><strong>Still open (why the issue stays open):</strong> importer-invalidation against this
+digest (path arguments resolved to declaring identities so two spellings of
+one interface share a digest), HIR/MIR/backend query bodies, the persistent
+content-addressed store versioned with <code>version.aon</code>, LSP embedding (OLA-962),
+whole-pipeline <code>--explain-rebuild</code>, cold/warm leaf-compile measurements for
+query reuse, and retiring the batch driver.</p>
+<h3 id="progress-agent-2026-09-26-hir-layer-query-slice">Progress (agent, 2026-09-26, HIR-layer query slice)</h3>
+<p>Landed on <code>ola-960-slice3</code> behind shadow mode (batch path untouched, nothing
+on the codegen/MIR path consumes these queries yet):</p>
+<ul>
+<li><code>compiler/session/hir_queries.zig</code> (new): the first query layer <em>above</em> the
+types slice — the RFC 0017 Semantics/Lowering row. Two queries keyed by the
+stable <code>MemberDefId</code> identity HIR carries (<code>ContainerId {module, container index} + member ordinal</code>; never name spelling, flattened position, or
+generated symbol):<ul>
+<li><code>function_sig</code> (reserved kind 12, now implemented):
+<code>functionSignatureDigest</code> — canonical resolved-signature digest (resolved
+<code>Type</code> parameters/return, binder + constraint-set identities, effects
+decl/row, return provenance, calling-convention flags). Name/symbol
+spellings fold out: a rename keeps the digest.</li>
+<li><code>hir_body</code> (reserved kind 14, now implemented): <code>hirFunctionDigest</code> —
+canonical typed function-view digest (signature + locals + full statement/
+expression/place tree with every resolved <code>Type</code>), demanding the
+function&#39;s <code>function_sig</code> first so the dependency edge reddens the body.
+Spans are never hashed (position shifts are not semantic changes);
+reference sites fold as a sorted target multiset.</li>
+<li>Honest scope mirrors <code>sema/query.zig</code>&#39;s <code>whole_graph_typecheck</code>: the
+queries read the batch-produced <code>Hir</code> and memoize per-function views
+under input fingerprints; per-def <em>execution</em> of sema is a later slice.
+Instances without a captured <code>member_def</code> (monomorphizations, closures)
+are skipped, not keyed by position — InstantiationId-keyed variants are
+next.</li>
+</ul>
+</li>
+<li><code>query_engine.zig</code>: <code>function_sig_seed</code>/<code>hir_body_seed</code> +
+<code>fingerprintSignature</code>/<code>fingerprintBody</code> (distinct seeds; reuses the
+value-carrying <code>fingerprint</code> payload — no new <code>QueryValue</code> variant, the
+recompute-leak fix path untouched). <code>root.zig</code> wires the module and its
+tests like <code>type_queries</code>.</li>
+<li>Shadow parity: <code>verifyHirParity</code> replays <code>sema/query.zig</code>&#39;s batch
+<code>typedBody</code> (DefId path) against the member-identity path (same record +
+field-for-field) and checks every memoized digest against a one-shot
+recompute plus memo-hit stability and per-function compute accounting —
+<strong>zero mismatches</strong> on the rich typed-function fixture (slice/optional/
+tuple/array/fn-pointer/error-union signatures, five statement kinds,
+effects/provenance/binders/reference-sites, a same-signature body-differing
+twin, a method in a second module&#39;s struct container, and an
+identity-less instance that must be skipped). Regression tests cover
+red-green invalidation isolation per module, the sig→body dependency edge,
+rename stability, span-only stability, and the sentinel for unresolvable
+identities (fresh <code>Engine</code> per graph throughout — the types-slice memo-
+collision lesson).</li>
+<li>Gates green on this slice: <code>zig build check</code>, <code>zig build test-unit</code>
+(483 passed / 1 skipped / 0 failed, incl. the 7 new <code>session.hir_queries</code>
+tests), issue-hygiene, <code>zig fmt --check</code> on touched files.</li>
+</ul>
+<p><strong>Still open (why the issue stays open):</strong> consuming these digests (MIR
+fact/invalidation and importer reddening against the HIR views), the
+InstantiationId-keyed body variant, wiring the HIR layer into
+<code>--explain-invalidation</code> (needs the batch <code>Hir</code> at the CLI hook today only
+resolution/types run against), MIR/backend query bodies, the persistent
+content-addressed store versioned with <code>version.aon</code>, LSP embedding
+(OLA-962), whole-pipeline <code>--explain-rebuild</code>, cold/warm leaf-compile
+measurements for query reuse, and retiring the batch driver.</p>
+<h3 id="progress-agent-2026-09-26-mir-layer-query-slice">Progress (agent, 2026-09-26, MIR-layer query slice)</h3>
+<p>Landed on <code>ola-960-slice4</code> behind shadow mode (batch path untouched, nothing
+on the codegen/LLVM path consumes this query yet):</p>
+<ul>
+<li><code>compiler/session/mir_queries.zig</code> (new): the first query layer <em>above</em>
+the HIR slice — the RFC 0017 Lowering row. <code>mirFunctionDigest</code>
+(<code>mir_body</code>, reserved kind 15, now implemented) keys one declared
+function&#39;s lowered-MIR view digest by the same stable <code>MemberDefId</code>
+identity <code>hir_queries</code> uses and demands the function&#39;s <code>hir_body</code> query
+first (dependency edge mirroring <code>hir_body -&gt; function_sig</code>), recording
+only the declaring module&#39;s source fingerprint as an own input. The
+canonical encoder folds the full MIR record — parameter/return/local type
+view (including OLA-647 scratch locals), drop-flag and field-move tables,
+the whole block tree (every instruction, operand, phi edge and terminator
+form), the RFC 0016 fact sets (parameter/return/function/block, via the
+already-canonical <code>FactSet</code> order), the OLA-952 escape/elision summaries,
+and the resource-event (local, kind) view — and never hashes debug
+locations (<code>instruction_locs</code>, <code>terminator_loc</code>, <code>debug_span</code>, event
+spans), the function&#39;s own display name/symbol, or local debug names.
+Resolved <code>Type</code>s are folded through <code>hir_queries.typeBytes</code> (newly public)
+— the single canonical type encoder — so the two layers cannot drift.
+Documented exception: a <code>direct</code> call target is MIR&#39;s only callee
+reference today, so its symbol text is folded; replacing it with a
+<code>DefId</code>/instantiation reference is a later lowering slice.</li>
+<li><code>query_engine.zig</code>: <code>mir_body_seed</code> + <code>fingerprintMirBody</code> (distinct seed;
+reuses the value-carrying <code>fingerprint</code> payload — no new <code>QueryValue</code>
+variant, the finish() recompute-leak invariant untouched). <code>root.zig</code>
+wires the module and its tests exactly like <code>hir_queries</code>
+(<code>pub const mir_queries</code> + the test-module import; no driver wiring).</li>
+<li>Shadow parity: <code>verifyMirParity</code> replays the batch lowering boundary — the
+member-resolved record vs the positional record codegen consumes today
+(same record, byte-identical encodings) plus the 1:1 HIR-twin lockstep
+<code>mir.lower</code> guarantees — and checks every memoized digest against a
+one-shot recompute, memo-hit stability, and per-function compute
+accounting (3 computes: sig → hir body → mir body) — <strong>zero mismatches</strong>
+on the rich lowered fixture (four blocks covering every instruction and
+terminator form, constants incl. <code>constant_aggregate</code>/<code>zero_aggregate</code>,
+facts on params/return/function/blocks/load/store/call, escape rows,
+scratch locals, an exact-shape twin under a different member identity, an
+extern method in a second module, and identity-less instance +
+hosted-<code>main</code> wrapper records that must be skipped). Regression tests
+cover red-green invalidation isolation per module, the hir→mir dependency
+edge, debug-location/rename stability, semantic-change sensitivity (a
+flipped elision flag or a moved terminator operand moves the digest), the
+sentinel for unresolvable identities, and mir/hir digest seed separation
+(fresh <code>Engine</code> per graph throughout — the types-slice memo-collision
+lesson).</li>
+<li>Gates green on this slice: <code>zig build check</code>, <code>zig build test-unit</code>
+(490 passed / 1 skipped / 0 failed, incl. the 7 new <code>session.mir_queries</code>
+tests), issue-hygiene, <code>zig fmt --check</code> on touched files.</li>
+</ul>
+<p><strong>Still open (why the issue stays open):</strong> consuming the MIR digests (the
+backend/<code>codegen_unit</code> layer and per-function lowering <em>execution</em> — today
+the query only memoizes views of the batch <code>Mir</code>), the InstantiationId-keyed
+body variants for monomorphized instances (carried from the HIR slice),
+wiring the HIR/MIR layers into <code>--explain-invalidation</code>, importer reddening
+against the interface digest, the persistent content-addressed store
+versioned with <code>version.aon</code>, LSP embedding (OLA-962), whole-pipeline
+<code>--explain-rebuild</code>, cold/warm leaf-compile measurements for query reuse,
+and retiring the batch driver.</p>
+<h3 id="progress-agent-2026-09-26-instantiation-query-slice">Progress (agent, 2026-09-26, instantiation query slice)</h3>
+<p>Landed on <code>ola-960-slice5</code> behind shadow mode (batch path untouched, nothing
+on the monomorphization/comptime-execution path consumes these queries yet):</p>
+<ul>
+<li><code>compiler/session/instance_queries.zig</code> (new): the InstantiationId-keyed
+layer the HIR and MIR slices both carried forward — the RFC 0017
+comptime/generic-instantiation row. Two queries: <code>instance_sig</code> (reserved
+kind 19, now implemented) digests one monomorphized instance&#39;s signature,
+and <code>instance_body</code> (kind 20) digests its materialized HIR+MIR instance
+view. Both key by the <em>full</em> stable <code>InstantiationId</code> identity — the
+template <code>DefId</code> in the key&#39;s module/kind slots plus the escaped canonical
+<code>araba.inst.&lt;module&gt;.&lt;kind&gt;.&lt;name&gt;.&lt;args&gt;.&lt;mode&gt;</code> encoding of
+<code>identity.encodeInstantiationId</code> interned into the key&#39;s name slot — so
+the generic args id AND the mode (<code>static_monomorph</code> vs <code>type_factory</code>)
+participate in the memo key and sibling instantiations of one template
+cannot collide (the types-slice memo-collision lesson taken seriously).
+<code>instance_body</code> demands the instance&#39;s own <code>instance_sig</code> first
+(dependency edge mirroring <code>mir_body -&gt; hir_body</code>), recording only the
+template&#39;s declaring-module source fingerprint as an own input. Canonical
+encoders are reused, never re-invented: the signature folds through
+<code>hir_queries.signatureBytes</code>, the body through <code>hir_queries.functionBytes</code><ul>
+<li>an MIR-presence bit + <code>mir_queries.mirFunctionBytes</code>. Documented
+identity-encoding exception, deliberate and unlike the MemberDefId layers:
+an instantiation is name-keyed <em>by construction</em> (the args/mode live in
+the escaped identity text, and a template rename is genuinely a new
+instance), so that text IS folded; what folds <em>out</em> is only the batch-
+generated display name/symbol, the resolved <code>Type</code>-id presentation, and
+every debug location. Unmaterialized instance identities resolve to the
+sentinel digest (0) with no dependency/input recorded.</li>
+</ul>
+</li>
+<li><code>query_engine.zig</code>: <code>instance_sig_seed</code>/<code>instance_body_seed</code> +
+<code>fingerprintInstanceSignature</code>/<code>fingerprintInstanceBody</code> (two new distinct
+seeds; reuses the value-carrying <code>fingerprint</code> payload — no new
+<code>QueryValue</code> variant, the finish() recompute-leak invariant untouched).
+<code>root.zig</code> wires the module and its tests exactly like <code>mir_queries</code>
+(<code>pub const instance_queries</code> + the test-module import; no driver
+wiring).</li>
+<li>Shadow parity: <code>verifyInstanceParity</code> replays the batch instantiation
+boundaries — the identity-path instance record vs
+<code>sema.query.typedBodyFor</code>/<code>lowerMir</code> materialized through the flattened
+instance table (same record, byte-identical encodings) — and checks every
+memoized digest against a one-shot recompute, memo-hit stability, and
+per-instance compute accounting (2 computes: sig → body) — <strong>zero
+mismatches</strong> on the rich materialized fixture: a <code>static_monomorph</code>
+instance with a full typed body + MIR view, a same-template instance under
+different generic args, an <em>exact-view-twin</em> under the <code>type_factory</code> mode
+(isolating mode as the sole digest separator with byte-identical views),
+an extern instance in a second module, an unmaterialized identity that
+must finish with the sentinel, and a declared (non-instance) member that
+must never be keyed. Regression tests cover red-green invalidation
+isolation per module, the instance_sig→instance_body dependency edge,
+argument-identity + instantiation-mode separation, generated-spelling/
+symbol/debug-location stability, semantic-change sensitivity, digest-seed
+separation from the sibling HIR/MIR layers, and the
+unmaterialized-identity sentinel (fresh <code>Engine</code> per graph throughout).</li>
+<li>Gates green on this slice: <code>zig build check</code>, <code>zig build test-unit</code>
+(497 passed / 1 skipped / 0 failed, incl. the 7 new <code>session.instance_queries</code>
+tests), issue-hygiene, <code>zig fmt --check</code> on touched files.</li>
+</ul>
+<p><strong>Still open (why the issue stays open):</strong> the layer only <em>memoizes views</em>
+of the batch monomorphizer — per-instance lazy instantiation <em>execution</em>
+(demand-driven <code>typedBodyFor</code>/<code>lowerMir</code> replacing the flattened
+whole-graph pass) is the next consuming slice; the template <code>MemberDefId</code>
+edge (linking <code>instance_sig</code> to the template&#39;s <code>function_sig</code>/<code>hir_body</code>
+digests and reddening importers against it), wiring the instantiation layer
+into <code>--explain-invalidation</code>, the backend/<code>codegen_unit</code> emit digest over
+<code>mir_body</code>, the persistent content-addressed store versioned with
+<code>version.aon</code>, LSP embedding (OLA-962), whole-pipeline <code>--explain-rebuild</code>,
+cold/warm comptime-compile measurements for query reuse, and retiring the
+batch driver. No acceptance box is flipped: the engine is still shadow-only
+and no module is retired.</p>
+<h3 id="progress-agent-2026-09-26-instantiation-template-cross-layer-edge-slice">Progress (agent, 2026-09-26, instantiation-template cross-layer edge slice)</h3>
+<p>Landed on <code>ola-960-slice6</code> behind shadow mode (batch path untouched, nothing
+on the monomorphization/codegen path consumes these queries yet): the
+template <code>MemberDefId</code> edge the instantiation slice carried forward.</p>
+<ul>
+<li>Verified the layer&#39;s pre-existing edges first: <code>instance_sig</code> recorded
+only the template module&#39;s <em>source fingerprint</em> as an own input (coarse
+module match, no memo-graph dep outgoing), and <code>instance_body</code> demanded
+its own <code>instance_sig</code> (intra-layer edge). No cross-layer link existed —
+the incremental story was &quot;module edited → digest re-keyed on module
+fingerprint&quot;, not &quot;template HIR reddened → instances follow through the
+graph&quot;.</li>
+<li><code>compiler/session/instance_queries.zig</code>: <code>instance_sig</code> now DEMANDS the
+template&#39;s <code>function_sig</code> query while it computes (kind 12,
+<code>hir_queries.functionSignatureDigest</code>), giving the memo graph a real
+<code>instance_sig -&gt; template function_sig</code> edge; <code>Engine.finish</code> merges the
+template&#39;s input closure into the instance&#39;s, so a template-HIR reddening
+travels the graph and any instance recompute validates the template
+signature first (<code>instance_body</code> reaches it transitively). New
+<code>findTemplateMember</code>: recovers the template <code>MemberDefId</code> from the batch
+HIR mirroring <code>sema/query.zig</code>&#39;s <code>typedBody(DefId)</code> boundary <em>exactly</em>
+(<code>function_modules</code>-bound index, declaring module, declared name,
+declared kind, <code>member_def</code> overlay required, overlay module must agree
+with the boundary module) — no sema/resolver changes, and unrecoverable
+templates degrade to the previous coarse behavior. The demanded digest
+deliberately never joins the digest BYTES: the digest VALUE stays keyed
+on the instance&#39;s own monomorphized view (folding the upstream digest in
+would change what the value is keyed on — reddening travels the memo
+graph, not the hash input), so every prior digest test passes unchanged.</li>
+<li>Parity: <code>verifyInstanceParity</code> compute accounting extended — per instance
+2 computes plus 1 template-<code>function_sig</code> compute on each distinct
+template&#39;s first demand — <strong>zero mismatches</strong> on the now two-template
+fixture. The rich fixture gained the declared <code>fill</code> (module 0, with a
+binder) and <code>swap</code> (module 1) template records: the instantiation layer
+never keys them, it only demands their <code>function_sig</code>, and the same memo
+the semantics layer serves is hit (no parallel path).</li>
+<li>New/updated regression tests (fresh <code>Engine</code> per graph): the
+<code>instance_sig -&gt; function_sig</code> demand is proven in the engine log by the
+requester edge and by sibling instances memo-hitting the one template
+compute; a template-module edit reddens exactly the edited template&#39;s
+chain (<code>function_sig</code> -&gt; both instances&#39; sig+body) while the other
+template&#39;s whole chain stays green memoized (0 computes on read), the
+recompute flows through the graph in edge order (3 then 2 computes: the
+shared upstream validates once per run), and every reddened digest
+recomputes to the SAME value — shadow-mode soundness is a validated
+cone, not churn. The invalidation-isolation and body-depends-on-sig tests
+gained the cross-layer states/counts.</li>
+<li>Gates green on this slice: <code>zig build check</code>, <code>zig build test-unit</code>
+(499 passed / 1 skipped / 0 failed, incl. the 2 new cross-layer tests),
+issue-hygiene, <code>zig fmt --check</code> on the touched file.</li>
+</ul>
+<p><strong>Still open (why the issue stays open):</strong> the edge carries the
+template&#39;s <em>signature</em> demand; linking <code>instance_body</code> directly against
+the template&#39;s <code>hir_body</code>/<code>mir_body</code> digests (beyond the transitive
+signature path) and digest-value revalidation (&quot;purple&quot; checking of
+unchanged upstream digests to skip same-value recomputes) are later units;
+per-instance lazy instantiation <em>execution</em> (demand-driven
+<code>typedBodyFor</code>/<code>lowerMir</code> replacing the flattened whole-graph pass),
+wiring the instantiation layer into <code>--explain-invalidation</code>, importer
+reddening against the interface digest, the backend/<code>codegen_unit</code> emit
+digest over <code>mir_body</code>, the persistent content-addressed store versioned
+with <code>version.aon</code>, LSP embedding (OLA-962), whole-pipeline
+<code>--explain-rebuild</code>, cold/warm comptime-compile measurements for query
+reuse, and retiring the batch driver. No acceptance box is flipped: the
+engine is still shadow-only and no module is retired.</p>
+<h3 id="progress-agent-2026-09-25-whole-pipeline-explain-invalidation-wiring-slice">Progress (agent, 2026-09-25, whole-pipeline explain-invalidation wiring slice)</h3>
+<p>Landed on <code>ola-960-explain-invalidation-wiring</code> behind shadow mode (batch
+driver untouched; nothing on the codegen/MIR-consumption/monomorphization
+path changed behavior): <code>--explain-invalidation</code> now renders the FULL
+dependent cone resolution -&gt; types -&gt; HIR -&gt; MIR -&gt; instantiation from one
+warmed engine, so a reddened <code>hir_body</code> shows its <code>mir_body</code> and dependent
+<code>instance_sig</code>/<code>instance_body</code> in the cone, in dependency order, travelling
+the recorded memo edges rather than re-derived source text or name spelling.</p>
+<ul>
+<li><code>compiler/session/pipeline_explain.zig</code> (new): builds a throwaway <code>Engine</code>,
+seeds the same inputs as <code>hir_queries</code>, then warms all three layers on it:
+<code>hir_queries.verifyHirParity</code> on the cold engine first (its exact-2-computes
+budget requires cold), then composition-safe <code>warmMirViews</code>/
+<code>warmInstanceViews</code> soundness loops (digest == one-shot batch recompute +
+memo-hit stability; no absolute compute budgets, which the layer parity
+functions reserve for cold engines and which would false-alarm on a warmed
+shared engine). Warming populates the cross-layer memo edges
+(<code>hir_body -&gt; function_sig</code>, <code>mir_body -&gt; hir_body</code>,
+<code>instance_sig -&gt; template function_sig</code>, <code>instance_body -&gt; instance_sig</code>).
+It then applies the same simulated root-module edit as the resolution/HIR
+renderers (same <code>ola-960-simulated-root-edit</code> anchor), calls
+<code>Engine.renderInvalidation</code> for the attributed reddening, and renders per-
+function <code>cone work m0 c0#2: function_sig .. hir_body .. (dep function_sig) mir_body .. (dep hir_body)</code> lines, per-instance
+<code>cone instance {encoded-id}: instance_sig .. (dep template function_sig) instance_body .. (dep instance_sig)</code> lines, and three layer summary lines
+(<code>hir layer: functions=N parity_checked=M mismatches=0</code>, <code>mir layer: ...</code>,
+<code>instantiation layer: ...</code>). Instance identities are enumerated from the
+batch HIR&#39;s <code>instantiation_id</code> records; flattened-table boundary parity
+remains owned by the <code>instance_queries</code> unit tests.</li>
+<li><code>compiler/root.zig</code>: the CLI hook moved from the post-sema point (where no
+batch <code>Mir</code> exists) to right after <code>mir_verify.verify</code> and before
+<code>--no-facts</code> stripping and the dump early-returns, so the report describes
+the complete lowered view and still prints with <code>--dump=facts/mir</code>. The
+pipeline report subsumes the former HIR-only section in the CLI;
+<code>hir_queries.explainInvalidation</code> stays as a layer-local entry with its
+tests. The resolution/types sections above are unchanged. <code>--dump=hir</code>
+returns before the MIR stage, so it shows the earlier reports only.</li>
+<li>New/updated regression tests (fresh <code>Engine</code> per synthetic graph, 4 tests):
+a simulated root edit reddens exactly the edited module&#39;s five-memo chain
+(<code>function_sig -&gt; hir_body -&gt; mir_body -&gt; instance_sig -&gt; instance_body</code>)
+while an independent module&#39;s whole stack and its instance stay green and
+cost zero computes on read; every reddened digest recomputes to the SAME
+value (shadow-mode soundness); the instance-body recompute is exactly +3
+computes flowing through real edges — proven by the engine-log requester
+edge (<code>function_sig(work)</code> computed with requester <code>instance_sig(work$u8)</code>),
+not by source scanning; dep-edges-only reddening (no fingerprint moves)
+travels the whole lowering stack and each rendered red line attributes its
+red dependency (function-key lines stop at <code>m{module}</code> — the pre-existing
+<code>functionKey</code> name-slot encoding; instance lines carry the full interned
+identity); a body-region-only reddening reaches <code>mir_body</code> (1 event) and
+never travels upward or into instances. The render is byte-deterministic
+across runs.</li>
+<li>Gates green on this slice: <code>zig build check</code> exit 0, <code>zig build test-unit</code>
+exit 0 (compiler test binary: 507 passed / 1 skipped / 0 failed of 508,
+incl. the 4 new pipeline tests; the other five unit suites 101/101),
+issue-hygiene 0 errors / 0 warnings, <code>zig fmt --check</code> clean on both
+touched Zig files.</li>
+</ul>
+<p><strong>Still open (why the issue stays open):</strong> the explain engine reads
+batch-memoized views — per-function lowering (<code>lowerMir</code>) and instantiation
+<em>execution</em> (<code>typedBodyFor</code>) remain batch passes, and their demand-driven
+replacement is the consuming slice; reddening here is all-or-nothing per
+memo (no &quot;purple&quot; digest-value revalidation to skip same-value recomputes);
+importer reddening against the interface digest, per-region input
+granularity (this slice simulates a whole-module edit plus forced fine-grained
+reds), the backend/<code>codegen_unit</code> emit digest over <code>mir_body</code>, the persistent
+content-addressed store versioned with <code>version.aon</code>, LSP embedding
+(OLA-962), whole-pipeline <code>--explain-rebuild</code>, cold/warm measurements for
+query reuse, and retiring the batch driver. No acceptance box is flipped
+(box 2&#39;s parenthetical only records the extended demonstration); the engine
+is still shadow-only and no module is retired.</p>
+<h3 id="progress-agent-2026-09-25-hir-persistent-store-integration-slice">Progress (agent, 2026-09-25, HIR persistent-store integration slice)</h3>
+<p>Landed on <code>ola-960-persistent-store-integration</code> behind shadow mode (batch
+pipeline untouched and 100% authoritative): the memoized HIR query digests the
+HIR slice computes are now <strong>persisted into the shared content-addressed
+artifact store</strong> (layer 3, <code>Layer.hir</code>) and <strong>read-verified</strong> on a warm/fresh
+pass — but nothing on the codegen/MIR path <em>replaces</em> batch HIR with a store
+hit. No second cache format, keying scheme, or hasher: this reuses
+<code>cache/store.zig</code> (ARAC header, per-entry <code>content_checksum</code> + trailing
+checksum, <code>schema_version</code>, per-key lock, atomic temp→rename) and
+<code>sema/identity.zig</code> (<code>identity.Builder</code>, seed <code>0x0A9A_0454</code>) exactly as the
+object layer (layer 5) does; the compiler-version gate is
+<code>identity.compilerVersionHash()</code> (Wyhash over <code>version.aon</code> version + commit),
+so a version/schema mismatch is a <strong>clean miss, never adaptation</strong>.</p>
+<ul>
+<li><code>compiler/cache/hir_artifact.zig</code> (new): <code>HirCache{ store, compiler_version_hash }</code> with <code>get</code>/<code>put</code> of a per-declaration
+<code>DeclDigests{ identity_key, function_sig, hir_body }</code> under <code>Layer.hir</code>.
+<code>buildHirIdentity</code> folds the semantic identity — toolchain + this layer&#39;s own
+<code>hir_payload_schema_version</code> (a byte-form change is a clean miss) + profile +
+target + workspace + the declaration&#39;s <code>MemberDefId</code> logical identity (from
+<code>graph.modules[m].identity</code>, never path/mtime/display name) + a
+module-content digest for the owner + one public-interface fingerprint per
+resolved dependency. Payload is <code>{&#39;H&#39;,&#39;I&#39;,&#39;R&#39;,&#39;1&#39;}</code> magic + u32 schema + the
+three digests + an internal checksum; <code>decodePayload</code> rejects wrong
+magic/schema/truncated/checksum, and <code>get</code> additionally discards any decoded
+digest whose embedded <code>identity_key</code> differs from the requested key (a
+hand-planted file under the store key is a miss, not a hit).</li>
+<li><code>compiler/session/hir_persist.zig</code> (new): the session-layer orchestrator
+(cache/ must not import session/). <code>run</code> builds a <strong>fresh <code>Engine</code></strong>, replays
+<code>verifyHirParity</code> warm, precomputes each module&#39;s public-interface digest via
+<code>type_queries.interfaceBytes</code> + <code>fingerprintInterface</code>, and for every
+declared function/method reads the memoized <code>function_sig</code>/<code>hir_body</code>
+fingerprints (<code>engine.peekFingerprint</code>, no new <code>QueryValue</code> variant), derives
+the expected <code>DeclDigests</code> through <code>buildHirIdentity</code>, and <code>get</code>s/<code>put</code>s
+against the store. On a hit it byte-compares the recovered digests (a parity
+failure prints and rewrites); on a miss it writes. Honors <code>--no-cache</code> (store
+disabled ⇒ zero reads/writes). <code>PersistStats</code>
+(<code>declarations/hits/misses/writes/verified/parity_failures</code>) is a HIR-layer
+view kept separate from <code>store.Stats</code> because a raw store read counts a hit
+even when the layer&#39;s identity guard discards it.</li>
+<li>Wiring: <code>compiler/cache/root.zig</code> exports <code>hir</code>/<code>HirCache</code>; <code>compiler/root.zig</code>
+<code>compileModulesArtifactWithEmbed</code> takes an optional <code>*hir_persist.Context</code>
+and runs the persist pass only when it is supplied (gated in
+<code>compiler/package/build_make.zig</code> on <code>!no_cache and (cache_stats or explain_rebuild)</code>), so the store pass never runs on the plain build path;
+<code>--cache-stats</code> prints the <code>araba: cache HIR layer …</code> line. No <code>test-snapshots</code>
+golden changes (the pass is off by default and never alters emitted output).</li>
+<li>Correctness gates (all as unit tests, none weakened): payload byte-exact
+round-trip; truncated/corrupt/wrong-schema reject; put/get warm hit
+(<code>hits=1 misses=0</code>); byte-identical recovery from a <strong>fresh <code>Store</code></strong> (new
+process: <code>hits=1 writes=0</code>); wrong-compiler-version + flipped payload byte ⇒
+<code>verifyAll</code> quarantines + clean miss, never a false hit; hand-planted
+mismatched embedded key ⇒ miss; <code>--no-cache</code> ⇒ no write/hit; atomic write
+leaves exactly one committed <code>.bin</code>; identity keyed on semantic (not display)
+identity; <strong>private-body edit re-keys the owner while a public-signature
+change re-keys only dependents</strong> (driven through the interface fingerprint,
+not text). A <strong>fresh <code>Engine</code> per synthetic graph</strong> throughout (the
+types-slice memo-collision lesson).</li>
+<li>Gates green on this slice: <code>zig build check</code> exit 0; <code>zig build test-unit</code>
+(compiler test binary 523 passed / 1 skipped / 0 failed, incl. the 10 new
+<code>cache.hir_artifact</code> + 6 new <code>session.hir_persist</code> tests);
+<code>zig build test-snapshots</code> &quot;Snapshot tests passed.&quot;; CLI e2e on a package
+build shows the HIR-layer stats line and <code>araba cache verify</code> validating the
+<code>hir/</code> entries. (Note: on a pure no-op rerun the object layer (5) short-
+circuits before the HIR pass, so the warm-reuse story is proven by the unit
+tests, not the CLI line.)</li>
+</ul>
+<p><strong>Still open (why box 3 stays <code>[~]</code>):</strong> the HIR layer is persisted + read-
+verified but <strong>not consumed</strong> on the codegen path — batch HIR remains
+authoritative and the store never replaces it; owner keys are module-content-
+granular (a private edit re-keys all siblings of that module — dependent-side
+granularity is delivered via the per-dependency public-interface fingerprint,
+but per-declaration owner granularity needs the pending per-region input work);
+resolution/types/MIR/instantiation/backend layers are not yet persisted;
+whole-pipeline <code>--explain-rebuild</code>, LSP embedding (OLA-962), cold/warm
+leaf-compile measurements, and retiring the batch driver remain. <code>agent_status</code>
+not set to done and the file not moved: the epic has further slices.</p>
+<h3 id="progress-agent-2026-09-25-mir-persistent-store-integration-slice">Progress (agent, 2026-09-25, MIR persistent-store integration slice)</h3>
+<p>Landed on <code>ola-960-mir-store-integration</code> behind shadow mode (batch pipeline
+untouched and 100% authoritative): the memoized <code>mir_body</code> lowering-query
+digests the MIR slice computes are now <strong>persisted into the shared content-
+addressed artifact store</strong> (layer 4, <code>Layer.mir</code>) and <strong>read-verified</strong> on a
+warm/fresh pass — but nothing on the codegen/LLVM path <em>replaces</em> batch MIR
+with a store hit. No second cache format, keying scheme, or hasher: this
+reuses <code>cache/store.zig</code> (ARAC header, checksums, <code>schema_version</code>, per-key
+lock, atomic temp→rename) and <code>cache/identity.zig</code> (<code>identity.Builder</code>, seed
+<code>0x0A9A_0454</code>) exactly as the HIR (layer 3) and object (layer 5) layers do;
+the compiler-version gate is the same <code>compilerVersionHash()</code>, so a
+version/schema mismatch is a <strong>clean miss, never adaptation</strong>.</p>
+<ul>
+<li><code>compiler/cache/mir_artifact.zig</code> (new): <code>MirCache{ store, compiler_version_hash }</code> with <code>get</code>/<code>put</code> of a per-declaration
+<code>DeclDigests{ identity_key, mir_body }</code> under <code>Layer.mir</code>. <code>buildMirIdentity</code>
+folds everything <code>buildHirIdentity</code> folds — toolchain + this layer&#39;s own
+<code>mir_payload_schema_version</code> (a byte-form change is a clean miss; the
+distinct component also prevents MIR/HIR key aliasing for one declaration) +
+profile + target + workspace + the declaration&#39;s <code>MemberDefId</code> logical
+identity (from <code>graph.modules[m].identity</code>, never path/mtime/display name) +
+the module-content digest + one public-interface fingerprint per resolved
+dependency — plus <strong>two MIR-specific inputs matching how the layer actually
+consumes them</strong>: the upstream <code>hir_body</code> query digest (the memo-graph
+<code>mir_body -&gt; hir_body</code> demand edge, mirrored into the persistent key) and
+the <code>mir.lower</code> option bits (<code>freestanding</code>/<code>trace_alloc</code>), which unlike the
+HIR layer genuinely change the lowered shape and so must participate in the
+key. Payload is <code>{&#39;M&#39;,&#39;I&#39;,&#39;R&#39;,&#39;1&#39;}</code> magic + u32 schema + the two u64s + an
+internal checksum; <code>decodePayload</code> rejects wrong
+magic/schema/truncated/checksum (incl. a well-formed HIR-layer payload), and
+<code>get</code> additionally discards any decoded digest whose embedded <code>identity_key</code>
+differs from the requested key (a hand-planted file under the store key is a
+miss, not a hit).</li>
+<li><code>compiler/session/mir_persist.zig</code> (new): the session-layer orchestrator
+(cache/ must not import session/). <code>run</code> builds a <strong>fresh <code>Engine</code></strong>, replays
+<code>verifyMirParity</code> warm, precomputes each module&#39;s public-interface digest via
+<code>type_queries.interfaceBytes</code> + <code>fingerprintInterface</code>, and for every
+declared function/method reads the memoized <code>mir_body</code>/<code>hir_body</code>
+fingerprints (<code>engine.peekFingerprint</code>, no new <code>QueryValue</code> variant), derives
+the expected <code>DeclDigests</code> through <code>buildMirIdentity</code>, and <code>get</code>s/<code>put</code>s
+against the store. On a hit it byte-compares the recovered digest (a parity
+failure is reported and rewritten, never consumed); on a miss it writes.
+Honors <code>--no-cache</code> (store disabled ⇒ zero reads/writes). <code>PersistStats</code>
+(<code>declarations/hits/misses/writes/verified/parity_failures</code>) is a MIR-layer
+view kept separate from <code>store.Stats</code> because a raw store read counts a hit
+even when the layer&#39;s identity guard discards it. One deliberate deviation
+from the HIR template: the PARITY FAILURE print is gated on
+<code>cache_stats or explain_rebuild</code> — the build layer only ever supplies a
+Context under those flags, so production loudness is identical while unit
+tests stay off the <code>--listen=-</code> stderr stream.</li>
+<li>Wiring: <code>compiler/cache/root.zig</code> exports <code>mir</code>/<code>MirCache</code>; <code>compiler/root.zig</code>
+<code>compileModulesArtifactWithEmbed</code> takes an optional <code>*mir_persist.Context</code>
+and runs the pass <strong>after <code>mir_verify</code></strong> (the complete lowered+analyzed view
+the profile-gated passes produce — pass selection is inside the folded
+profile identity hash) and before <code>--no-facts</code> stripping and the dump
+early-returns, error-tolerantly (<code>_ = ... catch {}</code> — a store failure never
+fails the authoritative build). Only invoked when the context is supplied
+(gated in <code>compiler/package/build_make.zig</code> on <code>!no_cache and dump == .none and (cache_stats or explain_rebuild)</code>, exactly mirroring the HIR gate), so
+the store pass never runs on the plain build path; <code>--cache-stats</code> prints the
+<code>araba: cache MIR layer …</code> line parallel to the HIR one. No <code>test-snapshots</code>
+golden changes (the pass is off by default and never alters emitted output).</li>
+<li>Correctness gates (all as unit tests, none weakened): payload byte-exact
+round-trip; truncated/corrupt/wrong-schema/<strong>wrong-magic (incl. a sibling
+HIR payload)</strong> reject; put/get warm hit (<code>hits=1 misses=0</code>); byte-identical
+recovery from a <strong>fresh <code>Store</code></strong> (new process: <code>hits=1 writes=0</code>);
+wrong-compiler-version + flipped payload byte ⇒ <code>verifyAll</code> quarantines +
+clean miss, never a false hit; hand-planted mismatched embedded key ⇒ miss;
+<code>--no-cache</code> ⇒ no write/hit; atomic write leaves exactly one committed <code>.bin</code>;
+identity keyed on semantic (not display) identity; the <strong><code>hir_body</code> digest
+and each lowering-option bit move the key</strong> while the MIR key never aliases
+the HIR key of the same declaration; <strong>private-body edit re-keys the owner
+while a public-signature change re-keys only dependents</strong> (driven through the
+interface fingerprint, not text); and a <strong>stored digest that diverges from
+the recompute under an unchanged key is flagged as a loud parity failure +
+rewritten, never consumed</strong> (the would-be false-hit state, exercised
+directly). A <strong>fresh <code>Engine</code> per synthetic graph</strong> throughout (the
+types-slice memo-collision lesson).</li>
+<li>Gates green on this slice: <code>zig build check</code> exit 0; <code>zig build test-unit</code>
+exit 0 (compiler test binary 541 passed / 1 skipped / 0 failed, incl. the 11
+new <code>cache.mir_artifact</code> + 7 new <code>session.mir_persist</code> tests);
+<code>zig build test-snapshots</code> &quot;Snapshot tests passed.&quot; (the pass is off by
+default, so no golden moved).</li>
+</ul>
+<p><strong>Still open (why box 3 stays <code>[~]</code>):</strong> the MIR layer is persisted + read-
+verified but <strong>not consumed</strong> on the codegen path — batch MIR remains
+authoritative and the store never replaces it; the digest is memoized over the
+whole lowered+analyzed view (per-function lowering <em>execution</em> and
+InstantiationId-keyed instance bodies are not persisted); owner keys are
+module-content-granular (a private edit re-keys all siblings of that module —
+per-declaration owner granularity needs the pending per-region input work);
+resolution/types/instantiation/backend layers are not yet persisted;
+whole-pipeline <code>--explain-rebuild</code>, LSP embedding (OLA-962), cold/warm
+leaf-compile measurements, and retiring the batch driver remain. No acceptance
+box flipped and no box text edited; <code>agent_status</code> not set to done and the file
+not moved: the epic has further slices.</p>
+<h3 id="progress-agent-2026-09-25-instantiation-persistent-store-integration-slice">Progress (agent, 2026-09-25, instantiation persistent-store integration slice)</h3>
+<p>Landed on <code>ola-960-instantiation-store-integration</code> behind shadow mode (batch
+monomorphization/codegen untouched and 100% authoritative): the memoized
+<code>instance_sig</code>/<code>instance_body</code> query digests the instantiation slice computes
+are now <strong>persisted into the shared content-addressed artifact store</strong> (layer
+8, <code>Layer.instance</code>) and <strong>read-verified</strong> on a warm/fresh pass — but nothing
+on the codegen/LLVM path <em>replaces</em> batch instantiation with a store hit. No
+second cache format, keying scheme, or hasher: this reuses <code>cache/store.zig</code>
+(ARAC header, checksums, <code>schema_version</code>, per-key lock, atomic temp→rename)
+and <code>cache/identity.zig</code> (<code>identity.Builder</code>, seed <code>0x0A9A_0454</code>) exactly as
+the HIR (layer 3) and MIR (layer 4) layers do; the compiler-version gate is the
+same <code>compilerVersionHash()</code>, so a version/schema mismatch is a <strong>clean miss,
+never adaptation</strong>.</p>
+<ul>
+<li><code>compiler/cache/instance_artifact.zig</code> (new): <code>InstanceCache{ store, compiler_version_hash }</code> with <code>get</code>/<code>put</code> of a per-instantiation
+<code>InstanceDigests{ identity_key, instance_sig, instance_body }</code> under
+<code>Layer.instance</code>. One entry carries both digests because the memo graph
+demands them together (<code>instance_body -&gt; instance_sig -&gt; template function_sig</code>), and <code>buildInstanceIdentity</code> folds that dependency shape into
+the key: toolchain + this layer&#39;s own <code>instance_payload_schema_version</code> (a
+byte-form change is a clean miss; the distinct component also prevents
+instance/HIR/MIR key aliasing) + profile + target + workspace + the encoded
+<code>InstantiationId</code> (<code>araba.inst.&lt;module&gt;.&lt;kind&gt;.&lt;name&gt;.&lt;args&gt;.&lt;mode&gt;</code> — name-
+keyed <em>by construction</em> per OLA-446, so generic-args id and specialization
+mode move the key) + the template&#39;s <code>MemberDefId</code> logical identity when
+recoverable + the template module&#39;s content digest + the demanded upstream
+template digests (<code>function_sig</code>, <code>hir_body</code>, <code>mir_body</code> — mirroring how the
+MIR layer folds the <code>hir_body</code> demand edge) + the <code>mir.lower</code> option bits
+(<code>freestanding</code>/<code>trace_alloc</code>, which genuinely change the instance body
+shape) + one public-interface fingerprint per resolved dependency. Payload is
+<code>{&#39;I&#39;,&#39;N&#39;,&#39;S&#39;,&#39;1&#39;}</code> magic + u32 schema + the three digests + an internal
+checksum; <code>decodePayload</code> rejects wrong magic/schema/truncated/checksum
+(incl. well-formed HIR- and MIR-layer payloads), and <code>get</code> additionally
+discards any decoded digest whose embedded <code>identity_key</code> differs from the
+requested key (a hand-planted file under the store key is a miss, not a hit).</li>
+<li><code>compiler/session/instance_persist.zig</code> (new): the session-layer
+orchestrator (cache/ must not import session/). One instantiation-specific
+divergence from the HIR/MIR template, documented in the module doc-comment:
+InstantiationIds are not <code>MemberDefId</code>s and the batch flattened instance
+table is not reachable from the CLI hook site, so <code>run</code> builds a <strong>fresh
+<code>Engine</code></strong>, replays parity via the already-public, composition-safe
+<code>pipeline_explain.warmInstanceViews</code> warm loop, then enumerates distinct
+<code>Hir.Function.instantiation_id</code> records (dedup by <code>InstantiationId.eql</code>,
+first-occurrence order; source-less/C/synth modules and unresolved records
+skipped, presence verified through <code>findInstanceFunction</code>), peeks the
+memoized <code>instance_sig</code>/<code>instance_body</code> fingerprints (<code>engine.peekFingerprint</code>,
+no new <code>QueryValue</code> variant; the lowered twin via <code>findInstanceMir</code> is
+optional and the body digest carries the presence bit), recovers the template
+through <code>findTemplateMember</code> to demand the upstream signature/body digests
+folded into the identity, derives the expected <code>InstanceDigests</code> through
+<code>buildInstanceIdentity</code>, and <code>get</code>s/<code>put</code>s against the store. On a hit it
+byte-compares the recovered digests (a parity failure is reported and
+rewritten, never consumed); on a miss it writes. Honors <code>--no-cache</code> (store
+disabled ⇒ zero reads/writes). <code>PersistStats</code>
+(<code>instances/hits/misses/writes/verified/parity_failures</code>) is an
+instantiation-layer view kept separate from <code>store.Stats</code> because a raw store
+read counts a hit even when the layer&#39;s identity guard discards it. The
+PARITY FAILURE print follows the MIR-style gate (<code>cache_stats or explain_rebuild</code>), and <code>--cache-stats</code> prints the <code>araba: cache instance layer …</code> aggregate line parallel to the HIR/MIR ones.</li>
+<li>Wiring: <code>compiler/cache/store.zig</code> adds <code>Layer.instance = 8</code> (dir name
+<code>instance/</code>, included in both <code>evictIfNeeded</code> and <code>verifyAll</code> sweeps);
+<code>compiler/cache/root.zig</code> exports <code>instance</code>/<code>InstanceCache</code>; <code>compiler/root.zig</code>
+<code>compileModulesArtifactWithEmbed</code> takes an optional
+<code>*instance_persist.Context</code> and runs the pass <strong>immediately after the MIR
+persist hook</strong> (the site where <code>graph</code>, <code>typed_hir</code> and <code>machine_ir</code> are all
+in scope — the complete lowered view the profile-gated passes produce),
+error-tolerantly (<code>_ = ... catch {}</code> — a store failure never fails the
+authoritative build). Only invoked when the context is supplied (gated in
+<code>compiler/package/build_make.zig</code> on <code>!no_cache and dump == .none and (cache_stats or explain_rebuild)</code>, the identical HIR/MIR condition), so the
+store pass never runs on the plain build path; batch monomorphization stays
+authoritative and untouched. No <code>test-snapshots</code> golden changes (the pass is
+off by default and never alters emitted output).</li>
+<li>Correctness gates (all as unit tests, none weakened): payload byte-exact
+round-trip; truncated/corrupt/wrong-schema/<strong>wrong-magic (incl. sibling HIR
+and MIR payloads)</strong> reject; put/get warm hit (<code>hits=1 misses=0</code>);
+byte-identical recovery from a <strong>fresh <code>Store</code></strong> (new process: <code>hits=1 writes=0</code>); wrong-compiler-version + flipped payload byte ⇒ <code>verifyAll</code>
+quarantines + clean miss, never a false hit; hand-planted mismatched embedded
+key ⇒ miss; <code>--no-cache</code> ⇒ no write/hit; atomic write leaves exactly one
+committed <code>.bin</code>; <code>Layer.instance</code> encode/decode round-trip; identity keyed
+on semantic (not display) identity — a generic-args/mode difference, a
+template-signature edit, a template-member renumber, each lowering-option
+bit, and a public-dependency edit all move the key while the instance key
+never aliases the HIR/MIR keys of the same declarations (driven through the
+interface/identity folds, not text); and a <strong>stored digest that diverges from
+the recompute under an unchanged key is flagged as a parity failure +
+rewritten, never consumed, then settles clean on the next pass</strong>. A <strong>fresh
+<code>Engine</code> per synthetic parity graph</strong> throughout (the types-slice memo-
+collision lesson).</li>
+<li>Gates green on this slice: <code>zig build check</code> exit 0; <code>zig build test-unit</code>
+exit 0 (compiler test binary 559 passed / 1 skipped / 0 failed, incl. the 12
+new <code>cache.instance_artifact</code> + 6 new <code>session.instance_persist</code> tests);
+<code>zig build test-snapshots</code> &quot;Snapshot tests passed.&quot; (the pass is off by
+default, so no golden moved).</li>
+</ul>
+<p><strong>Still open (why box 3 stays <code>[~]</code>):</strong> the instantiation layer is persisted +
+read-verified but <strong>not consumed</strong> — batch monomorphization/codegen remains
+authoritative and the store never replaces it; identity for instances whose
+template member cannot be recovered from the graph degrades gracefully (the
+template component is simply absent from the fold) rather than carrying a full
+template demand edge; per-instantiation <em>work</em> (shared-shape dedup across
+caller modules, incremental re-monomorphization of only the affected
+instantiations) is not yet driven from the store; a CLI-level <code>--cache-stats</code>
+end-to-end demo on a generics-using package was not exercised on this slice
+(the layer&#39;s behavior is proven by the unit tests; note the HIR slice&#39;s
+observation that a pure no-op rerun lets the object layer short-circuit first);
+resolution/backend layers are not yet persisted; whole-pipeline
+<code>--explain-rebuild</code>, LSP embedding (OLA-962), cold/warm leaf-compile
+measurements, and retiring the batch driver remain. No acceptance box flipped
+and no box text edited; <code>agent_status</code> not set to done and the file not moved:
+the epic has further slices.</p>
+<h3 id="held-the---cache-hir-consume-slice-branch-ola-960-hir-consume-2026-09-25">Held: the <code>--cache-hir</code> consume slice (branch <code>ola-960-hir-consume</code>) — 2026-09-25</h3>
+<p>A consume-mode slice is implemented and green in isolation (<code>zig build check</code>,
+<code>test-unit</code>, <code>test-snapshots</code> all pass; a warm leaf measures
+<code>reused=252 computed=0 skipped=1378 reused_ns=4072515 computed_ns=0</code> against
+<code>~217 ms</code> of digest compute out of a <code>~19 s</code> build). It is <strong>not merged</strong>: OLA-1749
+shows the persisted digests themselves are not reproducible across a second source
+edit (1095 <code>PARITY FAILURE</code>s on edit #2 and #3, on mainline as well as the branch),
+so a layer that <em>trusts</em> the store would serve values the batch path never produced.
+Re-verify and merge that branch only after OLA-1749 lands.</p>
+</article></main></div></main><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(a,s,c)=>s in a?g(a,s,{enumerable:!0,configurable:!0,writable:!0,value:c}):a[s]=c;var l=(a,s,c)=>w(a,typeof s!="symbol"?s+"":s,c);var E=new Set(["__proto__","constructor","prototype"]);{let a={0:t=>y(t),1:t=>c(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(c(t)),5:t=>new Set(c(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in a?a[p](e):void 0},c=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let r=this.querySelectorAll("astro-slot"),n={},d=this.querySelectorAll("template[data-astro-template]");for(let o of d){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of r){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let i=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(i+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${i}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),r.disconnect(),this.childrenConnectedCallback()},r=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});r.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let r=new URL(e,document.baseURI);return r.searchParams.set("astro-retry",Date.now().toString()),r.toString()}async importWithRetry(e){try{return await import(e)}catch(r){return await new Promise(n=>setTimeout(n,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let r=this.getAttribute("component-url"),n=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:r}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${r}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),r=this.getAttribute("client");if(Astro[r]===void 0){window.addEventListener(`astro:${r}`,()=>this.start(),{once:!0});return}try{await Astro[r](async()=>{let n=this.getAttribute("renderer-url");try{let[d,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),n?this.importWithRetry(n):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=d;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=d[h]}return this.hydrator=u,this.hydrate}catch(d){return this.handleHydrationError(d),()=>{}}},e,this)}catch(n){this.handleHydrationError(n)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="Z4Evtw" prefix="r1" component-url="/_astro/Footer.CtrqrNF6.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;slot&quot;:[0,&quot;footer&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer class="px-4 pt-14 pb-10 sm:px-6" style="background:#0b0c24;color:#ecebf7;border-top:1px solid #252961"><div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><div class="flex items-center gap-3"><img src="/ara-sunbird-logo-dark.png" alt="Ara" class="size-10 object-contain"/><span class="font-(family-name:--ara-serif) text-2xl italic" style="color:#ecebf7">Àràbà Àrà</span></div><p class="mt-4 max-w-xs text-sm leading-6" style="color:#c5c4de">A compiled systems language that grows from what it can prove.</p></div><nav aria-label="Learn"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Learn</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/start/tour" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Start here</a></li><li><a href="/docs/guide/quickstart" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Install &amp; first program</a></li><li><a href="/docs/guide" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">The book</a></li><li><a href="/docs/guide/memory" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Memory</a></li><li><a href="/tutorial" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Tutorial</a></li></ul></nav><nav aria-label="Reference"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Reference</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/language-reference" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Language reference</a></li><li><a href="/docs/language-reference/diagnostics" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Diagnostics</a></li><li><a href="/docs/api" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Standard library</a></li><li><a href="/docs/status" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Feature status</a></li></ul></nav><nav aria-label="Project"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Project</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/blog" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Blog</a></li><li><a href="/roadmap" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Roadmap</a></li><li><a href="https://github.com/SOG-web/araba" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de" target="_blank" rel="noreferrer">GitHub</a></li></ul></nav></div><div class="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 pt-6 text-xs" style="border-top:1px solid #252961;font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);font-size:12px;color:#9a9cc0"><span>© <!-- -->2026<!-- --> The Àràbà Àrà project · MIT License</span><span>àrà · wonder — àràbà · the kapok tree</span></div></footer><!--astro:end--></astro-island><blume-webmcp data-llms="true" data-search="true" hidden="true"></blume-webmcp><script type="module" src="/_astro/WebMcp.astro_astro_type_script_index_0_lang.Dec9vINc.js"></script><aside aria-label="Navigation" class="fixed top-[var(--blume-drawer-top,4rem)] start-0 z-[35] h-[calc(100dvh-var(--blume-drawer-top,4rem))] w-64 max-w-[80vw] -translate-x-[105%] overflow-y-auto border-border border-e bg-background px-5 pt-4 pb-6 transition-transform rtl:translate-x-[105%] [:where([data-blume-nav-open])_&amp;]:translate-x-0! lg:hidden" data-blume-nav-drawer><nav aria-label="Sections"><ul class="m-0 list-none p-0"><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/docs">Docs</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/blog">Blog</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a></li><li><a aria-current="page" class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/issues">Issues</a></li></ul></nav></aside><button aria-label="Close navigation" class="fixed inset-0 z-[30] hidden cursor-pointer border-0 bg-black/40 [:where([data-blume-nav-open])_&amp;]:block lg:hidden" data-blume-nav-toggle type="button"></button><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang._Yx_CdUq.js"></script></body></html>

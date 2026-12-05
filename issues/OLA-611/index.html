@@ -1,0 +1,280 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLA-611: Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara — Ara</title><link href="/favicon.ico" rel="icon" type="image/x-icon"><style>@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold";src:local("Times New Roman Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:119.7363%;ascent-override:81.6795%;descent-override:21.2968%;line-gap-override:0%;}:root{--blume-ff-fraunces:Fraunces-40e6ed03c17737c8,"Fraunces-40e6ed03c17737c8 fallback: Times New Roman","Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold",ui-serif,Georgia,serif;}</style><style>@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.3996%;ascent-override:115.3685%;descent-override:32.4677%;line-gap-override:0%;}:root{--blume-ff-manrope:Manrope-66d47a164e636fcb,"Manrope-66d47a164e636fcb fallback: Arial","Manrope-66d47a164e636fcb fallback: Arial Bold",ui-sans-serif,system-ui,sans-serif;}</style><link rel="preload" href="/_astro/fonts/ec7e638c79002668.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}:root{--blume-ff-geist-mono:"Geist Mono-a9fbc1beac0ead21","Geist Mono-a9fbc1beac0ead21 fallback: Courier New",ui-monospace,"SF Mono",Menlo,monospace;}</style><link rel="preload" href="/_astro/fonts/d61699fd0c85cd5a.woff2" as="font" type="font/woff2" crossorigin><link href="https://sog-web.github.io/issues/OLA-611" rel="canonical"><meta content="std.compress is backed by four vendored codecs: zlib (deflate), zstd, liblzma (xz), and brotli. These are large, performance- and correctness-sensitive, and currently the right call is to keep them (OLA-612). This issue tracks the long-horizon pure-Ara port so the option is documented and scoped rather than left implicit. OLA-603 (direct .h imports for the wrappers) is the mechanical Phase-1 prerequisite; this is…" name="description"><meta content="website" property="og:type"><meta content="Ara" property="og:site_name"><meta content="OLA-611: Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara — Ara" property="og:title"><meta content="std.compress is backed by four vendored codecs: zlib (deflate), zstd, liblzma (xz), and brotli. These are large, performance- and correctness-sensitive, and currently the right call is to keep them (OLA-612). This issue tracks the long-horizon pure-Ara port so the option is documented and scoped rather than left implicit. OLA-603 (direct .h imports for the wrappers) is the mechanical Phase-1 prerequisite; this is…" property="og:description"><meta content="https://sog-web.github.io/issues/OLA-611" property="og:url"><meta content="https://sog-web.github.io/og/issues/OLA-611.png" property="og:image"><meta content="image/png" property="og:image:type"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="OLA-611: Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara — Ara" property="og:image:alt"><meta content="https://sog-web.github.io/og/issues/OLA-611.png" name="twitter:image"><meta content="OLA-611: Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara — Ara" name="twitter:image:alt"><meta content="summary_large_image" name="twitter:card"><meta content="OLA-611: Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara — Ara" name="twitter:title"><meta content="std.compress is backed by four vendored codecs: zlib (deflate), zstd, liblzma (xz), and brotli. These are large, performance- and correctness-sensitive, and currently the right call is to keep them (OLA-612). This issue tracks the long-horizon pure-Ara port so the option is documented and scoped rather than left implicit. OLA-603 (direct .h imports for the wrappers) is the mechanical Phase-1 prerequisite; this is…" name="twitter:description"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://sog-web.github.io#website","@type":"WebSite","name":"Ara","url":"https://sog-web.github.io"},{"@id":"https://sog-web.github.io/issues/OLA-611#page","@type":"TechArticle","headline":"OLA-611: Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara — Ara","inLanguage":"en","name":"OLA-611: Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara — Ara","url":"https://sog-web.github.io/issues/OLA-611","description":"std.compress is backed by four vendored codecs: zlib (deflate), zstd, liblzma (xz), and brotli. These are large, performance- and correctness-sensitive, and currently the right call is to keep them (OLA-612). This issue tracks the long-horizon pure-Ara port so the option is documented and scoped rather than left implicit. OLA-603 (direct .h imports for the wrappers) is the mechanical Phase-1 prerequisite; this is…","isPartOf":{"@id":"https://sog-web.github.io#website"}}]}</script><script data-mode="light">(()=>{const m=document.currentScript?.dataset.mode??"system";const s=localStorage.getItem("blume-theme");const sys=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=s??(m==="system"?sys:m);})();</script><link rel="stylesheet" href="/_astro/blog.aLega1By.css"><link rel="stylesheet" href="/_astro/WebMcp.CuRppyLV.css"><link rel="stylesheet" href="/_astro/issues.CqdVW2VQ.css"><script type="module" src="/_astro/page.LAbJoB63.js"></script></head><body class="bg-background font-sans text-foreground antialiased"><a class="absolute start-[-999px] top-0 z-[100] bg-accent px-4 py-2 text-accent-foreground focus:start-0" href="#blume-content">Skip to content</a><header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur md:px-6" data-blume-header><button aria-label="Toggle navigation" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden" data-blume-nav-toggle type="button"><svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"/></svg></button><a class="inline-flex min-w-0 items-center gap-2 font-semibold text-base text-foreground" href="/"><img alt="Ara" class="h-5 w-auto shrink-0" src="/ara-sunbird-logo-dark.png"><span class="truncate">Ara</span></a><nav aria-label="Sections" class="hidden gap-1 lg:flex"><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/docs">Docs</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/blog">Blog</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a><a aria-current="page" class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/issues">Issues</a></nav><div class="flex-1"></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.Cn00B-sT.js"></script><blume-search class="contents" data-i18n-all="All" data-i18n-ask="Ask AI" data-i18n-ask-hint="Get an instant answer from AI" data-i18n-dev="Search is available in the production build." data-i18n-empty="No results found." data-i18n-error="Something went wrong. Please try again." data-i18n-popular="Popular" data-i18n-results="Results"><button aria-label="Search" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-muted-foreground text-sm transition-colors hover:border-foreground hover:text-foreground lg:min-w-40" data-blume-search-open type="button"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><span class="flex-1 text-start max-lg:hidden">Search</span><kbd class="font-mono text-[0.7rem] max-lg:hidden" data-blume-search-kbd>⌘K</kbd></button><dialog aria-label="Search docs" class="mx-auto mt-[8vh] mb-auto h-[min(480px,90dvh)] w-[min(62.5rem,94vw)] flex-col overflow-hidden rounded-blume border border-border bg-background/80 p-0 text-foreground shadow-2xl outline-none backdrop-blur-xl backdrop:bg-black/30 open:flex sm:mt-auto" data-blume-search-dialog><div class="flex items-center gap-2.5 border-border border-b px-4 py-3 text-muted-foreground"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><input aria-autocomplete="list" aria-controls="blume-search-listbox" aria-expanded="false" aria-label="Search docs" autocomplete="off" class="flex-1 border-0 bg-transparent text-foreground text-sm pointer-coarse:text-base focus:outline-none [&amp;::-webkit-search-cancel-button]:appearance-none" data-blume-search-input placeholder="Search documentation…" role="combobox" type="search"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.7rem]">Esc</kbd></div><div class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]" data-blume-search-grid><div class="flex min-h-0 flex-col md:border-border md:border-e"><div class="flex flex-wrap gap-1.5 border-border border-b px-3 py-2" data-blume-search-filters hidden></div><div aria-label="Search docs" class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2" data-blume-search-results id="blume-search-listbox" role="listbox"></div><p class="m-0 px-4 py-6 text-center text-muted-foreground text-sm" data-blume-search-message hidden></p></div><div class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block" data-blume-search-preview></div></div><div class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"><span></span><div class="flex items-center gap-3"><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↑</kbd><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↓</kbd>navigate</span><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↵</kbd>open</span><span class="flex items-center gap-1 max-md:hidden"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]" data-blume-search-preview-kbd>⌘J</kbd>preview</span></div></div></dialog><script data-blume-search-popular type="application/json">[{"label":"Docs","route":"/docs"},{"label":"Feature status","route":"/docs/status"},{"label":"Install & first program","route":"/docs/guide/quickstart"},{"label":"Tour","route":"/docs/start/tour"},{"label":"From Zig","route":"/docs/start/from-zig"},{"label":"From Rust","route":"/docs/start/from-rust"}]</script></blume-search><div class="flex items-center gap-2"><a aria-label="GitHub repository" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" href="https://github.com/SOG-web/araba" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 16 16" width="18" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"/></svg></a><button aria-label="Toggle color theme" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" data-blume-theme-toggle type="button"><span class="inline-flex dark:hidden"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g></svg></span><span class="hidden dark:inline-flex"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></span></button></div></header><script>(()=>{const dr=()=>{const h=document.querySelector("[data-blume-header]");if(h){document.documentElement.style.setProperty("--blume-drawer-top",h.getBoundingClientRect().bottom+"px");}};document.addEventListener("click",(e)=>{const t=e.target.closest("[data-blume-theme-toggle]");if(t){const d=document.documentElement;const next=d.dataset.theme==="dark"?"light":"dark";const s=document.createElement("style");s.appendChild(document.createTextNode("*,*::before,*::after{transition:none!important}"));document.head.appendChild(s);d.dataset.theme=next;localStorage.setItem("blume-theme",next);window.getComputedStyle(d).opacity;setTimeout(()=>document.head.removeChild(s),1);}const n=e.target.closest("[data-blume-nav-toggle]");if(n){const d=document.documentElement;const open=d.toggleAttribute("data-blume-nav-open");if(open){dr();}d.style.overflow=open?"hidden":"";}const b=e.target.closest("[data-blume-banner-dismiss]");if(b){const bar=b.closest("[data-blume-banner]");const k=bar&&bar.getAttribute("data-banner-key");if(k){localStorage.setItem("blume-banner:"+k,"1");}document.documentElement.setAttribute("data-blume-banner-hidden","");requestAnimationFrame(dr);}});addEventListener("resize",()=>{const d=document.documentElement;if(!d.hasAttribute("data-blume-nav-open")){return;}if(matchMedia("(min-width:64rem)").matches){d.removeAttribute("data-blume-nav-open");d.style.overflow="";}else{dr();}});})();</script><main id="blume-content"><div class="ara-journal ara-issues"><header class="ara-masthead ara-adire ara-spec-head"><div class="ara-journal-wrap"><a class="ara-spec-back" href="/issues">← Open issues</a><p class="ara-masthead-kicker">OLA-611 <span>·</span> Open <span>·</span> Low priority</p><h1>Port the compression codecs (zlib/zstd/lzma/brotli) to pure Ara</h1></div></header><main class="ara-journal-wrap ara-journal-body ara-spec-layout"><aside class="ara-spec-meta"><dl><dt>Status</dt><dd><span class="ara-is-badge">In progress</span></dd><dt>Labels</dt><dd><span class="ara-is-label">Std</span><span class="ara-is-label">C-Integration</span><span class="ara-is-label">Performance</span></dd><dt>Related</dt><dd><span class="ara-spec-ref is-closed">OLA-512</span><span class="ara-spec-ref is-closed">OLA-603</span><span class="ara-spec-ref is-closed">OLA-612</span></dd></dl><a class="ara-spec-source" href="https://github.com/SOG-web/araba/blob/master/linear/open/OLA-611.md" target="_blank" rel="noreferrer">View source on GitHub ↗</a></aside><article class="ara-spec-body"><h2 id="context">Context</h2>
+<p><code>std.compress</code> is backed by four vendored codecs: zlib (deflate), zstd, liblzma (xz), and
+brotli. These are large, performance- and correctness-sensitive, and currently the right call is
+to keep them (OLA-612). This issue tracks the long-horizon pure-Ara port so the option is
+documented and scoped rather than left implicit. OLA-603 (direct <code>.h</code> imports for the wrappers)
+is the mechanical Phase-1 prerequisite; this is the codec-body replacement.</p>
+<p>Status note (agent, 2026-09-21, from the OLA-609 crypto-port worktree): no codec implementation
+was attempted there; the OLA-609 digest/MAC tier landed as pure Ara with KAT + differential
+coverage, and when codecs start, deflate/zlib is recommended as the first codec — it is the
+smallest vendor tree (22.7 k LOC), its format is fixed by RFC 1950–1951, the pure-Ara bit-level
+plumbing precedent now exists in the crypto ports, and <code>std.compress.zip</code> (pure-Ara container)
+consumes gzip/deflate streams directly, giving an end-to-end conformance oracle without waiting
+on the zstd/lzma/brotli corpora.</p>
+<h2 id="evidence">Evidence</h2>
+<ul>
+<li><code>std/src/compress/compress.ara</code> imports <code>zlib</code>, <code>zstd</code>, <code>brotli</code>, <code>lzma</code> directly (OLA-603
+closed the façades).</li>
+<li>Vendor sizes: <code>std/vendor/zlib</code> (22,738 C LOC), <code>std/vendor/zstd</code> (77,642),
+<code>std/vendor/lzma</code> (35,414), <code>std/vendor/brotli</code> (38,579); total ≈174 k LOC.</li>
+<li><code>std/src/compress/zip.ara</code> already implements ZIP containers in pure Ara using pure
+<code>std.hash.crc</code>; <code>std/src/compress/tar.ara</code> is a pure ustar subset. The codecs, not the
+containers, are the C.</li>
+<li>OLA-512 (bulk memory / bit builtins) is done — a functional prerequisite for a competitive
+port.</li>
+</ul>
+<h2 id="impact">Impact</h2>
+<ul>
+<li>Would remove ≈174 k LOC of vendored C and the four codec <code>c_modules</code> — the largest single C
+volume after mbedTLS/libarchive.</li>
+<li>A pure-Ara deflate/inflate is also the highest-risk port in the tree: stream framing,
+Huffman coding, LZ77 matching, and fuzzed robustness are all assurance-critical.</li>
+<li>Until then, OLA-612 keeps these pinned and audited.</li>
+</ul>
+<h2 id="required-semantics">Required semantics</h2>
+<ul>
+<li>Per-codec conformance: stream format compatibility with the reference, including checksums
+(CRC-32/Adler-32 for zlib/gzip, xxHash for zstd, CRC-64 for xz) and window/level parameters.</li>
+<li>Byte-identical output is <strong>not</strong> required for compressors (only for decompressors and
+round-trips); record the ratio/throughput deltas honestly.</li>
+<li>Decompressors must be memory-safe on hostile input (fuzzed).</li>
+</ul>
+<h2 id="acceptance">Acceptance</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Each codec has a documented decision: port, or keep C under OLA-612 with a rationale.
+(see <strong>Codec decisions</strong> below — all four stay C for now; zlib/deflate is first port).</li>
+<li>[~] A port lands one codec at a time behind the existing <code>std.compress</code> API, validated
+against reference corpora and a differential oracle before deletion.
+(2026-09-24: the pure-Ara inflate exists as <code>std.compress.inflate</code> and the
+<code>compress.inflate</code> vector domain is green, but no production call site is wired
+over to it yet and the C zlib stays — see Progress below.)</li>
+<li><input disabled="" type="checkbox"> <code>tests/unit/std/compress_test.ara</code>, <code>tests/bootstrap/compress_stream.ara</code>, and the
+archive fixtures pass; fuzzing is added for the decoder.</li>
+<li><input disabled="" type="checkbox"> Throughput/ratio benchmarks are recorded against the C implementation.</li>
+</ul>
+<h2 id="codec-decisions-agent-2026-09-22">Codec decisions (agent, 2026-09-22)</h2>
+<table>
+<thead>
+<tr>
+<th>Codec</th>
+<th>Decision</th>
+<th>Rationale</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>zlib / deflate / gzip</td>
+<td><strong>Keep C (OLA-612); first pure-Ara candidate</strong></td>
+<td>Smallest vendor tree; RFC 1950–1951 fixed; ZIP/gzip consumers already in tree; OLA-512 builtins available. No body port in this slice.</td>
+</tr>
+<tr>
+<td>zstd</td>
+<td><strong>Keep C (OLA-612)</strong></td>
+<td>77 kLOC; ratio/correctness-sensitive; no freestanding urgency over the audited Meta tree.</td>
+</tr>
+<tr>
+<td>liblzma / xz</td>
+<td><strong>Keep C (OLA-612)</strong></td>
+<td>35 kLOC; container + filter chain complexity; façade retired under OLA-603.</td>
+</tr>
+<tr>
+<td>brotli</td>
+<td><strong>Keep C (OLA-612)</strong></td>
+<td>38 kLOC; façade retired under OLA-603; port only after zlib proves the pattern.</td>
+</tr>
+</tbody></table>
+<h2 id="progress-agent-2026-09-22-partial">Progress (agent, 2026-09-22) — PARTIAL</h2>
+<p>Highest-value mergeable slice landed: <strong>finish OLA-603 brotli/lzma direct binds</strong> (gzip was
+already done) so the codec boundary is honest before any body port. No codec body was
+rewritten in Ara.</p>
+<h3 id="landed-this-slice">Landed this slice</h3>
+<ul>
+<li><code>@import(&quot;brotli&quot;)</code> / <code>@import(&quot;lzma&quot;)</code> replace <code>araba_brotli</code> / <code>araba_lzma</code>.</li>
+<li>Deleted the flat façades + headers; updated <code>std/build.ara</code> + <code>injected_c_modules.zig</code>
+(also dropped the stale <code>araba_compress</code> injected entry).</li>
+<li>Brotli one-shot compress keeps a one-call <code>brotli_compress_bridge</code> (clean C enum
+param gap); bound/decompress and all of lzma are direct <code>.h</code>.</li>
+<li>Documented per-codec keep-C decisions above; blog + <code>docs/design/archive-compress.mdx</code> +
+<code>c-shim-migration.md</code> updated.</li>
+<li>Focused tests: <code>araba test tests/unit/std/compress_test.ara</code> → 8/8;
+<code>e2e_local.py --filter compress_stream</code> → 1/1 (also fixed tip-preexisting A3059 text
+indexing in that fixture&#39;s long-name helpers).</li>
+</ul>
+<h3 id="residual-checklist-honest">Residual checklist (honest)</h3>
+<ul>
+<li><input disabled="" type="checkbox"> Drop <code>brotli_compress_bridge</code> once Ara can construct clean C enumeration params
+(or coerce <code>c_int</code> tags into them) — tracked as OLA-603 follow-on / C-frontend.</li>
+<li><input disabled="" type="checkbox"> Pure-Ara <strong>inflate</strong> (zlib/deflate decompressor) behind <code>std.compress</code> with differential
+oracle vs vendored zlib — recommended first body port.</li>
+<li><input checked="" disabled="" type="checkbox"> Pure-Ara <strong>deflate</strong> compressor (ratio/throughput vs C recorded; byte-identical output
+not required).</li>
+<li><input disabled="" type="checkbox"> Decoder fuzzing for hostile input (inflate, then brotli/zstd/xz if those ports start).</li>
+<li><input disabled="" type="checkbox"> zstd / brotli / lzma body ports — only after zlib path is proven; until then OLA-612 pins.</li>
+<li><input disabled="" type="checkbox"> Delete each vendor tree only after its Ara replacement + corpora + fuzz gate are green.</li>
+<li><input disabled="" type="checkbox"> Hosted throughput/ratio benchmarks (needs OLA-512-class harness already available).</li>
+</ul>
+<h2 id="progress-agent-2026-09-24-pure-ara-inflate">Progress (agent, 2026-09-24, pure-Ara inflate)</h2>
+<p>First codec body port landed: <strong>pure-Ara zlib/deflate INFLATE</strong> as
+<code>std/src/compress/inflate.ara</code> (logical module <code>std.compress.inflate</code>), added
+alongside the C-backed helpers — no public <code>std.compress</code> surface changed, no
+call site rewired, no C deleted.</p>
+<h3 id="landed-this-slice">Landed this slice</h3>
+<ul>
+<li>Complete RFC 1951 decoder: stored blocks (with <code>~LEN</code> validation), fixed
+Huffman, dynamic Huffman (code-length tree + repeat codes 16/17/18),
+length/distance base+extra tables, 32 KiB window with byte-wise overlapping
+back-reference copies, and zlib&#39;s exact table-validation rules
+(over-subscribed rejected; incomplete accepted only as a single length-1
+code; all-zero tree rejected on use).</li>
+<li>RFC 1950 wrapper (header check/CM/CINFO/FDICT rules + Adler-32 via
+<code>std.hash.adler32</code>) and RFC 1952 gzip wrapper (FEXTRA/FNAME/FCOMMENT/FHCRC
+header fields, CRC-32 + ISIZE trailer validation).</li>
+<li>Error mapping reproduces the C-backed one-shot helpers exactly
+(<code>inflateRaw</code>/<code>inflateZlib</code>/<code>inflateGzip</code> mirror <code>std.compress.compress</code>&#39;s
+<code>inflateRaw</code>/<code>uncompress</code>/<code>gzipUncompress</code>, including trailing-garbage
+tolerance and the empty-destination <code>BufferTooSmall</code> guard).</li>
+<li>New vector domain <code>compress.inflate</code> (OLA-615 harness pattern):
+<code>tests/vectors/compress_inflate.vec</code> — 181 committed vectors (70 decoded
+streams, 111 <code>ERR:</code> cases) with goldens decoded by CPython 3.11.4 /
+zlib 1.2.11 (the same implementation lineage as the vendored tree):
+RFC 1950/1951/1952 example streams, stored/fixed/dynamic corpus at levels
+0..9, RLE and 258-length matches, a full distance-32768 window wrap,
+hand-assembled degenerate tables, truncations, checksum corruptions,
+reserved block types, and 96 seeded single-byte mutations (hostile-input /
+decoder-fuzz coverage — this also advances OLA-615 box 4).
+Generator: <code>tools/gen_inflate_vectors.py</code> (offline);
+producer: <code>tools/vectors/ara/inflate_producer.ara</code> (framed
+<code>mode||cap||payload</code> requests).</li>
+<li>Gates: <code>zig build test-vectors</code> → 10/10 domains PASS (incl.
+<code>compress.inflate: 181 vectors</code>); a 2,500-case seeded random differential
+run (dev-time, beyond the committed set) reported 0 mismatches vs CPython
+zlib; new <code>tests/unit/std/compress_inflate_test.ara</code> 5/5 (live C-deflate →
+Ara-inflate differentials); existing <code>compress_test.ara</code> 8/8 and the
+<code>compress_stream</code> bootstrap fixture (exit 42) unchanged; <code>zig build test-unit</code> green.</li>
+</ul>
+<h3 id="honest-residual">Honest residual</h3>
+<ul>
+<li>The Ara inflate is <strong>not wired into production</strong>: <code>std.compress.compress</code>&#39;s
+<code>inflateRaw</code>/<code>uncompress</code>/<code>gzipUncompress</code> and the streaming <code>Inflater</code>
+still call vendored zlib, and <code>std.compress.zip</code> still decodes through the
+C path. The wiring swap (and a streaming/resumable Ara <code>Inflater</code> core,
+which the current one-shot decoder does not provide) is the next step; the
+deletion decision for C zlib stays with the orchestrator.</li>
+<li>The DEFLATE <em>compressor</em> is still C (checklist item 3).</li>
+<li>Streaming/gzip-multi-member and <code>Z_NEED_DICT</code>-prompting remain unsupported
+in the Ara module (mapped to <code>DecompressFailed</code>, matching the C one-shots&#39;
+observable behavior through <code>std.compress</code>).</li>
+<li>Dedicated long-running decoder fuzzing (<code>test-fuzz</code> target) is still open;
+the committed <code>ERR:</code> corpus plus seeded mutations is the current
+hostile-input gate.</li>
+</ul>
+<h2 id="progress-agent-2026-09-25-pure-ara-deflate-compressor">Progress (agent, 2026-09-25, pure-Ara deflate compressor)</h2>
+<p>Second codec body port landed: <strong>pure-Ara DEFLATE (RFC 1951) compressor</strong> as
+<code>std/src/compress/deflate.ara</code> (logical module <code>std.compress.deflate</code>), added
+alongside the C-backed helpers — no existing <code>std.compress.compress</code> body
+modified, no call site rewired (zip and the <code>compress.*</code> helpers still use
+vendored zlib), no C deleted. It is the encoder sibling of the 2026-09-24
+pure-Ara inflate and reuses that module&#39;s RFC 1951 tables and the exact
+table-validation rules the decoder enforces.</p>
+<h3 id="landed-this-slice">Landed this slice</h3>
+<ul>
+<li>Real LZ77 + Huffman encoding — not a stored-blocks wrapper:<ul>
+<li><strong>Match finder</strong>: greedy longest match over a 32 KiB sliding window with a
+hash-chain string table (<code>head</code>/<code>prev</code> heap <code>[32768]u32</code>, <code>u32</code> absolute
+positions, <code>0xFFFFFFFF</code> sentinel, monotonic chain guard so chain reuse
+every 32 KiB cannot cycle). Length 3..258, distance 1..32768 with the
+in-window check <code>pos - cand &lt;= 32768</code>; overlap matches are allowed and
+encode to what the decoder reproduces byte-for-byte; positions skipped
+inside a match are still inserted into the chain. Chain depth and early
+abandon scale with level (<code>max_chain</code> 4..1024, <code>nice_len</code> 16/32/128/258).</li>
+<li><strong>Block strategy</strong>: tokens buffered (16384 per block: literals plus
+length/distance pairs), then for each block all three framings are costed
+in exact bits and the cheapest emitted — stored (RFC 1951 3.2.4, <code>LEN</code> /
+<code>NLEN</code> after byte alignment, chunked at 65535), fixed Huffman (3.2.6,
+codes bit-reversed for LSB-first packing), dynamic Huffman (3.2.7: lit/len
+and distance trees, code-length tree with repeat symbols 16/17/18 in the
+<code>CLEN_ORDER</code> permutation).</li>
+<li><strong>Entropy coding</strong>: canonical Huffman lengths from a weight-ordered heap
+merge with an iterative DFS for depths, then length-limiting to 15 bits (7
+for the code-length tree) by halving non-zero frequencies and rebuilding,
+which terminates on a balanced tree. Every emitted table is <em>complete</em> —
+exactly the shape the sibling inflate&#39;s zlib-style validator accepts: the
+end-of-block symbol always has frequency 1, degenerate distance alphabets
+get 1-bit dummy codes, and a single-symbol code-length alphabet gets a
+dummy, so no incomplete or over-subscribed tree is ever written.</li>
+<li><code>deflateRaw(dest, src, level = 6) DeflateError!usize</code> mirrors the C
+one-shot&#39;s contract (headerless, window bits −15, <code>level</code> −1 → 6, invalid
+level → <code>CompressFailed</code>, level 0 → zlib-style stored framing), and
+<code>deflateZlib</code> adds the RFC 1950 CMF/FLG header (FCHECK divisible by 31, no
+FDICT) plus a big-endian Adler-32 trailer through <code>std.hash.adler32</code>.
+Empty input yields the valid minimal stream; capacity exhaustion reports
+<code>BufferTooSmall</code> and nothing is ever written outside <code>dest</code>.</li>
+</ul>
+</li>
+<li>Validation (three oracles, <code>tests/unit/std/deflate_test.ara</code> → 4/4 green,
+every codec buffer on the real heap):<ol>
+<li><strong>Ara → Ara</strong>: each corpus stream decoded by <code>std.compress.inflate</code>&#39;s
+<code>inflateRaw</code> and compared byte-for-byte with the original.</li>
+<li><strong>Ara → C differential</strong>: the <em>same</em> stream decoded by the C-backed
+<code>std.compress.compress</code> <code>inflateRaw</code> (and <code>uncompress</code> for the zlib
+wrapper), also compared exactly — acceptance by the vendored zlib
+reference decoder, not only by our own decoder.</li>
+<li><strong>Guards and negatives</strong>: <code>dest</code> one byte short of the exact output must
+report <code>BufferTooSmall</code> (never another error, never an out-of-bounds
+write), an empty destination with non-empty input likewise, and a
+corrupted zlib trailer must be <em>rejected</em> by C <code>uncompress</code>.</li>
+</ol>
+<ul>
+<li>Corpus: empty; 1 byte; 100 000 × <code>A</code> (distance-1 RLE and the 258-length
+cap across block boundaries); 4 000 B lorem passage with repeated phrases;
+40 000 B deterministic LCG pseudo-random (incompressible); 141 696 B word
+corpus (&gt; 20k tokens, spanning several blocks); 80 000 B replay whose
+second half only matches beyond the 32 KiB window; all 256 byte values;
+levels 1..9 on prose and 0/6/9 on the degenerate cases.</li>
+<li>C-deflate → Ara-inflate stays covered by the previous slice&#39;s
+<code>compress_inflate_test.ara</code>; not duplicated here.</li>
+</ul>
+</li>
+<li>Measured ratio and throughput vs C (printed on every run and deliberately
+<em>not</em> asserted — byte-identity with zlib&#39;s output is not required):<ul>
+<li><code>prose-8192</code> level 6: Ara <strong>135 B</strong> vs c-zlib <strong>137 B</strong> (Ara slightly
+ahead here, where a cheap dynamic tree beats zlib&#39;s level-6 lazy step).</li>
+<li><code>random-8192</code> level 6: Ara <strong>8197 B</strong> = c-zlib <strong>8197 B</strong> (stored framing
+chosen by the cost comparison).</li>
+<li><code>131072 B</code> prose level 6: Ara <strong>557 B</strong> vs c-zlib <strong>558 B</strong>; timing
+Ara ≈ 4.9–5.9 ms vs c-zlib ≈ 1.7–1.9 ms on this host (~3× slower
+one-shot: greedy matching plus a fresh string table per call).</li>
+</ul>
+</li>
+<li>Gates run here: <code>zig build check</code> → exit 0; <code>zig build</code> → exit 0, then
+<code>araba test tests/unit/std/deflate_test.ara</code> → 4 passed / 0 failed;
+<code>python3 tools/e2e_local.py --kind all --filter compress</code> → 1/1 ok;
+<code>araba fmt --check</code> clean on both new files.</li>
+</ul>
+<h3 id="honest-residual">Honest residual</h3>
+<ul>
+<li><strong>C zlib remains the production default.</strong> <code>std.compress.compress</code>&#39;s
+<code>deflateRaw</code>/<code>compress</code>/<code>gzipCompress</code> and the zip/archiver paths still call
+vendored zlib, and OLA-612 pins the deletion decision. Nothing here is
+wired in, so no existing caller&#39;s behavior changes; flipping the default is
+a separate gated step.</li>
+<li>Encoding quality sits a notch below zlib: greedy match only (no lazy
+matching, no optimal <code>deflate</code> parse) and a halving-based length limit
+instead of package-merge-optimal bounded lengths. It wins on the prose corpus
+above and can lose a few percent on text where zlib&#39;s lazy step finds better
+matches. No byte-identity or ratio-parity claim is made anywhere.</li>
+<li>The throughput gap vs C (~3× on the 128 KiB sample) is expected for a
+straightforward implementation; a reusable encoder state (no per-call string
+table) and cheaper block resets are the levers, and any throughput promotion
+needs the OLA-512-class hosted benchmark (final checklist item).</li>
+<li>Surface is one-shot only: headerless plus the zlib wrapper — no
+<code>deflateGzip</code> and no streaming/incremental encoder, matching the current
+one-shot inflate scope (which also has no streaming <code>Inflater</code>).</li>
+<li>The acceptance box above stays <code>[~]</code>: the compressor is landed and
+differentially validated, but streaming, the production wiring, and the
+hosted benchmark gate are all still open.</li>
+</ul>
+<h2 id="agent-notes">Agent notes</h2>
+<p>This is explicitly a low-priority, long-horizon port. Prefer PARTIAL with an honest residual
+over a fake close. Do not set Linear state directly; on completion set <code>agent_status: done</code>
+and move this file to <code>linear/done/</code>.</p>
+</article></main></div></main><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(a,s,c)=>s in a?g(a,s,{enumerable:!0,configurable:!0,writable:!0,value:c}):a[s]=c;var l=(a,s,c)=>w(a,typeof s!="symbol"?s+"":s,c);var E=new Set(["__proto__","constructor","prototype"]);{let a={0:t=>y(t),1:t=>c(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(c(t)),5:t=>new Set(c(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in a?a[p](e):void 0},c=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let r=this.querySelectorAll("astro-slot"),n={},d=this.querySelectorAll("template[data-astro-template]");for(let o of d){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of r){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let i=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(i+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${i}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),r.disconnect(),this.childrenConnectedCallback()},r=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});r.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let r=new URL(e,document.baseURI);return r.searchParams.set("astro-retry",Date.now().toString()),r.toString()}async importWithRetry(e){try{return await import(e)}catch(r){return await new Promise(n=>setTimeout(n,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let r=this.getAttribute("component-url"),n=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:r}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${r}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),r=this.getAttribute("client");if(Astro[r]===void 0){window.addEventListener(`astro:${r}`,()=>this.start(),{once:!0});return}try{await Astro[r](async()=>{let n=this.getAttribute("renderer-url");try{let[d,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),n?this.importWithRetry(n):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=d;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=d[h]}return this.hydrator=u,this.hydrate}catch(d){return this.handleHydrationError(d),()=>{}}},e,this)}catch(n){this.handleHydrationError(n)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="Z4Evtw" prefix="r1" component-url="/_astro/Footer.CtrqrNF6.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;slot&quot;:[0,&quot;footer&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer class="px-4 pt-14 pb-10 sm:px-6" style="background:#0b0c24;color:#ecebf7;border-top:1px solid #252961"><div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><div class="flex items-center gap-3"><img src="/ara-sunbird-logo-dark.png" alt="Ara" class="size-10 object-contain"/><span class="font-(family-name:--ara-serif) text-2xl italic" style="color:#ecebf7">Àràbà Àrà</span></div><p class="mt-4 max-w-xs text-sm leading-6" style="color:#c5c4de">A compiled systems language that grows from what it can prove.</p></div><nav aria-label="Learn"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Learn</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/start/tour" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Start here</a></li><li><a href="/docs/guide/quickstart" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Install &amp; first program</a></li><li><a href="/docs/guide" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">The book</a></li><li><a href="/docs/guide/memory" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Memory</a></li><li><a href="/tutorial" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Tutorial</a></li></ul></nav><nav aria-label="Reference"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Reference</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/language-reference" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Language reference</a></li><li><a href="/docs/language-reference/diagnostics" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Diagnostics</a></li><li><a href="/docs/api" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Standard library</a></li><li><a href="/docs/status" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Feature status</a></li></ul></nav><nav aria-label="Project"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Project</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/blog" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Blog</a></li><li><a href="/roadmap" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Roadmap</a></li><li><a href="https://github.com/SOG-web/araba" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de" target="_blank" rel="noreferrer">GitHub</a></li></ul></nav></div><div class="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 pt-6 text-xs" style="border-top:1px solid #252961;font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);font-size:12px;color:#9a9cc0"><span>© <!-- -->2026<!-- --> The Àràbà Àrà project · MIT License</span><span>àrà · wonder — àràbà · the kapok tree</span></div></footer><!--astro:end--></astro-island><blume-webmcp data-llms="true" data-search="true" hidden="true"></blume-webmcp><script type="module" src="/_astro/WebMcp.astro_astro_type_script_index_0_lang.Dec9vINc.js"></script><aside aria-label="Navigation" class="fixed top-[var(--blume-drawer-top,4rem)] start-0 z-[35] h-[calc(100dvh-var(--blume-drawer-top,4rem))] w-64 max-w-[80vw] -translate-x-[105%] overflow-y-auto border-border border-e bg-background px-5 pt-4 pb-6 transition-transform rtl:translate-x-[105%] [:where([data-blume-nav-open])_&amp;]:translate-x-0! lg:hidden" data-blume-nav-drawer><nav aria-label="Sections"><ul class="m-0 list-none p-0"><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/docs">Docs</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/blog">Blog</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a></li><li><a aria-current="page" class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/issues">Issues</a></li></ul></nav></aside><button aria-label="Close navigation" class="fixed inset-0 z-[30] hidden cursor-pointer border-0 bg-black/40 [:where([data-blume-nav-open])_&amp;]:block lg:hidden" data-blume-nav-toggle type="button"></button><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang._Yx_CdUq.js"></script></body></html>

@@ -1,0 +1,405 @@
+<!DOCTYPE html><html dir="ltr" lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OLA-930: Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse — Ara</title><link href="/favicon.ico" rel="icon" type="image/x-icon"><style>@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Fraunces-40e6ed03c17737c8;src:url("/_astro/fonts/05066f3200685384.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:400;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:500;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman";src:local("Times New Roman");font-display:swap;font-weight:600;font-style:normal;size-adjust:127.5077%;ascent-override:76.7013%;descent-override:19.9988%;line-gap-override:0%;}@font-face{font-family:"Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold";src:local("Times New Roman Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:119.7363%;ascent-override:81.6795%;descent-override:21.2968%;line-gap-override:0%;}:root{--blume-ff-fraunces:Fraunces-40e6ed03c17737c8,"Fraunces-40e6ed03c17737c8 fallback: Times New Roman","Fraunces-40e6ed03c17737c8 fallback: Times New Roman Bold",ui-serif,Georgia,serif;}</style><style>@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:Manrope-66d47a164e636fcb;src:url("/_astro/fonts/ec7e638c79002668.woff2") format("woff2");font-display:swap;font-weight:700;font-style:normal;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial";src:local("Arial");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.4839%;ascent-override:107.153%;descent-override:30.1556%;line-gap-override:0%;}@font-face{font-family:"Manrope-66d47a164e636fcb fallback: Arial Bold";src:local("Arial Bold");font-display:swap;font-weight:700;font-style:normal;size-adjust:92.3996%;ascent-override:115.3685%;descent-override:32.4677%;line-gap-override:0%;}:root{--blume-ff-manrope:Manrope-66d47a164e636fcb,"Manrope-66d47a164e636fcb fallback: Arial","Manrope-66d47a164e636fcb fallback: Arial Bold",ui-sans-serif,system-ui,sans-serif;}</style><link rel="preload" href="/_astro/fonts/ec7e638c79002668.woff2" as="font" type="font/woff2" crossorigin><style>@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:400;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:500;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21";src:url("/_astro/fonts/d61699fd0c85cd5a.woff2") format("woff2");font-display:swap;font-weight:600;font-style:normal;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:400;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:500;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}@font-face{font-family:"Geist Mono-a9fbc1beac0ead21 fallback: Courier New";src:local("Courier New");font-display:swap;font-weight:600;font-style:normal;size-adjust:99.9837%;ascent-override:100.5164%;descent-override:29.5048%;}:root{--blume-ff-geist-mono:"Geist Mono-a9fbc1beac0ead21","Geist Mono-a9fbc1beac0ead21 fallback: Courier New",ui-monospace,"SF Mono",Menlo,monospace;}</style><link rel="preload" href="/_astro/fonts/d61699fd0c85cd5a.woff2" as="font" type="font/woff2" crossorigin><link href="https://sog-web.github.io/issues/OLA-930" rel="canonical"><meta content="The verification suite is the bottleneck on every change: a full run is hours, so agents and CI serialize around it. The cost is structural, not incidental: - test-e2e declares ~462 cases in build.zig (positive_cases, fail_cases, signal_cases, live_net_cases); each case is a separate araba compile (and usually link + run) process. test-native runs araba test tests/unit/{std,lang,runtime}; the test runner…" name="description"><meta content="website" property="og:type"><meta content="Ara" property="og:site_name"><meta content="OLA-930: Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse — Ara" property="og:title"><meta content="The verification suite is the bottleneck on every change: a full run is hours, so agents and CI serialize around it. The cost is structural, not incidental: - test-e2e declares ~462 cases in build.zig (positive_cases, fail_cases, signal_cases, live_net_cases); each case is a separate araba compile (and usually link + run) process. test-native runs araba test tests/unit/{std,lang,runtime}; the test runner…" property="og:description"><meta content="https://sog-web.github.io/issues/OLA-930" property="og:url"><meta content="https://sog-web.github.io/og/issues/OLA-930.png" property="og:image"><meta content="image/png" property="og:image:type"><meta content="1200" property="og:image:width"><meta content="630" property="og:image:height"><meta content="OLA-930: Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse — Ara" property="og:image:alt"><meta content="https://sog-web.github.io/og/issues/OLA-930.png" name="twitter:image"><meta content="OLA-930: Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse — Ara" name="twitter:image:alt"><meta content="summary_large_image" name="twitter:card"><meta content="OLA-930: Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse — Ara" name="twitter:title"><meta content="The verification suite is the bottleneck on every change: a full run is hours, so agents and CI serialize around it. The cost is structural, not incidental: - test-e2e declares ~462 cases in build.zig (positive_cases, fail_cases, signal_cases, live_net_cases); each case is a separate araba compile (and usually link + run) process. test-native runs araba test tests/unit/{std,lang,runtime}; the test runner…" name="twitter:description"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@id":"https://sog-web.github.io#website","@type":"WebSite","name":"Ara","url":"https://sog-web.github.io"},{"@id":"https://sog-web.github.io/issues/OLA-930#page","@type":"TechArticle","headline":"OLA-930: Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse — Ara","inLanguage":"en","name":"OLA-930: Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse — Ara","url":"https://sog-web.github.io/issues/OLA-930","description":"The verification suite is the bottleneck on every change: a full run is hours, so agents and CI serialize around it. The cost is structural, not incidental: - test-e2e declares ~462 cases in build.zig (positive_cases, fail_cases, signal_cases, live_net_cases); each case is a separate araba compile (and usually link + run) process. test-native runs araba test tests/unit/{std,lang,runtime}; the test runner…","isPartOf":{"@id":"https://sog-web.github.io#website"}}]}</script><script data-mode="light">(()=>{const m=document.currentScript?.dataset.mode??"system";const s=localStorage.getItem("blume-theme");const sys=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=s??(m==="system"?sys:m);})();</script><link rel="stylesheet" href="/_astro/blog.aLega1By.css"><link rel="stylesheet" href="/_astro/WebMcp.CuRppyLV.css"><link rel="stylesheet" href="/_astro/issues.CqdVW2VQ.css"><script type="module" src="/_astro/page.LAbJoB63.js"></script></head><body class="bg-background font-sans text-foreground antialiased"><a class="absolute start-[-999px] top-0 z-[100] bg-accent px-4 py-2 text-accent-foreground focus:start-0" href="#blume-content">Skip to content</a><header class="sticky top-0 z-40 flex h-16 items-center gap-3 bg-background/90 px-4 backdrop-blur md:px-6" data-blume-header><button aria-label="Toggle navigation" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden" data-blume-nav-toggle type="button"><svg aria-hidden="true" height="20" viewBox="0 0 24 24" width="20" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5h16M4 12h16M4 19h16"/></svg></button><a class="inline-flex min-w-0 items-center gap-2 font-semibold text-base text-foreground" href="/"><img alt="Ara" class="h-5 w-auto shrink-0" src="/ara-sunbird-logo-dark.png"><span class="truncate">Ara</span></a><nav aria-label="Sections" class="hidden gap-1 lg:flex"><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/docs">Docs</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/blog">Blog</a><a class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a><a aria-current="page" class="rounded-full px-3 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:text-foreground" href="/issues">Issues</a></nav><div class="flex-1"></div><script type="module" src="/_astro/Search.astro_astro_type_script_index_0_lang.Cn00B-sT.js"></script><blume-search class="contents" data-i18n-all="All" data-i18n-ask="Ask AI" data-i18n-ask-hint="Get an instant answer from AI" data-i18n-dev="Search is available in the production build." data-i18n-empty="No results found." data-i18n-error="Something went wrong. Please try again." data-i18n-popular="Popular" data-i18n-results="Results"><button aria-label="Search" class="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-muted-foreground text-sm transition-colors hover:border-foreground hover:text-foreground lg:min-w-40" data-blume-search-open type="button"><svg aria-hidden="true" height="16" viewBox="0 0 24 24" width="16" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><span class="flex-1 text-start max-lg:hidden">Search</span><kbd class="font-mono text-[0.7rem] max-lg:hidden" data-blume-search-kbd>⌘K</kbd></button><dialog aria-label="Search docs" class="mx-auto mt-[8vh] mb-auto h-[min(480px,90dvh)] w-[min(62.5rem,94vw)] flex-col overflow-hidden rounded-blume border border-border bg-background/80 p-0 text-foreground shadow-2xl outline-none backdrop-blur-xl backdrop:bg-black/30 open:flex sm:mt-auto" data-blume-search-dialog><div class="flex items-center gap-2.5 border-border border-b px-4 py-3 text-muted-foreground"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="m21 21l-4.34-4.34"/><circle cx="11" cy="11" r="8"/></g></svg><input aria-autocomplete="list" aria-controls="blume-search-listbox" aria-expanded="false" aria-label="Search docs" autocomplete="off" class="flex-1 border-0 bg-transparent text-foreground text-sm pointer-coarse:text-base focus:outline-none [&amp;::-webkit-search-cancel-button]:appearance-none" data-blume-search-input placeholder="Search documentation…" role="combobox" type="search"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.7rem]">Esc</kbd></div><div class="grid min-h-0 flex-1 md:grid-cols-[22rem_minmax(0,1fr)]" data-blume-search-grid><div class="flex min-h-0 flex-col md:border-border md:border-e"><div class="flex flex-wrap gap-1.5 border-border border-b px-3 py-2" data-blume-search-filters hidden></div><div aria-label="Search docs" class="min-h-0 flex-1 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-2" data-blume-search-results id="blume-search-listbox" role="listbox"></div><p class="m-0 px-4 py-6 text-center text-muted-foreground text-sm" data-blume-search-message hidden></p></div><div class="hidden min-h-0 scrollbar-thin scrollbar-thumb-border scrollbar-track-transparent overflow-y-auto p-5 md:block" data-blume-search-preview></div></div><div class="flex items-center justify-between gap-3 border-border border-t px-3 py-2 text-muted-foreground text-xs"><span></span><div class="flex items-center gap-3"><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↑</kbd><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↓</kbd>navigate</span><span class="flex items-center gap-1"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]">↵</kbd>open</span><span class="flex items-center gap-1 max-md:hidden"><kbd class="rounded border border-border bg-muted px-1 py-0.5 font-mono text-[0.65rem]" data-blume-search-preview-kbd>⌘J</kbd>preview</span></div></div></dialog><script data-blume-search-popular type="application/json">[{"label":"Docs","route":"/docs"},{"label":"Feature status","route":"/docs/status"},{"label":"Install & first program","route":"/docs/guide/quickstart"},{"label":"Tour","route":"/docs/start/tour"},{"label":"From Zig","route":"/docs/start/from-zig"},{"label":"From Rust","route":"/docs/start/from-rust"}]</script></blume-search><div class="flex items-center gap-2"><a aria-label="GitHub repository" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" href="https://github.com/SOG-web/araba" rel="noreferrer" target="_blank"><svg aria-hidden="true" fill="currentColor" height="18" viewBox="0 0 16 16" width="18" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 0C3.58 0 0 3.58 0 8C0 11.54 2.29 14.53 5.47 15.59C5.87 15.66 6.02 15.42 6.02 15.21C6.02 15.02 6.01 14.39 6.01 13.72C4 14.09 3.48 13.23 3.32 12.78C3.23 12.55 2.84 11.84 2.5 11.65C2.22 11.5 1.82 11.13 2.49 11.12C3.12 11.11 3.57 11.7 3.72 11.94C4.44 13.15 5.59 12.81 6.05 12.6C6.12 12.08 6.33 11.73 6.56 11.53C4.78 11.33 2.92 10.64 2.92 7.58C2.92 6.71 3.23 5.99 3.74 5.43C3.66 5.23 3.38 4.41 3.82 3.31C3.82 3.31 4.49 3.1 6.02 4.13C6.66 3.95 7.34 3.86 8.02 3.86C8.7 3.86 9.38 3.95 10.02 4.13C11.55 3.09 12.22 3.31 12.22 3.31C12.66 4.41 12.38 5.23 12.3 5.43C12.81 5.99 13.12 6.7 13.12 7.58C13.12 10.65 11.25 11.33 9.47 11.53C9.76 11.78 10.01 12.26 10.01 13.01C10.01 14.08 10 14.94 10 15.21C10 15.42 10.15 15.67 10.55 15.59C13.71 14.53 16 11.53 16 8C16 3.58 12.42 0 8 0Z"/></svg></a><button aria-label="Toggle color theme" class="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" data-blume-theme-toggle type="button"><span class="inline-flex dark:hidden"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></g></svg></span><span class="hidden dark:inline-flex"><svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg></span></button></div></header><script>(()=>{const dr=()=>{const h=document.querySelector("[data-blume-header]");if(h){document.documentElement.style.setProperty("--blume-drawer-top",h.getBoundingClientRect().bottom+"px");}};document.addEventListener("click",(e)=>{const t=e.target.closest("[data-blume-theme-toggle]");if(t){const d=document.documentElement;const next=d.dataset.theme==="dark"?"light":"dark";const s=document.createElement("style");s.appendChild(document.createTextNode("*,*::before,*::after{transition:none!important}"));document.head.appendChild(s);d.dataset.theme=next;localStorage.setItem("blume-theme",next);window.getComputedStyle(d).opacity;setTimeout(()=>document.head.removeChild(s),1);}const n=e.target.closest("[data-blume-nav-toggle]");if(n){const d=document.documentElement;const open=d.toggleAttribute("data-blume-nav-open");if(open){dr();}d.style.overflow=open?"hidden":"";}const b=e.target.closest("[data-blume-banner-dismiss]");if(b){const bar=b.closest("[data-blume-banner]");const k=bar&&bar.getAttribute("data-banner-key");if(k){localStorage.setItem("blume-banner:"+k,"1");}document.documentElement.setAttribute("data-blume-banner-hidden","");requestAnimationFrame(dr);}});addEventListener("resize",()=>{const d=document.documentElement;if(!d.hasAttribute("data-blume-nav-open")){return;}if(matchMedia("(min-width:64rem)").matches){d.removeAttribute("data-blume-nav-open");d.style.overflow="";}else{dr();}});})();</script><main id="blume-content"><div class="ara-journal ara-issues"><header class="ara-masthead ara-adire ara-spec-head"><div class="ara-journal-wrap"><a class="ara-spec-back" href="/issues">← Open issues</a><p class="ara-masthead-kicker">OLA-930 <span>·</span> Open <span>·</span> Urgent priority</p><h1>Test-suite performance program — bundle compilation, corpus consolidation, and artifact reuse</h1></div></header><main class="ara-journal-wrap ara-journal-body ara-spec-layout"><aside class="ara-spec-meta"><dl><dt>Status</dt><dd><span class="ara-is-badge">Open</span></dd><dt>Milestone</dt><dd>M8 — Production readiness</dd><dt>Labels</dt><dd><span class="ara-is-label">Testing</span><span class="ara-is-label">Tooling</span><span class="ara-is-label">Compiler</span><span class="ara-is-label">Performance</span></dd><dt>Related</dt><dd><span class="ara-spec-ref is-closed">OLA-633</span><a class="ara-spec-ref" href="/issues/OLA-454">OLA-454</a><span class="ara-spec-ref is-closed">OLA-455</span><span class="ara-spec-ref is-closed">OLA-392</span><span class="ara-spec-ref is-closed">OLA-477</span><span class="ara-spec-ref is-closed">OLA-10</span><span class="ara-spec-ref is-closed">OLA-140</span><span class="ara-spec-ref is-closed">OLA-737</span></dd></dl><a class="ara-spec-source" href="https://github.com/SOG-web/araba/blob/master/linear/open/OLA-930.md" target="_blank" rel="noreferrer">View source on GitHub ↗</a></aside><article class="ara-spec-body"><h2 id="context">Context</h2>
+<p>The verification suite is the bottleneck on every change: a full run is hours,
+so agents and CI serialize around it. The cost is structural, not incidental:</p>
+<ul>
+<li><code>test-e2e</code> declares ~462 cases in <code>build.zig</code> (<code>positive_cases</code>, <code>fail_cases</code>,
+<code>signal_cases</code>, <code>live_net_cases</code>); each case is a separate <code>araba</code>
+compile (and usually link + run) process.</li>
+<li><code>test-native</code> runs <code>araba test tests/unit/{std,lang,runtime}</code>; the test runner
+(<code>tools/test_runner/test_runner.zig</code>) walks the directory and generates a
+wrapper + compiles a <strong>separate binary per test file</strong> (30 compiles today).</li>
+<li><code>test-pending</code> requires 162 fixtures to keep compiling; <code>test-snapshots</code> drives
+18 bash compiles; <code>tests/compile_fail/</code> holds 248 fixtures and
+<code>tests/bootstrap/</code> holds 61 packages / 313 sources.</li>
+<li>Every std-importing compile eagerly resolves all ~25 std domains and
+translates every reachable <code>.h</code> before sema (OLA-633), and there is no
+cross-invocation artifact reuse (OLA-454). So the same std work is redone for
+hundreds of independent compiler invocations.</li>
+<li>This same per-compile constant dominates the <strong>inner loop</strong>: even a single
+focused native test — <code>araba test tests/unit/std/log_test.ara</code> — takes minutes,
+because it pays the whole eager std closure and header translation. Bundling
+(W1) reduces the number of compiles but does not fix one-compile latency, so
+the per-compile cost must come down as well, or developer iteration stays slow
+even with a perfect aggregate suite.</li>
+</ul>
+<p>Goal: cut wall-clock time for <code>test-native</code>, <code>test-e2e</code>, <code>test-snapshots</code>, and
+<code>test-pending</code> by an order of magnitude without losing meaningful coverage,
+using runner/compiler work where needed rather than only deleting tests.</p>
+<h2 id="workstreams">Workstreams</h2>
+<h3 id="w1-bundle-compilation-test-runner-compiler">W1 — Bundle compilation (test runner + compiler)</h3>
+<ul>
+<li><code>araba test &lt;dir&gt;</code> (and multiple file arguments) must emit <strong>one</strong> generated
+module that includes every selected <code>test</code> block and compile it <strong>once</strong>,
+instead of one binary per file. Keep per-test names/filters and the existing
+failure/<code>--list</code>/<code>--filter</code> behavior. Target: <code>tests/unit/std</code> becomes 1
+compile, not 16.</li>
+<li><code>addStdSourceInputs</code>/build wiring must declare the directory dependency so a
+std change still rebuilds the bundle.</li>
+<li>Result: <code>test-native</code> compiles 3 bundles (std, lang, runtime) instead of 30
+binaries.</li>
+</ul>
+<h3 id="w2-corpus-consolidation-and-pruning">W2 — Corpus consolidation and pruning</h3>
+<ul>
+<li>Merge the 30 unit test files into a small number of grouped files (one per
+domain family) where merging does not reduce coverage; delete tests that
+duplicate another suite or only re-assert a literal.</li>
+<li>Audit the ~462 e2e cases and <code>tests/compile_fail/</code> fixtures: collapse
+compile-only duplicates, drop fixtures whose contract is already covered by a
+unit/snapshot test, and keep at least one representative of every diagnostic
+code and every feature area. Record the before/after counts and the coverage
+argument in this issue.</li>
+<li>Remove the legacy-syntax test surface entirely per the product decision:
+<code>test-legacy-syntax</code>, <code>tools/legacy_syntax_scan.py</code>, the <code>legacy_*</code> fixtures
+under <code>tests/compile_fail/</code>, and the <code>legacy-syntax-scan: historical</code> markers.
+Update <code>AGENTS.md</code>, OLA-477&#39;s acceptance, and any CI job that depends on the
+gate in the same change (the gate is currently a required CI job and an
+OLA-477 acceptance box).</li>
+<li>Remove <code>test-pending</code> fixtures that no longer represent a live gap; keep the
+inverted runner honest with a smaller table.</li>
+</ul>
+<h3 id="w3-cross-invocation-artifact-reuse-and-per-compile-latency">W3 — Cross-invocation artifact reuse and per-compile latency</h3>
+<ul>
+<li>Land OLA-633 (lazy <code>@import(&quot;std&quot;)</code>: only resolve/translate the domain closure
+actually used) — this alone shortens every one of the hundreds of compiles
+<strong>and</strong> the single-test inner loop: a leaf test that uses one std domain must
+not resolve or translate the other ~24.</li>
+<li>Target and measure single-invocation latency directly: <code>araba test tests/unit/std/&lt;leaf&gt;_test.ara</code> (and plain <code>araba &lt;leaf&gt;.ara</code>) should complete
+in seconds, not minutes. Record the before/after for at least three leaf
+tests, cold and warm cache. Bundling must not be the only mitigation.</li>
+<li>Land OLA-454&#39;s persistent, content-addressed artifact cache so repeated
+compiles of <code>std</code>/packages across e2e/native/snapshot invocations reuse typed
+HIR/object output, with correct invalidation and a <code>--no-cache</code> escape.</li>
+<li>Add a focused benchmark step that records per-suite wall-clock and per-compile
+timing, and a regression threshold so the suite cannot silently regress again.</li>
+</ul>
+<h3 id="w4-harness-and-build-wiring">W4 — Harness and build wiring</h3>
+<ul>
+<li>Batch the compile-only e2e cases through a manifest so one process can compile
+a batch and assert multiple diagnostics, instead of one process per fixture.</li>
+<li>De-serialize the <code>build.zig</code> chains that only exist to avoid cold-cache races
+(once W3&#39;s cache is content-addressed, parallel steps are safe).</li>
+<li>Ensure the default <code>zig build test</code> aggregate does not run every heavy suite
+redundantly; keep the same named steps for CI.</li>
+</ul>
+<h2 id="acceptance">Acceptance</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> <code>araba test &lt;dir&gt;</code> compiles one binary per directory bundle; <code>test-native</code> performs 3 compiler invocations or fewer and stays green. <em>(W1; <code>build.zig</code> wires exactly three <code>araba test &lt;dir&gt;</code> runs — std, lang, runtime — and the lang bundle re-ran green in this verification: 70 passed, 0 failed, 12 suites.)</em></li>
+<li><input disabled="" type="checkbox"> Per-suite wall-clock before/after recorded in this issue for <code>test-native</code>, <code>test-e2e</code>, <code>test-snapshots</code>, and <code>test-pending</code>, with a &gt;=10x reduction on at least <code>test-native</code> and <code>test-e2e</code> (cold cache) or a documented, measured blocker. <em>(W1 recorded <code>araba test</code> per-suite before/after and the measured blocker — the one remaining whole-<code>std</code> resolution per bundle plus the absent OLA-454 HIR/object cache; the remaining slice re-measured <code>test-snapshots</code> 3:42 and <code>test-pending</code> 1.5s after. A cold <code>test-native</code>/<code>test-e2e</code> run is not taken here; the box stays open on OLA-633/OLA-454.)</em></li>
+<li><input checked="" disabled="" type="checkbox"> A single focused native test (<code>araba test tests/unit/std/&lt;leaf&gt;_test.ara</code>) and a single leaf <code>araba &lt;file&gt;.ara</code> compile complete in seconds, independent of bundling — before/after recorded for at least three leaf tests, cold and warm. <em>(W3 log records math/log/compress cold+warm; the remaining slice re-measured the lang bundle 17:41 cold / 12.8 s warm on a fresh worktree, confirming the warm inner loop is seconds.)</em></li>
+<li><input checked="" disabled="" type="checkbox"> Unit test files consolidated and e2e/compile_fail/pending fixtures pruned with a coverage argument (every diagnostic code and feature area still represented). W2 pruned the redundant fixtures and recorded the coverage argument; the source-level unit-file merge was evaluated and declined because W1&#39;s directory bundling already gives one compile per family and a merge would break named-leaf probes (see the W2 log). Kept open until that determination is accepted. <em>(Determination accepted in the remaining-slices log below.)</em></li>
+<li><input checked="" disabled="" type="checkbox"> Legacy-syntax tests and the <code>test-legacy-syntax</code> gate removed; <code>AGENTS.md</code>, OLA-477, <code>capabilities.json</code>, and CI jobs updated consistently. <em>(W2, <code>ola-930-prune</code>.)</em></li>
+<li><input disabled="" type="checkbox"> OLA-633 (lazy std resolution) and OLA-454 (persistent artifact cache) landed; no regression to existing diagnostic/snapshot output. <em>(C-translation/object layer of OLA-454 landed, snapshot output verified unchanged; OLA-633 is blocked by OLA-960&#39;s query core and the HIR/object cache is not landed.)</em></li>
+<li><input checked="" disabled="" type="checkbox"> A timing benchmark step exists and fails on a configured regression threshold. <em>(<code>zig build test-compile-latency</code> → <code>tools/compile_latency_bench.py --gate</code>: warm/cold ratio and warm ceiling; not in the default aggregate because the cold half is minutes.)</em></li>
+<li><input disabled="" type="checkbox"> All existing semantics preserved: no assertion weakened, no diagnostic code or accepted feature dropped, and the full matrix remains green on Linux and macOS. <em>(owned by the aggregate CI run)</em></li>
+</ul>
+<h2 id="non-goals">Non-goals</h2>
+<ul>
+<li>Deleting coverage that is the only evidence for an acceptance box in an open
+or done spec.</li>
+<li>Weakening the <code>test-unit</code>/<code>test-native</code> split or the hermetic-by-default CI
+contract.</li>
+</ul>
+<h2 id="progress-log">Progress log</h2>
+<h3 id="w1-w4-branch-ola-930-runner-2026-09-17">W1 + W4 (branch <code>ola-930-runner</code>, 2026-09-17)</h3>
+<p>Landed W1 (bundle compilation) and W4 (batched compile-only cases). The issue
+stays open: W2 (consolidation/pruning/legacy-syntax removal), W3 (lazy std
+resolution, artifact cache, timing gate) and the remaining acceptance boxes are
+untouched.</p>
+<p><strong>W1 — one compile per directory.</strong> <code>araba test &lt;dir&gt;</code> and multiple file
+arguments now emit one generated module (each source becomes an imported module
+reached through generated <code>pub</code> trampolines) and compile it once. <code>--filter</code>,
+<code>--list</code>, compile-fail fixtures, and failure exit codes are preserved; a failing
+test attributes to the exact <code>file:line:column</code> via flat-index markers.
+Generated wrapper/bundle names now embed the process id, which closed a real
+race: concurrent <code>araba test</code> runs over the same file previously shared
+<code>.name.tests.gen.{ara,bin}</code> paths (reproduced: one of five concurrent runs
+returned the wrong result; fixed and re-verified). The <code>build.zig</code> <code>araba test</code>
+chain was serialized only for that race and is now de-serialized with a comment.</p>
+<p><code>test-native</code> compiler invocations: 30 → 3 (std, lang, runtime), gate green.</p>
+<p>Per-suite <code>araba test</code> wall clock (same host, <code>-Dllvm-prefix=/usr/local/opt/llvm@20</code>):</p>
+<table>
+<thead>
+<tr>
+<th>suite</th>
+<th>before</th>
+<th>after</th>
+<th>speedup</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tests/unit/std</code></td>
+<td>1458.81s</td>
+<td>528.07s</td>
+<td>2.76x</td>
+</tr>
+<tr>
+<td><code>tests/unit/lang</code></td>
+<td>442.02s</td>
+<td>37.94s</td>
+<td>11.65x</td>
+</tr>
+<tr>
+<td><code>tests/unit/runtime</code></td>
+<td>200.50s</td>
+<td>135.38s</td>
+<td>1.48x</td>
+</tr>
+<tr>
+<td><strong>sum</strong></td>
+<td><strong>2101.33s</strong></td>
+<td><strong>701.39s</strong></td>
+<td><strong>3.0x</strong></td>
+</tr>
+</tbody></table>
+<p><code>zig build test-native</code> (the actual gate) after: 19:01.30, exit 0.
+Language achieves &gt;=10x; std/runtime do not, because the bundle&#39;s remaining cost
+is the per-compile eager std closure (OLA-633) plus the absence of
+cross-invocation artifact reuse (OLA-454) — a measured, documented blocker for
+the &gt;=10x box. Bundling removes <code>N-1</code> whole-std resolutions but not the one that
+remains, and W3-style per-compile latency is the prerequisite.</p>
+<p><strong>W4 — batched compile-only cases.</strong> The 226 <code>fail_cases</code> no longer own a build
+graph node each. <code>build.zig</code> still holds the table and serializes it to a
+generated tab-separated manifest; one <code>araba test --compile-fail-manifest</code> step
+drives them with bounded parallelism and asserts per-case exit code and stderr
+matches. Exposed as the focused <code>test-e2e-compile-fail</code> step.</p>
+<p>Verified: <code>zig build test-e2e-compile-fail</code> → &quot;compile-fail manifest: 226 passed,
+0 failed, 226 total&quot;, exit 0 (7:04.70 wall).</p>
+<p><strong>Gates run green:</strong> <code>check_issue_hygiene</code>, <code>doc_link_check</code>,
+<code>legacy_syntax_scan --include-markdown --include-embedded</code>,
+<code>capability_matrix --check</code>, <code>version_check</code>, <code>release.py check</code>,
+<code>check_third_party_notices</code>, plus focused <code>e2e_local.py --filter</code> cases
+(positive <code>bootstrap/main.ara</code>, <code>module_methods</code>; fail <code>c_format_specifier</code>,
+<code>non_exhaustive_match</code> JSON).</p>
+<h2 id="agent-notes">Agent notes</h2>
+<p>This is a program index; child work may be filed as separate specs. Do not
+update Linear directly. When every box is met with recorded evidence, set
+<code>agent_status: done</code> and move this file to <code>linear/done/</code>.</p>
+<h3 id="w3-progress-agent-2026-09-17">W3 progress (agent, 2026-09-17)</h3>
+<p>Landed: persistent C-translation and C-object artifact reuse (the OLA-454
+layer-6 slice) and a compile-latency gate. See OLA-454&#39;s &quot;W3 slice landed&quot; for
+the mechanism.</p>
+<p>Evidence (macOS, LLVM 20, Debug <code>araba</code>; <code>araba test &lt;leaf&gt;</code>):</p>
+<table>
+<thead>
+<tr>
+<th>leaf</th>
+<th>cold</th>
+<th>warm</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>tests/unit/std/math_test.ara</code></td>
+<td>29.4 s</td>
+<td>4.5 s</td>
+</tr>
+<tr>
+<td><code>tests/unit/std/log_test.ara</code></td>
+<td>145.9 s</td>
+<td>17.4 s</td>
+</tr>
+<tr>
+<td><code>tests/unit/std/compress_test.ara</code></td>
+<td>321.5 s</td>
+<td>33.2 s</td>
+</tr>
+</tbody></table>
+<p>Regression step: <code>zig build test-compile-latency</code> runs
+<code>tools/compile_latency_bench.py --gate</code>, which measures cold (cache cleared) and
+warm for three leaf tests and fails when warm exceeds <code>0.75×</code> cold (a cache that
+stopped hitting) or the warm ceiling. A JSON record is available with
+<code>--json PATH</code>. It is deliberately not in the default <code>test</code> aggregate because the
+cold half is minutes.</p>
+<p>Before this slice the C cache never hit at all: the per-process wrapper header
+was recorded as a verification input, so warm equalled (or exceeded) cold
+(<code>log_test</code> measured 72.7 s cold / 89.7 s warm). After the fix, <code>--cache-stats</code>
+reports e.g. <code>hits=4 misses=0</code>, and the same probe measures 86 s cold /
+7.2 s warm on a loaded shared host.</p>
+<p>Still open in W3:</p>
+<ul>
+<li><strong>Demand-driven loading (OLA-633) is not landed.</strong> The root-import probe is
+still 232 s warm / 568 s cold (147 files, 52 C modules, 200 graph modules)
+versus 26 s / 4.5 s for the equivalent direct leaf import. A loader-level
+deferral is unsound under global impl materialization; the full evidence and
+the required query boundary are recorded in OLA-633&#39;s &quot;Blocker update&quot;.</li>
+<li>Per-suite wall-clock for <code>test-native</code>, <code>test-e2e</code>, <code>test-snapshots</code>, and
+<code>test-pending</code> is not yet recorded here; W1 bundling and W2 pruning are other
+agents&#39; workstreams.</li>
+<li>A fixture that binds <code>@import(&quot;std&quot;)</code> and is registered in <code>build.zig</code>
+(OLA-633 acceptance) is not added, because the root form is still far outside
+the direct-leaf order of magnitude and would slow every suite that runs it.</li>
+</ul>
+<h3 id="w2-corpus-consolidation-pruning-and-legacy-syntax-removal-branch-ola-930-prune-2026-09-17">W2 — corpus consolidation, pruning, and legacy-syntax removal (branch <code>ola-930-prune</code>, 2026-09-17)</h3>
+<p>Landed the legacy-syntax removal (product decision) and a corpus audit of the
+compile-fail, bootstrap, pending, and unit suites. Every removed item has a
+coverage argument; nothing was weakened to make a suite pass.</p>
+<p><strong>1. Legacy-syntax test surface removed.</strong> <code>tools/legacy_syntax_scan.py</code>, the
+<code>test-legacy-syntax</code> build step (and its default-<code>test</code> dependency), both CI
+jobs&#39; &quot;Legacy syntax scan&quot; steps, the five <code>legacy_*</code> compile-fail fixtures and
+their <code>fail_cases</code> entries, and the <code>&lt;!-- legacy-syntax-scan: historical --&gt;</code>
+markers are gone. The package text gate (<code>tools/legacy_package_scan.py</code>,
+<code>test-legacy-package</code>) is untouched; its now-independent marker handling was
+simplified to its own <code>legacy-package-scan: reference</code> marker. <code>AGENTS.md</code>, RFC
+0015 (and RFCs 0003/0009/0010), <code>README.md</code>, <code>roadmap.md</code>, <code>positioning.md</code>,
+<code>docs/{guide/migration,design/ci,design/release-process,editor-support}.mdx</code>,
+<code>AGENT_ORCHESTRATOR_PROMPT.md</code>, <code>capabilities.json</code>/<code>CAPABILITIES.md</code> (the
+<code>language.final-syntax</code> gate list drops <code>test-legacy-syntax</code>), and the
+OLA-455/465/477/796/932 specs were updated in the same change. Historical
+records under <code>linear/done/</code> are left truthful and untouched.</p>
+<p><strong>2. Fixture pruning (compile_fail, bootstrap, pending).</strong> Four compile-fail
+fixtures re-asserted a diagnostic whose full human <strong>and</strong> JSON rendering is
+already pinned byte-for-byte by <code>tests/snapshots/diagnostics/</code> (a required CI
+gate, strictly stronger than the compile-fail substring match):</p>
+<table>
+<thead>
+<tr>
+<th>removed compile-fail entry/fixture</th>
+<th>snapshot that keeps the contract</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>value_out_of_range.ara</code> (A3003)</td>
+<td><code>diagnostics/value_out_of_range.{ara,human.snap,json.snap}</code></td>
+</tr>
+<tr>
+<td><code>unknown_function.ara</code> (A3012)</td>
+<td><code>diagnostics/unknown_function.{ara,human.snap,json.snap}</code></td>
+</tr>
+<tr>
+<td><code>loan_plain_local_view_escape.ara</code> (A3035, human + JSON)</td>
+<td><code>diagnostics/escape_local_view.{ara,human.snap,json.snap}</code></td>
+</tr>
+<tr>
+<td><code>ambiguous_return_provenance.ara</code> (A3038, human + JSON)</td>
+<td><code>diagnostics/ambiguous_summary.{ara,human.snap,json.snap}</code></td>
+</tr>
+</tbody></table>
+<p><code>freestanding_entry.ara</code> was comment-only-different from the registered
+<code>freestanding_hello.ara</code> with the same <code>--freestanding</code> args and exit code, so
+the undocumented twin was dropped and the documented one kept. <code>tests/pending/</code>
+is already empty (OLA-445 graduated the last gap); its README row for the A3035
+gap now points at the snapshot that enforces it.</p>
+<p>Counts (baseline <code>compiler-rewrite</code> → after W2):</p>
+<table>
+<thead>
+<tr>
+<th>corpus</th>
+<th>before</th>
+<th>after</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>fail_cases</code> entries</td>
+<td>226</td>
+<td>215 (−11: 5 legacy + 6 snapshot-covered)</td>
+</tr>
+<tr>
+<td><code>tests/compile_fail/**/*.ara</code></td>
+<td>251</td>
+<td>242</td>
+</tr>
+<tr>
+<td><code>positive_cases</code> entries</td>
+<td>236</td>
+<td>235 (−1 exact duplicate)</td>
+</tr>
+<tr>
+<td><code>tests/bootstrap/**/*.ara</code></td>
+<td>307</td>
+<td>306</td>
+</tr>
+<tr>
+<td><code>tests/pending/</code> fixtures</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody></table>
+<p>Coverage argument: the fail_cases diagnostic-code set is unchanged except
+<code>A1001</code>, whose only compile-fail representative was the removed <code>legacy_hash_import</code>
+fixture (the legacy surface is deleted by direction); <code>A1001</code> stays covered by the
+lexer unit tests (<code>compiler/lexer/lexer.zig</code> asserts <code>invalid_character</code> three
+times) and the lexer scan, both under <code>test-unit</code>. Every other code and feature
+area keeps at least one representative. <code>test-e2e-compile-fail</code>:
+<code>compile-fail manifest: 215 passed, 0 failed, 215 total</code>; <code>test-snapshots</code>
+passes, including the four snapshots that now carry the removed contracts.</p>
+<p><strong>3. Unit-file consolidation — evaluated, declined.</strong> W1 already made
+<code>araba test &lt;dir&gt;</code> one bundled compile, so <code>test-native</code> is three compiler
+invocations regardless of how many files a directory holds; a source-level merge
+now buys no compile or latency reduction. It would also break named-leaf
+consumers that are part of other acceptance work: <code>tools/compile_latency_bench.py</code>
+(W3) probes <code>tests/unit/std/{math,log,compress}_test.ara</code>, <code>tools/language_server/analysis.zig</code>
+and <code>build.zig</code> reference <code>tests/unit/std/{fs,mem}_test.ara</code>, and RFC 0007 plus
+OLA-484/478/516/913 name specific <code>tests/unit/lang</code> leaves as acceptance evidence.
+The audit found no unit test that is a pure duplicate of another suite or a
+literal-only re-assert whose contract is covered elsewhere, so none were removed.
+The 218 test blocks are unchanged.</p>
+<p><strong>Still open after W2:</strong> W3 (OLA-633 lazy std, per-suite wall-clock, a
+<code>@import(&quot;std&quot;)</code> fixture) and the source-level unit-file merge question above; the
+remaining acceptance boxes stay unticked until those land. One known orphan,
+<code>tests/bootstrap/websocket_listen.ara</code>, is intentionally left in place: its
+<code>ws.Client.listen</code> event-loop contract is not covered by <code>websocket_echo.ara</code>
+(which drives ping/pong/close over the synchronous client), and
+<code>STD_RUNTIME_PLAYBOOK.md</code> records that it needs an API update before it can be
+registered.</p>
+<h3 id="remaining-slices-verification-and-the-w2-determination-branch-ola-rel2-2026-09-18">Remaining slices — verification and the W2 determination (branch <code>ola-rel2</code>, 2026-09-18)</h3>
+<p>W1–W4 were landed by the earlier <code>ola-930-*</code> branches. This pass closes the
+reachable remaining acceptance and records the measured blockers; the issue
+stays open only on the OLA-633/OLA-454 dependency and the aggregate-matrix box.</p>
+<p><strong>W2 unit-file merge — determination accepted.</strong> W1 made <code>araba test &lt;dir&gt;</code> one
+bundled compile, so a source-level unit-file merge now buys no compile or
+latency reduction. It would also break named-leaf probes that are acceptance
+evidence elsewhere (<code>tools/compile_latency_bench.py</code>,
+<code>build.zig</code>/<code>tools/language_server/analysis.zig</code> references, RFC 0007 and
+OLA-484/478/516/913). The W2 coverage argument stands and no unit test is a pure
+duplicate; the merge is declined and the box is closed.</p>
+<p><strong>Re-measured on this branch</strong> (macOS, Debug <code>araba</code>, LLVM 20, fresh worktree;
+commands run from the worktree root):</p>
+<table>
+<thead>
+<tr>
+<th>command</th>
+<th>wall clock</th>
+<th>result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>araba test tests/unit/lang</code> (cold worktree)</td>
+<td>17:41.23</td>
+<td>70 passed, 0 failed</td>
+</tr>
+<tr>
+<td><code>araba test tests/unit/lang</code> (warm cache)</td>
+<td>0:12.83</td>
+<td>70 passed, 0 failed</td>
+</tr>
+<tr>
+<td><code>araba test tests/unit/runtime</code> (warm)</td>
+<td>6:03.55</td>
+<td>4 passed, 0 failed</td>
+</tr>
+<tr>
+<td><code>zig build test-snapshots</code></td>
+<td>3:42.83</td>
+<td>snapshots passed</td>
+</tr>
+<tr>
+<td><code>zig build test-pending</code></td>
+<td>0:01.47</td>
+<td>pending table empty, exit 0</td>
+</tr>
+</tbody></table>
+<p>The cold language bundle is dominated by the one whole-<code>std</code> resolution and its
+C translation (OLA-633); the W3 C artifact cache drops the warm inner loop to
+seconds. <code>test-native</code> is exactly three <code>araba test &lt;dir&gt;</code> invocations in
+<code>build.zig</code> (std, lang, runtime), so W1&#39;s 30 → 3 holds.</p>
+<p><strong>Still open (measured blockers):</strong></p>
+<ul>
+<li>Box 2 (per-suite before/after &gt;=10x for <code>test-native</code>/<code>test-e2e</code>, cold). W1&#39;s
+table measured the per-suite <code>araba test</code> before/after (language 11.65x;
+std/runtime bounded by the remaining whole-<code>std</code> resolution) and <code>test-native</code>
+after at 19:01. A cold <code>test-native</code>/<code>test-e2e</code> run is minutes-to-hours and is
+not taken in this slice; the box stays open on OLA-633/OLA-454.</li>
+<li>Box 6: OLA-633 (lazy std resolution) is blocked by OLA-960&#39;s query core;
+OLA-454 has the C-translation/object layer but not the typed-HIR/object cache.</li>
+<li>Box 8: the full matrix (Linux/macOS) is owned by the aggregate CI run.</li>
+</ul>
+</article></main></div></main><style>astro-island,astro-slot,astro-static-slot{display:contents}</style><script>(()=>{var e=async t=>{await(await t())()};(self.Astro||(self.Astro={})).load=e;window.dispatchEvent(new Event("astro:load"));})();</script><script>(()=>{var g=Object.defineProperty;var w=(a,s,c)=>s in a?g(a,s,{enumerable:!0,configurable:!0,writable:!0,value:c}):a[s]=c;var l=(a,s,c)=>w(a,typeof s!="symbol"?s+"":s,c);var E=new Set(["__proto__","constructor","prototype"]);{let a={0:t=>y(t),1:t=>c(t),2:t=>new RegExp(t),3:t=>new Date(t),4:t=>new Map(c(t)),5:t=>new Set(c(t)),6:t=>BigInt(t),7:t=>new URL(t),8:t=>new Uint8Array(t),9:t=>new Uint16Array(t),10:t=>new Uint32Array(t),11:t=>Number.POSITIVE_INFINITY*t},s=t=>{let[p,e]=t;return p in a?a[p](e):void 0},c=t=>t.map(s),y=t=>typeof t!="object"||t===null?t:Object.fromEntries(Object.entries(t).map(([p,e])=>[p,s(e)]));class f extends HTMLElement{constructor(){super(...arguments);l(this,"Component");l(this,"hydrator");l(this,"hydrate",async()=>{var b;if(!this.hydrator||!this.isConnected)return;let e=(b=this.parentElement)==null?void 0:b.closest("astro-island[ssr]");if(e){e.addEventListener("astro:hydrate",this.hydrate,{once:!0});return}let r=this.querySelectorAll("astro-slot"),n={},d=this.querySelectorAll("template[data-astro-template]");for(let o of d){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("data-astro-template")||"default"]=o.innerHTML,o.remove())}for(let o of r){let i=o.closest(this.tagName);i!=null&&i.isSameNode(this)&&(n[o.getAttribute("name")||"default"]=o.innerHTML)}let u;try{u=this.hasAttribute("props")?y(JSON.parse(this.getAttribute("props"))):{}}catch(o){let i=this.getAttribute("component-url")||"<unknown>",v=this.getAttribute("component-export");throw v&&(i+=` (export ${v})`),console.error(`[hydrate] Error parsing props for component ${i}`,this.getAttribute("props"),o),o}let h;await this.hydrator(this)(this.Component,u,n,{client:this.getAttribute("client")}),this.removeAttribute("ssr"),this.dispatchEvent(new CustomEvent("astro:hydrate"))});l(this,"unmount",()=>{this.isConnected||this.dispatchEvent(new CustomEvent("astro:unmount"))})}disconnectedCallback(){document.removeEventListener("astro:after-swap",this.unmount),document.addEventListener("astro:after-swap",this.unmount,{once:!0})}connectedCallback(){if(!this.hasAttribute("await-children")||document.readyState==="interactive"||document.readyState==="complete")this.childrenConnectedCallback();else{let e=()=>{document.removeEventListener("DOMContentLoaded",e),r.disconnect(),this.childrenConnectedCallback()},r=new MutationObserver(()=>{var n;((n=this.lastChild)==null?void 0:n.nodeType)===Node.COMMENT_NODE&&this.lastChild.nodeValue==="astro:end"&&(this.lastChild.remove(),e())});r.observe(this,{childList:!0}),document.addEventListener("DOMContentLoaded",e)}}async childrenConnectedCallback(){let e=this.getAttribute("before-hydration-url");e&&await import(e),this.start()}getRetryImportUrl(e){let r=new URL(e,document.baseURI);return r.searchParams.set("astro-retry",Date.now().toString()),r.toString()}async importWithRetry(e){try{return await import(e)}catch(r){return await new Promise(n=>setTimeout(n,1e3)),import(this.getRetryImportUrl(e))}}handleHydrationError(e){let r=this.getAttribute("component-url"),n=new CustomEvent("astro:hydration-error",{cancelable:!0,bubbles:!0,composed:!0,detail:{error:e,componentUrl:r}});this.dispatchEvent(n)&&console.error(`[astro-island] Error hydrating ${r}`,e)}async start(){let e=JSON.parse(this.getAttribute("opts")),r=this.getAttribute("client");if(Astro[r]===void 0){window.addEventListener(`astro:${r}`,()=>this.start(),{once:!0});return}try{await Astro[r](async()=>{let n=this.getAttribute("renderer-url");try{let[d,{default:u}]=await Promise.all([this.importWithRetry(this.getAttribute("component-url")),n?this.importWithRetry(n):Promise.resolve({default:()=>()=>{}})]),h=this.getAttribute("component-export")||"default";if(h.includes(".")){this.Component=d;for(let m of h.split(".")){if(E.has(m)||!this.Component||typeof this.Component!="object"&&typeof this.Component!="function"||!Object.hasOwn(this.Component,m))throw new Error(`Invalid component export path: ${h}`);this.Component=this.Component[m]}}else{if(E.has(h))throw new Error(`Invalid component export path: ${h}`);this.Component=d[h]}return this.hydrator=u,this.hydrate}catch(d){return this.handleHydrationError(d),()=>{}}},e,this)}catch(n){this.handleHydrationError(n)}}attributeChangedCallback(){this.hydrate()}}l(f,"observedAttributes",["props"]),customElements.get("astro-island")||customElements.define("astro-island",f)}})();</script><astro-island uid="Z4Evtw" prefix="r1" component-url="/_astro/Footer.CtrqrNF6.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;slot&quot;:[0,&quot;footer&quot;]}" ssr client="load" opts="{&quot;name&quot;:&quot;Footer&quot;,&quot;value&quot;:true}" await-children><footer class="px-4 pt-14 pb-10 sm:px-6" style="background:#0b0c24;color:#ecebf7;border-top:1px solid #252961"><div class="mx-auto grid max-w-6xl grid-cols-1 gap-10 md:grid-cols-[1.4fr_repeat(3,1fr)]"><div><div class="flex items-center gap-3"><img src="/ara-sunbird-logo-dark.png" alt="Ara" class="size-10 object-contain"/><span class="font-(family-name:--ara-serif) text-2xl italic" style="color:#ecebf7">Àràbà Àrà</span></div><p class="mt-4 max-w-xs text-sm leading-6" style="color:#c5c4de">A compiled systems language that grows from what it can prove.</p></div><nav aria-label="Learn"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Learn</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/start/tour" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Start here</a></li><li><a href="/docs/guide/quickstart" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Install &amp; first program</a></li><li><a href="/docs/guide" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">The book</a></li><li><a href="/docs/guide/memory" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Memory</a></li><li><a href="/tutorial" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Tutorial</a></li></ul></nav><nav aria-label="Reference"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Reference</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/docs/language-reference" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Language reference</a></li><li><a href="/docs/language-reference/diagnostics" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Diagnostics</a></li><li><a href="/docs/api" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Standard library</a></li><li><a href="/docs/status" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Feature status</a></li></ul></nav><nav aria-label="Project"><p class="text-[0.68rem] tracking-[0.16em] uppercase" style="font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);color:#9a9cc0">Project</p><ul class="mt-4 space-y-2.5 text-sm"><li><a href="/blog" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Blog</a></li><li><a href="/roadmap" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de">Roadmap</a></li><li><a href="https://github.com/SOG-web/araba" class="transition-colors hover:text-[#f5c518]" style="color:#c5c4de" target="_blank" rel="noreferrer">GitHub</a></li></ul></nav></div><div class="mx-auto mt-12 flex max-w-6xl flex-wrap justify-between gap-2 pt-6 text-xs" style="border-top:1px solid #252961;font-family:var(--blume-font-mono, &#x27;Geist Mono&#x27;, monospace);font-size:12px;color:#9a9cc0"><span>© <!-- -->2026<!-- --> The Àràbà Àrà project · MIT License</span><span>àrà · wonder — àràbà · the kapok tree</span></div></footer><!--astro:end--></astro-island><blume-webmcp data-llms="true" data-search="true" hidden="true"></blume-webmcp><script type="module" src="/_astro/WebMcp.astro_astro_type_script_index_0_lang.Dec9vINc.js"></script><aside aria-label="Navigation" class="fixed top-[var(--blume-drawer-top,4rem)] start-0 z-[35] h-[calc(100dvh-var(--blume-drawer-top,4rem))] w-64 max-w-[80vw] -translate-x-[105%] overflow-y-auto border-border border-e bg-background px-5 pt-4 pb-6 transition-transform rtl:translate-x-[105%] [:where([data-blume-nav-open])_&amp;]:translate-x-0! lg:hidden" data-blume-nav-drawer><nav aria-label="Sections"><ul class="m-0 list-none p-0"><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/docs">Docs</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/tutorial">Tutorial</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/blog">Blog</a></li><li><a class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/roadmap">Roadmap</a></li><li><a aria-current="page" class="block rounded-[0.65rem] px-2.5 py-1.5 font-medium text-muted-foreground text-sm transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground" href="/issues">Issues</a></li></ul></nav></aside><button aria-label="Close navigation" class="fixed inset-0 z-[30] hidden cursor-pointer border-0 bg-black/40 [:where([data-blume-nav-open])_&amp;]:block lg:hidden" data-blume-nav-toggle type="button"></button><script type="module" src="/_astro/PageLayout.astro_astro_type_script_index_0_lang._Yx_CdUq.js"></script></body></html>

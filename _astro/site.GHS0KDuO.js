@@ -1,0 +1,1 @@
+var e=`https://github.com/SOG-web/araba`;export{e as t};

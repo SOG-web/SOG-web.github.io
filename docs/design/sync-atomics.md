@@ -1,0 +1,139 @@
+---
+title: Sync & Atomics
+description: std.sync / std.atomic — C11 atomics and OS mutexes after thread-backed tasks.
+sidebar:
+  label: Sync & Atomics
+  icon: lock
+  order: 18
+---
+
+<div className="flex gap-2 mb-6">
+  <Badge variant="success">Implemented</Badge>
+  <Badge>Design</Badge>
+</div>
+
+:::note[Committed Ara 1.0 syntax]
+The synchronization APIs are implemented, and the Ara examples use the
+committed final 1.0 imports.
+:::
+
+**Tracking:** [OLA-411](https://linear.app/olalekan-raheem/issue/OLA-411) · [OLA-412](https://linear.app/olalekan-raheem/issue/OLA-412) · originally [OLA-114](https://linear.app/olalekan-raheem/issue/OLA-114)
+
+Go analogs: `sync`, `sync/atomic`. Compiler-known `Send`/`Sync` and scoped task
+borrows reject unproven cross-task transfer/sharing in checked code; they do not
+prove logical-race or deadlock freedom inside `trust`/FFI (RFC 0006). Substrate:
+LLVM atomic instructions via `@atomicLoad` / `@atomicStore` / `@cmpxchgStrong` /
+`@fence` / `@atomicRmw` (OLA-512 / OLA-613; the former C11 `sync_atomics.c` shim
+is gone), plus pthread / Win32 SRWLock for mutexes, wrapped so public Ara APIs
+never expose `[*c]`.
+
+---
+
+## Sequencing
+
+| Phase | Prerequisite                                                                  | Deliverable                                                                | Status                                                                                         |
+| ----- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| P0    | —                                                                             | Concurrency RFC + `std.concurrency` executor (`Io`, `Future`, `TaskGroup`) | Done                                                                                           |
+| P1    | [OLA-382](https://linear.app/olalekan-raheem/issue/OLA-382) thread spawn/join | Real cross-task progress                                                   | Done                                                                                           |
+| P2    | Memory model decision in RFC 0006                                             | `std.atomic` — load/store/CAS/fence                                        | **Implemented (OLA-411)**                                                                      |
+| P3    | Async-aware blocking policy                                                   | `std.sync` — `Mutex`, `RwLock`, `Once`, `WaitGroup`                        | **Implemented (OLA-412)** — blocking pins the OS thread; suspend-through-`Io` is a later phase |
+| P4    | Channel RFC slice                                                             | `Queue` / `select` — **not** mutex substitutes                             | Queue done; language `select { }` is OLA-409                                                   |
+
+---
+
+## `std.atomic`
+
+Thin wrappers over LLVM atomics (no C shim):
+
+- Integer widths `u8`…`u64`, `i8`…`i64`, `usize`/`isize`
+- Pointers via `loadPtr` / `storePtr` / `compareExchangePtr` (`?*anyopaque` cells)
+- Orderings: `relaxed`, `acquire`, `release`, `acq_rel`, `seq_cst`
+
+```ara
+const std = @import("std");
+
+var cell: u64 = 0;
+std.atomic.storeU64(&cell, 1, .seq_cst);
+const v = std.atomic.loadU64(&cell, .acquire);
+var expected: u64 = 1;
+_ = std.atomic.compareExchangeU64(&cell, &expected, 2, .seq_cst, .seq_cst);
+std.atomic.fence(.seq_cst);
+```
+
+Compiler-known `Send`/`Sync` and scoped task borrows reject unproven
+cross-task transfer/sharing in checked code. They do not prove arbitrary
+happens-before relationships or logical-race freedom inside `trust`/FFI; TSan
+and synchronization review remain required for those paths.
+
+### `@atomicRmw` and lock-free widths
+
+The `@atomicRmw(pointer, .op, value, .ordering)` builtin lowers directly to the
+LLVM `atomicrmw` instruction for integer and pointer cells
+([OLA-512](https://linear.app/olalekan-raheem/issue/OLA-512)). The backend selects
+the instruction-set support for each target so the operation is expanded inline
+and needs **no** `libatomic` / `compiler-rt` runtime, hosted or freestanding:
+
+| Target            | Inline RMW width | How it expands                                                     |
+| ----------------- | ---------------- | ------------------------------------------------------------------ |
+| x86_64            | 16 bytes (`u128`)| `cmpxchg16b` retry loop (`+cx16` is enabled for the target machine) |
+| aarch64           | 16 bytes (`u128`)| `ldaxp` / `stlxp` exclusive-pair loop                              |
+| 1/2/4/8-byte cells| width ≤ pointer  | single `lock`ed / exclusive instruction on the targets above        |
+
+A later target without 16-byte support would need an explicit runtime
+(`libatomic`) and is not silently accepted: the RMW is never dropped.
+[OLA-650](https://linear.app/olalekan-raheem/issue/OLA-650) tracks the width
+contract and `tests/bootstrap/atomic_rmw_wide.ara` pins the 128-bit and
+pointer-width paths.
+
+---
+
+## `std.sync`
+
+Library types protecting their own invariants. Hosted backends: pthread mutex/rwlock/cond on POSIX; CRITICAL_SECTION / SRWLock / CONDITION_VARIABLE on Windows.
+
+- **`Mutex`** — `mutexInit` / `mutexLock` / `mutexTryLock` / `mutexUnlock`. No poison flag: a panic while holding the lock deadlocks later lockers (Ara does not unwind across threads).
+- **`RwLock`** — shared/exclusive lock and try variants.
+- **`Once`** — `callOnce(fn() void)` using an atomic state word plus a mutex.
+- **`WaitGroup`** — `add` / `done` / `wait`. Prefer `TaskGroup` for structured work.
+
+### Runtime-checked exclusivity (OLA-966 / RFC 0021)
+
+When static provenance cannot prove a safe dynamic aliasing pattern, use
+`std.sync.cell` instead of `trust`:
+
+- **`Cell(T)`** — single-threaded plain-value cell (`get`/`set`); `!Sync`.
+- **`RefCell(T)`** — single-threaded shared/exclusive borrows with affine
+  `Ref`/`RefMut` guards; `!Sync`. Overlap traps via `runtime.panic` (inferred
+  `panic` effect) or returns `BorrowError` via `tryBorrow*`.
+- **`SyncRefCell(T: Send)`** — rwlock-backed twin; `Send`/`Sync` when `T: Send`.
+  Existing `Mutex(T)` / `RwLock` remain the lock primitives underneath.
+
+Move/drop while a guard is live is rejected statically (`A3031`/`A3032`); see
+[Exclusivity](/docs/language-reference/exclusivity).
+
+Blocking while holding a lock pins the executor worker (`ThreadedIo` OS thread). Cancellation (OLA-408) does not unwind a held lock — finish the critical section, then poll `io.check_cancel()`.
+
+```ara
+const std = @import("std");
+
+var mu = std.sync.mutexInit();
+std.sync.mutexLock(&mu);
+// critical section
+std.sync.mutexUnlock(&mu);
+```
+
+---
+
+## Testing
+
+- Single-threaded `atomic_usage` (load/store/CAS/fence, including pointer cells)
+- Two-thread CAS loop under `ThreadedIo` (`atomic_cas_threads`)
+- Mutex / RwLock / Once / WaitGroup under `ThreadedIo` (`sync_usage`)
+
+---
+
+## Related
+
+- [RFC 0006: Concurrency & I/O](https://github.com/SOG-web/araba/blob/compiler-rewrite/rfcs/0006-concurrency-io.mdx))
+- [Open Design Decisions](/docs/design/open-decisions)
+- [OLA-408](https://linear.app/olalekan-raheem/issue/OLA-408) — ThreadedIo cooperative cancel

@@ -1,0 +1,22 @@
+{
+  "name": "Àràbà Àrà",
+  "short_name": "Ara",
+  "description": "Ara is the public name for Àràbà Àrà, a compiled systems programming language.",
+  "display": "browser",
+  "background_color": "#10131c",
+  "theme_color": "#10131c",
+  "icons": [
+    {
+      "src": "/ara-favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/ara-favicon-dark.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

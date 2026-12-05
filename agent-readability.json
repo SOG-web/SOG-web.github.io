@@ -1,0 +1,23 @@
+{
+  "artifacts": {
+    "markdown": {
+      "pattern": "https://sog-web.github.io/{route}.md"
+    },
+    "llmsFullTxt": "https://sog-web.github.io/llms-full.txt",
+    "llmsTxt": "https://sog-web.github.io/llms.txt",
+    "sitemap": "https://sog-web.github.io/sitemap.xml",
+    "feeds": [
+      "https://sog-web.github.io/blog/rss.xml"
+    ]
+  },
+  "description": "A compiled, strongly typed systems language for predictable performance and explicit resource management.",
+  "generator": "blume@1.5.1",
+  "name": "Ara",
+  "site": "https://sog-web.github.io",
+  "contentUsage": {
+    "search": true,
+    "ai-input": true,
+    "ai-train": true
+  },
+  "repository": "https://github.com/SOG-web/araba"
+}
