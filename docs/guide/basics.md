@@ -429,8 +429,11 @@ fn main() u8 {
 }
 ```
 
-Only real literals, and `f"..."` interpolations that fold to a literal, get this treatment.
-A dynamic `[]const u8` is a pointer and a length and may lack the trailing NUL. Give C an
+Every literal form gets this treatment (`"..."`, `"""..."""`, `r"..."`), as do `f"..."`
+interpolations that fold to a literal and a `const` bound to a literal (`const banner = "hi";`
+then `stdio.puts(banner)`), whether it is local, module-level, or imported from another module.
+A `var`, a `str` parameter, or a dynamic `[]const u8` is a pointer and a length and may lack
+the trailing NUL. Give C an
 explicit helper or a buffer you NUL-terminate yourself. See [C interop](/docs/guide/c-interop).
 
 ### A literal is never writable

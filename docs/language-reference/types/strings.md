@@ -31,7 +31,7 @@ f"hi {name}"
   <Rule n="R3">A literal never allocates and is never implicitly a `String` or `CString`. Build those with an allocator.</Rule>
   <Rule n="R4">A literal's bytes live in read-only storage. A bare literal cannot be a writable `[]u8`. Copy it into an array (`var b: [12]u8 = "hello world";`) and slice that.</Rule>
   <Rule n="R5">A `[:0]const u8` or `CStr` literal stores a trailing NUL. The NUL is not counted in `.len`.</Rule>
-  <Rule n="R6">A literal passed to a C parameter of type `[*c]const c_char` or `[*c]const u8` becomes a pointer to its first byte.</Rule>
+  <Rule n="R6">A literal passed to a C parameter of type `[*c]const c_char` or `[*c]const u8` becomes a pointer to its first byte, followed by a NUL. So does a name bound by `const` to a literal (a module constant, another module's constant, or a local `const`), which stands for that literal. A `var` or a slice does not: its bytes are not known to end in a NUL.</Rule>
   <Rule n="R7">`==` compares the exact UTF-8 bytes of two `str` values.</Rule>
   <Rule n="R8">Integer indexing of a `str` is rejected. Choose a view: `s.asBytes()[i]`, `s.codepoints()`, or `s.graphemes()`.</Rule>
   <Rule n="R9">`'x'` is a `char`, one Unicode scalar. With an expected `u8` it accepts exactly one byte. A non-ASCII scalar never becomes a byte silently.</Rule>

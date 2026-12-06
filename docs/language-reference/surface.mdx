@@ -131,7 +131,7 @@ within it still require compile-time evaluation.
 `@import("builtin")` exposes the selected target and build policy. `comptime if`
 is statement-position only — not a container-scope conditional declaration.
 
-Reflection and value-to-tag forms: `@sizeOf`, `@alignOf`,
+Reflection and value-to-tag forms: `@sizeOf`, `@alignOf`, `@offsetOf(T, "field")`,
 `@typeName`, `@typeInfo`, `@TypeOf(expr)`, `reflect.kind`/`name`/`signed`/
 `byte_slice`/`field_count`/`fields`/`enum_cases`/`union_cases`,
 `reflect.implements(T, Contract)` (a foldable `bool` witness query),
@@ -233,6 +233,24 @@ attribute; it is accepted on function declarations and documented in the
 | `@(c_handle(...))` | struct | Resource with a C destructor shim |
 | `@(plugin_export)` | interface binding | Emit the plugin descriptor MVP (`PluginApi` + `plugin_descriptor`); requires `version = N` |
 
+## Export ABIs
+
+`export(...)` before a function declaration names who else may call it:
+
+| Form | Applies to | Meaning |
+| --- | --- | --- |
+| `export(.c)` / `export(.c, name = "sym")` | function, function type | C calling convention and an external symbol (`sym`, else the function name) |
+| `export(.lua)` / `export(.lua, name = "g")` | top-level function | The function stays an Ara function and is a global `g` (else its name) in every Lua state `std.lua` creates; its parameters and result must have Lua values (integers, `f64`, `bool`, `[*c]const c_char`, or a `void` result), else **A5032** ([Embedded Lua](/docs/guide/lua#lua-calls-ara-exportlua)) |
+
+## Embedded source blocks
+
+| Form | Applies to | Meaning |
+| --- | --- | --- |
+| `lua { ... }` | container member (file scope) | Lua source, read with Lua's lexical rules up to the block's closing `}`. Lua's parser checks it at compile time (**A5031**, at the `.ara` line); its annotated functions are members of the file's `lua` namespace, which also re-exports `std.lua`'s `Value`, `LuaError`, `Lua`, `Call`, `c`, and `lastError` ([Embedded Lua](/docs/guide/lua#lua-in-an-ara-file-lua---)) |
+
+`lua` is not a keyword: it starts a block only as `lua {` at file scope, and is an
+ordinary name everywhere else.
+
 ## Parameter passing modes in function types
 
 A `fn(...)` type carries the same per-parameter passing modes as a parameter
@@ -252,6 +270,33 @@ Modes participate in the function type's identity, so `fn(move A) void` and
 other. A C-callconv function type (`export(.c) fn(...)`) has no source modes —
 its boundary is the C ABI — so modes are ignored in its identity and at call
 sites.
+
+## Names spelled like keywords
+
+`@"name"` is a quoted identifier: the name `name`, even when it is spelled
+like a keyword. It is accepted everywhere a name is (declarations, bindings,
+fields, parameters, references, and members), and it denotes the same
+declaration as the bare spelling would. Its content must be an identifier
+(a letter or `_`, then letters, digits, or `_`), on one line.
+
+```ara
+const sel = @import("sys/select.h");
+
+pub const Shape = struct {
+    @"type": i32,
+};
+
+fn wait(fd: c_int, set: *sel.fd_set, timeout: *sel.timeval) c_int {
+    return sel.select(fd + 1, set, null, null, timeout);
+}
+```
+
+After `.`, a member name may also be written bare even when it is a keyword
+(`sel.select(…)`, `shape.type`), because no Ara form puts a keyword there. This
+is how C functions, globals, and fields whose names are Ara keywords are used:
+the C frontend imports them under their C names, unchanged. `araba fmt` writes
+a member after `.` bare and every other keyword-spelled name (a declaration,
+binding, field, or parameter) in the quoted form.
 
 ## Removed surfaces
 

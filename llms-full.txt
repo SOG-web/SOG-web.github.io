@@ -2474,7 +2474,7 @@ Rust, Zig, and C++ have years of production use, formal work, and ecosystem. Ara
 # Ara Swallows C — and the Native Surface Beneath It
 Source: https://sog-web.github.io/blog/swallowing-c-ergonomics
 
-Languages that won systems programming — C++, Zig, Objective-C — did so by **assimilating C**, not isolating it. Ara has treated C as an ABI substrate with Clang as the layout oracle since the earliest design. This dispatch describes the committed C model, where native configuration lives, the ergonomics that remove binding ceremony, the places where the boundary quietly disagreed with the target and how they were made honest, how Ara's own primitives retire vendored C shims under a differential vector harness, and the native surface beneath it all: text and bytes, wide atomics and data layout, two targets promoted from unsupported once something could actually execute their binaries, the C that stays on purpose with a machine-checked ledger, and C++ reached through generated shims without ever growing a C++ frontend.
+Languages that won systems programming — C++, Zig, Objective-C — did so by **assimilating C**, not isolating it. Ara has treated C as an ABI substrate with Clang as the layout oracle since the earliest design. This dispatch describes the committed C model, where native configuration lives, the ergonomics that remove binding ceremony, the places where the boundary quietly disagreed with the target and how they were made honest, how Ara's own primitives retire vendored C shims under a differential vector harness, and the native surface beneath it all: text and bytes, wide atomics and data layout, two targets promoted from unsupported once something could actually execute their binaries, the C that stays on purpose with a machine-checked ledger, C++ reached through generated shims without ever growing a C++ frontend, and Lua, a C library Ara now ships as a language you can import.
 
 ## 1. One import grammar, two deterministic branches
 
@@ -3073,7 +3073,67 @@ Both paths are covered by the test suite, alongside the accepted and rejected `.
 
 **Out of scope, explicitly:** a C++ frontend, STL containers as native Ara types, exceptions crossing the boundary, RTTI-driven dispatch, and full template metaprogramming. The bet is the same one that made C work: own the ABI, generate the ceremony, and keep the language model intact.
 
-## 11. What stays C, and why that is written down
+## 11. Lua: the scripting language that ships with the compiler
+
+C programs have embedded Lua for configuration, game logic, plugins, and user scripts for decades, because it is small, fast, and plain ISO C. Ara now does the same by default. Lua 5.4.7 is vendored into the standard library and compiled from source like any other C module, so a program that uses Lua needs nothing installed, on any target Ara builds for ([RFC 0031](/docs/rfcs/0031-embedded-lua)).
+
+The interesting part is not the vendoring. It is that a `.lua` file goes through the same import a C header does:
+
+```lua
+-- game.lua
+---@param n integer
+---@return integer
+function fib(n)
+  if n < 2 then return n end
+  return fib(n - 1) + fib(n - 2)
+end
+```
+
+```ara
+const game = @import("game.lua");
+
+fn main() u8 {
+    const value = game.fib(10) catch return 1;   // 55
+    return if (value == 55) 0 else 2;
+}
+```
+
+At compile time Lua's own parser checks the file, so a broken script fails the build instead of the first run that reaches it. The compiler reads the file's interface: every top-level `function`, plus the members of a returned module table. It types each member from the `---@param` and `---@return` annotations that Lua's language server already uses: `integer` is `i64`, `number` is `f64`, a `string` result is copied into a caller-supplied buffer, and anything unannotated is a `lua.Value` handle. Every call returns `lua.LuaError!T`, because Lua can raise at run time. The result is an ordinary generated Ara module that carries the Lua source inside the program, so the binary runs where the `.lua` file does not exist.
+
+The other direction is one attribute. `export(.lua)` makes a top-level Ara function a Lua global in every state the program creates. The compiler generates the C-ABI trampoline and the registration code, and it checks integer arguments against the parameter's range, so a Lua value that does not fit an Ara `u8` is Lua's own "bad argument" error rather than a silent truncation. A parameter type with no Lua value is `A5032` at compile time.
+
+```ara
+export(.lua)
+fn damage(base: i64, bonus: i64) i64 {
+    return base + bonus;
+}
+```
+
+When the Lua is short, it can live in the Ara file. A file-scope `lua { ... }` block is read with Lua's lexical rules, so a `}` in a string, a comment, a long bracket, or a table constructor does not end it. Its annotated functions are members of `lua`:
+
+```ara
+lua {
+    ---@param a integer
+    ---@param b integer
+    ---@return integer
+    function add(a, b) return a + b end
+}
+
+fn main() u8 {
+    const sum = lua.add(20, 22) catch return 1;
+    return @truncate(u8, sum);                     // 42
+}
+```
+
+The block's Lua keeps the file's byte offsets, so Lua's line numbers are the `.ara` file's. A syntax error inside the block is `A5031` at that line and column, and a run-time error reads `main.ara:33: boom`. `lua` is not a keyword: only `lua {` at file scope starts a block.
+
+Because every Lua member is an ordinary module member, the editor needed no Lua mode for completion, hover, or type checking. Two things were added for it. Go-to-definition moves from a generated member to the Lua function that defines it, in the `.lua` file or in the block. An imported file's syntax error is reported inside that `.lua` file, with the `@import` as its import site, the same way a broken Ara module is. The tree-sitter grammar reads a block's body with an external scanner and injects the Lua grammar, so editors highlight it as Lua.
+
+For code that arrives at run time, `std.lua` is the hands-on API: a state of your own, `run` and `runFile`, globals, and Ara functions registered for Lua, with `lua.c` exposing Lua's whole C API when the wrappers do not cover something.
+
+The status is **preview**, gated by the unit and end-to-end suites on macOS and `x86_64-linux-gnu`. What crosses the boundary is deliberately narrow today: integers, `f64`, `bool`, C strings, and `lua.Value` handles. Tables do not yet map to Ara structs, a Lua function with several results keeps the first, and an Ara error union is not yet turned into a Lua error. The [Embedded Lua guide](/docs/guide/lua) has the full type map.
+
+## 12. What stays C, and why that is written down
 
 Ara no longer pretends every C dependency is temporary. After the façade retirements and the pure-Ara crypto port, eight libraries remain on purpose — and that retention is an auditable contract rather than tribal knowledge.
 
@@ -3083,7 +3143,7 @@ A ledger nobody checks is a comment, so the file is compiled against reality. Th
 
 The bump procedure is deliberately narrow: triage the advisory, re-vendor, refresh the recorded hash, update the offline advisory snapshot where needed, then run the named gates. What this is *not* matters as much: it is not a re-vendoring project and not a promise to port these engines. A pure-Ara codec or regexp engine stays long-horizon work, gated on the same differential harness that retired Unicode widths and TOML. The point of the ledger is narrower — "which C do we ship, and why" gets one machine-checkable answer, so a security bump has an owner, a recorded pin, and an SBOM line before anyone has to reconstruct them under pressure. Details in [Tier-0 C retention](/docs/design/tier0-c).
 
-## 12. The same discipline, one editor buffer over
+## 13. The same discipline, one editor buffer over
 
 The boundary problem is not unique to C. `araba-lsp` faces it between *producers*: an editor sends a keystroke, not a file, and a language server can be correct about the compiler and still be wrong about the buffer.
 
@@ -3093,7 +3153,7 @@ Fast truth and slow truth are also different truths. The fast tier lexes and par
 
 Diagnostics are now stored per `(tag, uri)` — `.syntax`, `.compiler`, and a `.build` tag reserved for build-on-save — where each entry carries the document version it was computed from and owns its diagnostic list in its own arena. A push whose version is older than the stored entry is dropped. The full pass clears the superseded `.syntax` tag, so a later clean analysis does not leave a stale parse error behind. A published document is one merged, version-stamped notification, and `didClose` or a watched-file deletion clears every tag for a URI and publishes one empty snapshot — which is what makes a closed file's squiggles actually disappear. It is not a second type model: each diagnostic is already built from compiler facts; the collection only holds and merges them, exactly as the C boundary only mirrors what the target already says.
 
-## 13. What's next
+## 14. What's next
 
 The committed direction for native code is:
 
@@ -3101,6 +3161,7 @@ The committed direction for native code is:
 - grow macro projection past expression and errno-style lvalues to typed parameter passing for statement-shaped function-like macros;
 - carry `wasm32-wasi` and `linux-aarch64` past preview — full WASI I/O and a hosted `App` on one side, platform packages, syscalls and TLS on real arm64 hardware on the other, plus the Windows runner blocked by its `stdlib.h` pointer-macro projection;
 - extend `bindgen-cxx` beyond the first slice — class templates (explicit `--instantiate` names are declared today but their methods are not yet thunked), POD structs by value, and function-local `.hpp` imports;
+- widen the Lua boundary: `---@class` tables as Ara structs, multiple results, `[]const u8` strings, and Ara error unions raised as Lua errors;
 - finish the remaining register-boundary coercions, which today refuse loudly with `A5008` rather than guess;
 - keep the C error bridge, `printf` format verification (`A3050`), and the vector-harness migrations moving as separate, verified steps — the codec engines and the regexp engine are the remaining candidates, and each is long-horizon.
 
@@ -3109,6 +3170,7 @@ Ara's bet has not changed: the fastest path to a new systems language is not pre
 ## Further reading
 
 - [C Interop Guide](/docs/guide/c-interop)
+- [Embedded Lua guide](/docs/guide/lua) and [RFC 0031](/docs/rfcs/0031-embedded-lua)
 - [Memory Behavior — Affine & Linear](/docs/guide/memory)
 - [Pattern Matching — Union vs Enum](/docs/guide/pattern-matching)
 - [Build configuration guide](/docs/guide/developer-tools)
@@ -63227,6 +63289,9 @@ Talk to C and target other machines.
   <Card title="C++ interop" href="/docs/guide/cpp-interop" icon="braces">
     Generated C ABI shims and the narrowly restricted `.hpp` import.
   </Card>
+  <Card title="Embedded Lua" href="/docs/guide/lua" icon="file-code">
+    Lua 5.4 built in: import `.lua` files as typed modules, or drive Lua with `std.lua`.
+  </Card>
   <Card title="Targets and cross-compiling" href="/docs/guide/targets" icon="target">
     Choose a target triple and see what each tier supports.
   </Card>
@@ -63720,8 +63785,11 @@ fn main() u8 {
 }
 ```
 
-Only real literals, and `f"..."` interpolations that fold to a literal, get this treatment.
-A dynamic `[]const u8` is a pointer and a length and may lack the trailing NUL. Give C an
+Every literal form gets this treatment (`"..."`, `"""..."""`, `r"..."`), as do `f"..."`
+interpolations that fold to a literal and a `const` bound to a literal (`const banner = "hi";`
+then `stdio.puts(banner)`), whether it is local, module-level, or imported from another module.
+A `var`, a `str` parameter, or a dynamic `[]const u8` is a pointer and a length and may lack
+the trailing NUL. Give C an
 explicit helper or a buffer you NUL-terminate yourself. See [C interop](/docs/guide/c-interop).
 
 ### A literal is never writable
@@ -64321,12 +64389,118 @@ that is not under a declared include root. System headers come from the C librar
 of the target you build for. Package headers come from the include roots the
 package declares.
 
+### C type names
+
+A C struct or union is available under its tag, and an anonymous one under the
+typedef that names it (`typedef struct { ... } Pair;` is `Pair`). A typedef of a
+struct declared under a different tag is exported as well, as an alias of that
+struct, so the typedef and the tag name one type. The same holds for a typedef of
+a C pointer to `void` or to a struct, the usual shape of an opaque handle. This is
+what makes the portable spelling work on every C library, whatever name the
+library uses for the struct underneath:
+
+<Program
+  file="mutex.ara"
+  code={`const pthread = @import("pthread.h");
+
+fn main() u8 {
+    var lock: pthread.pthread_mutex_t = undefined;
+    if (pthread.pthread_mutex_init(&lock, null) != 0) return 1;
+    _ = pthread.pthread_mutex_lock(&lock);
+    _ = pthread.pthread_mutex_unlock(&lock);
+    _ = pthread.pthread_mutex_destroy(&lock);
+    return 42;
+}`}
+  exit={42}
+  note="On Darwin pthread_mutex_t is a typedef of struct _opaque_pthread_mutex_t; on glibc it names an anonymous union. Both spell it pthread_mutex_t."
+/>
+
+Every typedef is a name you can use, not only the aggregate and handle ones: a
+typedef of a primitive (`pid_t`, `size_t`), of an enum, or of a function pointer
+(`sig_t`) names the same type its C declaration does. Names C reserves for the
+implementation, a leading `__` or `_` followed by a capital letter, are imported
+like any other name, because platforms publish real API under them: Darwin's
+`_SC_PAGESIZE` and `_NSGetExecutablePath` are examples. An object-like macro is a
+getter, so you call it:
+
+<Program
+  file="sysconf.ara"
+  code={`const unistd = @import("unistd.h");
+
+fn main() u8 {
+    const pid: unistd.pid_t = unistd.getpid();
+    const page = unistd.sysconf(unistd._SC_PAGESIZE());
+    const cpus = unistd.sysconf(unistd._SC_NPROCESSORS_ONLN());
+    if (pid <= 0 or page < 4096 or cpus < 1) return 1;
+    return 42;
+}`}
+  exit={42}
+  note="Darwin defines _SC_PAGESIZE only as a macro; glibc declares it as an enum constant and a macro. The same spelling works on both."
+/>
+
+When you cross-compile to a glibc target, the headers are read for the glibc
+version the program links against, so declarations glibc added later, such as
+`getrandom`, are present.
+
+### Records, unions, and complex numbers
+
+Every C record keeps C's layout: Clang computes each size and field offset, and
+Ara uses them. A record C leaves unnamed still gets a name, built from where it
+is used:
+
+- the type of field `F` in record `P` is `P__F`;
+- a C11 anonymous member of `P` (a nested `struct` or `union` with no field
+  name) is field `__anon0`, `__anon1`, … of type `P__anon0`, …, and its own
+  fields can be named directly, as in C: `s.l` and `s.__anon0.l` are the same
+  field;
+- the record behind a variable or typedef `N` is `N__record`.
+
+A field of a C union is read and written in place, like C: every member starts
+at the union's first byte. `_Complex T` is the record `_Complex_T`
+(`_Complex_double`, `_Complex_float`) with fields `re` and `im`, which is the
+layout C gives it, and it passes to and from C functions by value.
+`@offsetOf(T, "field")` reports a field's byte offset, and accepts a dotted path
+for nested fields:
+
+<Program
+  file="complex.ara"
+  code={`const m = @import("complex.h");
+
+fn main() u8 {
+    const z: m._Complex_double = .{ .re = 3.0, .im = 4.0 };
+    if (m.cabs(z) != 5.0) return 1;
+    const root = m.csqrt(.{ .re = -4.0, .im = 0.0 });
+    if (root.re != 0.0 or root.im != 2.0) return 2;
+    if (@offsetOf(m._Complex_double, "im") != 8) return 3;
+    return 42;
+}`}
+  exit={42}
+/>
+
+A C global variable is read and assigned like an Ara one (`unistd.optind = 1`),
+unless C declares it `const`. An array declared without a size, such as
+`extern char *tzname[];`, is the pointer C turns it into, so `time.tzname[0]`
+reads the first name.
+
 ### Header discovery in function bodies
 
 You can also import a header inside a function. It uses the same include roots as
 a file-level import: the owning package's own sources and its declared roots, not
 the directory you started the compiler from. Two packages can use the same local
 name for different headers without clashing, and a dependency uses its own roots.
+Within one package, target branches can bind one local name to different
+headers, each branch getting its own:
+
+```ara
+comptime if (builtin.os == .macos) {
+    const c_malloc = @import("malloc/malloc.h");
+    return c_malloc.malloc_size(pointer);
+}
+comptime if (builtin.os == .linux) {
+    const c_malloc = @import("malloc.h");
+    return c_malloc.malloc_usable_size(pointer);
+}
+```
 
 A branch the compiler does not take at compile time can name a missing or broken
 target-only header without failing the build. If a branch that is taken reaches
@@ -64375,7 +64549,7 @@ boundaries, and the conversions cost nothing at run time. Here are the six rules
 | 2 | Universal `void *` | `*T`, `[*]T`, `?*T` → `[*c]void` | `@ptrCast([*c]void, buf.ptr)` → `buf.ptr` |
 | 3 | Pointer to C pointer | `*T`, `[*]T` → `[*c]T` | `@ptrCast([*c]c_ushort, &rows)` → `&rows` |
 | 4 | `null` and optionals | `null`, `?*T` → `[*c]T` | `@ptrFromInt([*c]void, 0)` → `null` |
-| 5 | Array and string literals | `[N]T`, `"lit"` → `[*c]T` | `libc.puts(&msg[0])` → `libc.puts("Hi")` |
+| 5 | Array and string literals | `[N]T`, `"lit"`, `"""lit"""`, `r"lit"`, a `const` naming a literal → `[*c]T` | `libc.puts(&msg[0])` → `libc.puts("Hi")`, `libc.puts(banner)` |
 | 6 | Callbacks | `export(.c) fn` → `[*c]fn` | `&compareInts` (see [callbacks](/docs/guide/c-interop-exporting#passing-ara-functions-as-c-callbacks)) |
 
 The following fragments show some of them. They need a surrounding program, so
@@ -64391,6 +64565,12 @@ libc.free(buffer.ptr);
 
 // Rule 5: a string literal is zero-terminated static data, so it is safe.
 stdio.printf("Count: %d\n", 42);
+
+// Rule 5 again: a `const` bound to a literal stands for that literal, here a
+// multi-line one.
+const usage = """usage: tool <file>
+  -v  verbose""";
+_ = stdio.puts(usage);
 ```
 
 ### Automatic C Type Coercions — No More `@ptrCast` Boilerplate
@@ -64407,7 +64587,9 @@ and the type you spell in the cast carries your claim:
 | `*T` → `[*c]T` | yes | A non-null safe pointer becomes a C pointer |
 | `[*c]T` → `*T` | no: `@ptrCast(*T, p)` | C may have given you null or a wrong type |
 | `"literal"` → `[*c]c_char` | yes | Literals are zero-terminated static data |
-| `[]const u8` slice → `[*c]c_char` | no: use `.ptr` and mind the terminator | A slice has a length, not a terminator |
+| `"""multi-line"""`, `r"raw"` → `[*c]c_char` | yes | Every literal form is zero-terminated static data |
+| `const name = "literal"` (module, imported, or local) → `[*c]c_char` | yes | The name stands for its literal, so it is zero-terminated too |
+| `var` string, `str` parameter, or `[]const u8` slice → `[*c]c_char` | no: use `.ptr` and mind the terminator | Its bytes are only known at run time, with a length and no terminator |
 | `ptr.*` or `ptr[i]` on `[*c]T` | ordinary | Unchecked, like `[*]T` |
 
 An ordinary C call needs no `trust`. A layout-compatible pointer cast does not
@@ -64490,8 +64672,23 @@ string unless a zero happens to follow. A `[:0]const u8` guarantees a terminator
 after its last byte, but a sub-slice of it does not, and a plain `[]const u8`
 says nothing at all.
 
-So at each Ara-to-C string boundary, copy the bytes into a buffer and write the
-terminator yourself:
+A string literal is the exception: it is stored with a terminator, so C accepts
+it directly, and so does a `const` that names one. A long script or query can
+be a multi-line constant and still go straight to C:
+
+```ara
+const sqlite = @import("sqlite3.h");
+
+const schema = """create table kv (
+    key text primary key,
+    value text
+)""";
+
+// sqlite.sqlite3_exec(db, schema, null, null, null)
+```
+
+For every other string, at each Ara-to-C string boundary, copy the bytes into a
+buffer and write the terminator yourself:
 
 <Program
   file="cstr.ara"
@@ -64561,8 +64758,83 @@ A format held in a variable, such as `const fmt: []const u8`, is not checked.
 ## Macros and `errno`
 
 A C **macro** is a name the C preprocessor replaces with other text, so it has no
-function to link against. Function-like macros such as `MIN` and `MAX`, and
-integer helpers, become small generated wrappers you call as ordinary functions.
+function to link against. The compiler asks Clang what each macro is, by
+expanding it in small probe declarations against the same headers, and
+translates it from Clang's answer:
+
+- an integer constant expression, whatever its spelling (a cast such as
+  `CLOCKS_PER_SEC`, `((clock_t)1000000)`, or an expression over other macros
+  such as `ACCESSPERMS`), becomes a constant of the type Clang gives it;
+- any other value (a `double` such as `HUGE_VAL`, a pointer, a string, a call)
+  becomes a generated getter that expands the macro in C;
+- a name for a type (`#define MY_INT unsigned int`) becomes a type alias;
+- a brace initializer such as `PTHREAD_MUTEX_INITIALIZER` becomes a getter that
+  returns the struct its name spells (`pthread_mutex_t`), when Clang accepts it
+  as that struct's initializer;
+- a function-like macro that Clang accepts with integer (`long`) arguments,
+  such as `WEXITSTATUS` or `htons`, becomes a function, and so does one that
+  expands to a statement;
+- a function-like macro that needs other argument types becomes a function
+  with the types Clang's own diagnostics ask for: `FD_SET(fd, set)` takes a
+  `c_int` and a `[*c]fd_set`, and `__sfeof(p)`, which reads `p->_flags`,
+  takes a pointer to the record that has that field;
+- a macro that pastes a literal suffix onto its argument (`INT64_C`,
+  `UINT64_C`) converts its argument to the type of the result;
+- a macro that names a member path of a record becomes a field of that record:
+  macOS spells `#define sa_handler __sigaction_u.__sa_handler` and
+  `#define st_mtime st_mtimespec.tv_sec`, glibc spells them through
+  `__sigaction_handler` and `st_mtim`, and on both `act.sa_handler = handler`,
+  `st.st_mtime`, `&st.st_mtime`, and `@offsetOf(stat.stat, "st_mtime")` mean
+  what they mean in C.
+
+Every macro, constant or not, is called like a function. A C name that is an
+Ara keyword, such as the function `select`, keeps its C spelling and is written
+as the quoted identifier `@"select"` (or bare after `.`, as in `sel.select`):
+
+<Program
+  file="fdset.ara"
+  code={`const sel = @import("sys/select.h");
+const unistd = @import("unistd.h");
+
+fn main() u8 {
+    var fds: [2]c_int = undefined;
+    if (unistd.pipe(&fds[0]) != 0) return 1;
+    var set: sel.fd_set = undefined;
+    sel.FD_ZERO(&set);
+    sel.FD_SET(fds[0], &set);
+    var byte: [1]u8 = .{7};
+    _ = unistd.write(fds[1], &byte[0], 1);
+    var timeout: sel.timeval = .{ .tv_sec = 1, .tv_usec = 0 };
+    if (sel.select(fds[0] + 1, &set, null, null, &timeout) != 1) return 2;
+    if (sel.FD_ISSET(fds[0], &set) == 0) return 3;
+    return 42;
+}`}
+  exit={42}
+/>
+
+The other kinds:
+
+<Program
+  file="macros.ara"
+  code={`const time = @import("time.h");
+const stat = @import("sys/stat.h");
+const math = @import("math.h");
+const pthread = @import("pthread.h");
+const wait = @import("sys/wait.h");
+
+fn main() u8 {
+    if (time.CLOCKS_PER_SEC() != 1000000) return 1;
+    if (stat.ACCESSPERMS() != 511) return 2;
+    if (math.HUGE_VAL() < 1.0e308) return 3;
+    var mutex: pthread.pthread_mutex_t = pthread.PTHREAD_MUTEX_INITIALIZER();
+    if (pthread.pthread_mutex_lock(&mutex) != 0) return 4;
+    _ = pthread.pthread_mutex_unlock(&mutex);
+    if (wait.WEXITSTATUS(42 << 8) != 42) return 5;
+    return 42;
+}`}
+  exit={42}
+/>
+
 `errno`, the thread-local error number that C library calls set on failure, is
 handled the same way, with no C file:
 
@@ -64578,10 +64850,23 @@ fn main() u8 {
   exit={42}
 />
 
-Macros with a statement body, untyped member access, or a pointer-parameter shape
-the compiler cannot project are not translated. The compiler records them as
-unavailable declarations with the macro's spelling and the reason. It never drops
-them silently. `c.check()` and `c.nonnull()` lift a failure reported through
+The direction is that every C declaration, of any age or size, is usable from
+Ara, and the translation is automatic: nothing is written by hand. Some macros
+are not values or types at all (an empty marker, an `__attribute__`, a
+`_Pragma`), some take a type name as an argument (`offsetof`), and a few
+shapes are not translated yet: macros that paste tokens into new names
+and the few C types with no
+Ara equivalent yet (`_BitInt(N)`, `_Atomic(T)`). The
+compiler records each with its spelling and the reason, and never drops a name
+silently. Using one is a hard error, `A5030`, that names the
+declaration and says why it could not be translated, so a gap shows up at its
+first use rather than as a missing name:
+
+```text
+error[A5030]: C declaration 'cz' (imported as 'c') was not translated: return type '_BitInt(48)' is not supported
+```
+
+`araba translate-c` lists the same entries as `// unsupported:` lines. `c.check()` and `c.nonnull()` lift a failure reported through
 `errno` or a null return into an Ara error.
 
 Use `@import("header.h")` for ordinary interop. If you need a reviewable Ara file
@@ -64698,6 +64983,14 @@ try b.addCModuleImport(.{ .module = root, .c_module = pq });
 
 Ara then imports it with `const pq = @import("libpq-fe.h");`.
 
+`examples/lua_embed` does this with LuaJIT: one C module lists `lua.h`,
+`lauxlib.h`, and `lualib.h`, and the program runs a Lua script, registers an
+Ara function that Lua calls (`lua_register`), and reads a Lua global back. The
+Lua API's macros (`luaL_dostring`, `lua_getglobal`, `lua_tostring`, `lua_pop`)
+translate like its functions. That example shows a system library through C.
+For Lua itself you need none of it: Lua 5.4 ships with Ara, and
+`@import("game.lua")` imports a Lua file directly ([Embedded Lua](/docs/guide/lua)).
+
 ### Inline C
 
 A short `static inline` helper can live in a `c { ... }` block. The block is parsed
@@ -64772,6 +65065,7 @@ pub fn main() u8 {
 <Recap>
 - `@import("name.h")` reads a C header. Defines, sources and libraries come from a C module in `build.ara`.
 - Safe Ara pointers convert to C pointers automatically. The reverse is an explicit `@ptrCast`.
+- String literals of every form, and `const` names bound to them, pass to C as zero-terminated strings. A `var`, parameter, or slice does not.
 - A C `const` is enforced, and a read-only view can be passed where C expects `const`.
 - A C string needs a zero terminator. Copy the bytes and write it yourself.
 - `@(resource, c_handle(fn))` closes a C handle when the value goes out of scope.
@@ -69746,6 +70040,273 @@ returns `?usize`. Converting at the boundary keeps the loop body free of casts.
 </Recap>
 
 <NextUp prev="switch & patterns" prevHref="/docs/guide/pattern-matching" next="Errors & cleanup" nextHref="/docs/guide/errors-and-cleanup" />
+
+---
+
+# Embedded Lua
+Source: https://sog-web.github.io/docs/guide/lua
+
+<ChapterHeader part="Part V · Systems" minutes={10} status="lua.embedded" needs="Calling C" needsHref="/docs/guide/c-interop" />
+
+Lua is a small scripting language that C programs embed for configuration, game
+logic, plugins, and user scripts: code that changes faster than the program
+around it. Ara ships with Lua 5.4 built in. The toolchain compiles Lua from
+source as part of the standard library, so a program that uses Lua needs
+nothing installed, on any target Ara builds for. ([RFC 0031](/docs/rfcs/0031-embedded-lua))
+
+<Objectives>
+  <li>import a `.lua` file and call its functions with Ara types</li>
+  <li>annotate Lua functions so Ara knows their parameter and result types</li>
+  <li>write Lua inside an Ara file with `lua { ... }`</li>
+  <li>let Lua call Ara functions with `export(.lua)`</li>
+  <li>run Lua code at run time with `std.lua`</li>
+  <li>read the `A5031` diagnostic for broken Lua code</li>
+</Objectives>
+
+## Import a Lua file
+
+`@import` reads a `.lua` file the way it reads a C header. The name is a path
+relative to the importing file, or to the package source root:
+
+```lua
+-- game.lua
+---Fibonacci number `n`.
+---@param n integer
+---@return integer
+function fib(n)
+  if n < 2 then return n end
+  return fib(n - 1) + fib(n - 2)
+end
+
+---@param name string
+---@return string
+function greet(name) return "hello, " .. name end
+```
+
+```ara
+const game = @import("game.lua");
+
+fn main() u8 {
+    const value = game.fib(10) catch return 1;   // 55
+    var buffer: [32]u8 = undefined;
+    const text = game.greet("ara", buffer[0..]) catch return 2;
+    _ = text;                                      // "hello, ara"
+    return if (value == 55) 0 else 3;
+}
+```
+
+At compile time the compiler:
+
+1. **Checks the file with Lua's own parser.** A syntax error stops the build, so
+   a broken script never reaches run time.
+2. **Reads the file's interface.** Every top-level `function name(...)` becomes
+   a member. `local function` stays private to the Lua file.
+3. **Gives each member Ara types** from the `---@param` and `---@return`
+   annotations that Lua's language server (LuaLS) already uses.
+4. **Generates an ordinary Ara module** that carries the Lua source inside the
+   program. The program runs anywhere, even where the `.lua` file does not
+   exist.
+
+Because the result is an ordinary module, the editor completes `game.` with the
+Lua functions and shows their Ara signatures, and the type checker checks every
+call.
+
+A file in a subdirectory is imported by its path, `@import("scripts/stats.lua")`.
+A file that ends with `return M` exports the `function M.name(...)` members of
+that table as well:
+
+```lua
+-- scripts/stats.lua
+local M = {}
+
+---@param a integer
+---@param b integer
+---@return integer
+function M.add(a, b) return a + b end
+
+return M
+```
+
+```ara
+const stats = @import("scripts/stats.lua");
+// stats.add(40, 2) catch ...
+```
+
+A literal that ends in `.lua` but names no file is an ordinary module name, so
+`@import("std.lua")` still means the standard library module. When a `.lua` file
+and an Ara module have the same name, the import is ambiguous and the compiler
+asks you to rename one.
+
+### How Lua types map to Ara
+
+| Annotation | Parameter | Result |
+| --- | --- | --- |
+| `integer` | `i64` | `i64` |
+| `number` | `f64` | `f64` |
+| `boolean` | `bool` | `bool` |
+| `string` | `[*c]const c_char` (a literal or `const` string works) | copied into a `result_buffer: []u8` parameter, returns `[]u8` |
+| `nil`, or no `---@return` | not applicable | `void` |
+| no annotation, `table`, `function`, `T?`, unions | `lua.Value` | `lua.Value` |
+
+Every member returns `lua.LuaError!T`, because Lua code can raise an error at run
+time: `error.Runtime` when it raises, `error.WrongType` when the result does not
+have the annotated type. `lua.lastError()` returns the message of the last error.
+
+A `lua.Value` is a handle to any Lua value. Read it with `.integer()`,
+`.number()`, or `.boolean()`, check it with `.isNil()`, make one with
+`lua.Value.fromInteger(...)` and the other `from*` functions, and release it with
+`.deinit()`.
+
+### One Lua state per program
+
+All Lua files a program imports share one Lua state. A file's top-level code runs
+once, the first time one of its functions is called, so a global set in one file
+is visible to the others.
+
+## Lua in an Ara file: `lua { ... }`
+
+A `lua { ... }` block holds Lua code at file scope. It is checked and typed the
+same way as an imported `.lua` file, and its functions are members of `lua`:
+
+```ara
+lua {
+    ---@param a integer
+    ---@param b integer
+    ---@return integer
+    function add(a, b) return a + b end
+}
+
+fn main() u8 {
+    const sum = lua.add(20, 22) catch return 1;
+    return @truncate(u8, sum);                     // 42
+}
+```
+
+- **The body is Lua.** It is read with Lua's rules, so a `}` inside a string,
+  a comment, a long bracket (`[[ ... ]]`), or a table constructor does not end
+  the block.
+- **All blocks in a file are one Lua chunk.** A file can have several blocks;
+  a `local` in one is visible in the ones after it, and they share the program's
+  Lua state with imported `.lua` files.
+- **Lua line numbers are the file's.** A syntax error is **A5031** at the line
+  in the `.ara` file, and a run-time error message reads `main.ara:33: boom`.
+- **`lua` also carries the runtime types.** `lua.Value`, `lua.LuaError`,
+  `lua.Lua`, `lua.Call`, `lua.c`, and `lua.lastError()` are `std.lua`'s, so a
+  file with a block does not import `std.lua` as well. A file that binds its
+  own `lua` name and has a block is a duplicate import binding (**A4003**).
+- **`export(.lua)` works with blocks.** An `export(.lua)` function in the same
+  file is a global the block's code can call.
+
+`lua` is an ordinary name outside `lua {` at file scope; it is not a keyword.
+
+## Lua calls Ara: `export(.lua)`
+
+Mark an Ara function `export(.lua)` and it is a Lua global, set before any Lua
+code runs, in the program's shared state and in every `lua.Lua` state:
+
+```ara
+const rules = @import("rules.lua");
+
+export(.lua)
+fn damage(base: i64, bonus: i64) i64 {
+    return base + bonus;
+}
+
+export(.lua, name = "clamp")   // the Lua name, when it should differ
+fn clampToByte(value: i64) u8 {
+    if (value > 200) return 200;
+    return @intCast(u8, value) orelse 0;
+}
+```
+
+```lua
+-- rules.lua
+---@return integer
+function attack() return damage(40, 2) end
+```
+
+Arguments and results cross with the same type map as imports, in the other
+direction:
+
+| Ara type | From Lua | To Lua |
+| --- | --- | --- |
+| `i64` | integer | integer |
+| other integer types (`i32`, `u8`, `c_int`, ...) | integer, checked: a value out of range raises Lua's "bad argument" error | integer |
+| `f64` | number | number |
+| `bool` | Lua truth (everything but `nil` and `false` is true) | boolean |
+| `[*c]const c_char` | string | string |
+| `void` (result) | not applicable | no value |
+
+A function with any other parameter or result type, a generic function, or two
+`export(.lua)` functions with the same Lua name is **A5032**. Wrap such a
+function in one that uses these types.
+
+## Drive Lua yourself: `std.lua`
+
+`std.lua` gives you a Lua state of your own: run code you build at run time, load
+a `.lua` file from disk while the program runs, read and write globals, and
+register Ara functions that Lua calls back.
+
+```ara
+const lua = @import("std.lua");
+
+export(.c, name = "ara_add")
+fn add(state: [*c]lua.c.lua_State) c_int {
+    const call = lua.Call.of(state);
+    return call.returnInteger(call.integer(1) + call.integer(2));
+}
+
+fn main() u8 {
+    var vm = lua.Lua.init() catch return 1;
+    defer vm.deinit();
+    vm.register("add", add);
+    vm.setInteger("base", 40);
+    vm.run("result = add(base, 2)") catch return 2;
+    const result = vm.getInteger("result") catch return 3;
+    return @truncate(u8, result);                  // 42
+}
+```
+
+`Lua.runFile(path)` loads a file at run time, `callInteger` and `callNumber` call
+a Lua function, and `lua.c` is Lua's whole C API when you need something the
+wrappers do not cover.
+
+## When the Lua code is broken
+
+A Lua syntax error is **A5031**, reported in the `.lua` file at the line Lua's
+parser names. The editor shows it there and at the `@import` that loads the
+file:
+
+```text
+error[A5031]: Lua: 'end' expected (to close 'if' at line 2) near 'return'
+ --> game.lua:3:3
+  |
+3 |   return fib(n - 1)
+  |   ^^^^^^^^^^^^^^^^^ Lua module is not valid Lua
+```
+
+An error in a `lua { ... }` block is reported at its line in the `.ara` file.
+
+## In the editor
+
+The language server treats Lua members like any other module's: `game.`
+completes with the Lua functions and their Ara signatures, hover shows them,
+and the type checker checks every call. Go-to-definition on a member opens the
+Lua function: in the `.lua` file for an import, or in the `lua { ... }` block of
+the same file. Editors that use the Ara tree-sitter grammar highlight the body of
+a `lua { ... }` block as Lua.
+
+## Recap
+
+- `@import("game.lua")` turns a Lua file into a typed Ara module. Lua's parser
+  checks it at compile time, and the program carries the source.
+- `---@param` and `---@return` annotations give the Ara types. A value with no
+  annotation is a `lua.Value`.
+- `lua { ... }` puts Lua in an Ara file; its functions are members of `lua`.
+- `export(.lua)` makes an Ara function a Lua global, with checked conversions.
+- Every call returns `lua.LuaError!T`.
+- `std.lua` is the hands-on API: your own state, run-time code and files, and
+  Ara functions registered for Lua.
 
 ---
 
@@ -76102,6 +76663,7 @@ Source: https://sog-web.github.io/docs/language-reference/builtins/import
 ```ara
 const m = @import("logical.module");  // an Ara module
 const h = @import("header.h");        // a C header
+const g = @import("game.lua");        // a Lua file
 ```
 
 ## Rules
@@ -76113,6 +76675,7 @@ const h = @import("header.h");        // a C header
   <Rule n="R4">A header name must be a plain relative name. Absolute paths, parent paths (`..`), and URIs are rejected, and a missing header is a compile error.</Rule>
   <Rule n="R5">The result is a value you bind with `const`. You reach members through it (`m.name`). There is no `import name;` statement and no `#import`.</Rule>
   <Rule n="R6">Binding two imports to the same name in one scope is an error.</Rule>
+  <Rule n="R7">A name that ends in `.lua` and names a Lua file, relative to the importing file or the package source root, goes to the Lua frontend. Lua's parser checks the file (**A5031** on a syntax error), and its annotated top-level functions become members returning `lua.LuaError!T` ([Embedded Lua](/docs/guide/lua)). A `.lua` name may contain `/` but not `..`. A `.lua` name with no such file is a logical module name (`"std.lua"`), and one that names both a Lua file and an Ara module is ambiguous.</Rule>
 </Rules>
 
 ## Example: importing the standard library
@@ -76135,6 +76698,7 @@ pub fn main() u8 {
 | Code | Meaning | Fix |
 | --- | --- | --- |
 | [`A4006`](/docs/language-reference/diagnostics) | `@import` argument is not a single string literal, or the name is not a valid module or header path | Pass a literal, relative name |
+| [`A5031`](/docs/language-reference/diagnostics) | An imported `.lua` file is not valid Lua | Fix the Lua error at the reported line |
 
 <CompilerSays
   file="bad.ara"
@@ -76152,6 +76716,7 @@ fn main() u8 {
 
 <Related>
   <RelatedLink kind="Learn" href="/docs/guide/c-interop">C interop</RelatedLink>
+  <RelatedLink kind="Learn" href="/docs/guide/lua">Embedded Lua</RelatedLink>
   <RelatedLink kind="Keyword" href="/docs/language-reference/keywords/pub">pub</RelatedLink>
   <RelatedLink kind="Builtin" href="/docs/language-reference/builtins/this">@This</RelatedLink>
 </Related>
@@ -76539,7 +77104,7 @@ These builtins expose facts about the machine. Most programs reach them through 
 
 ---
 
-# @sizeOf / @alignOf / @typeName / @typeInfo
+# @sizeOf / @alignOf / @offsetOf / @typeName / @typeInfo
 Source: https://sog-web.github.io/docs/language-reference/builtins/sizeof
 
 <RefHeader kind="Builtin · Type" status="language.compile-time" />
@@ -76549,6 +77114,7 @@ Source: https://sog-web.github.io/docs/language-reference/builtins/sizeof
 ```ara
 @sizeOf(T)    // size in bytes
 @alignOf(T)   // ABI alignment in bytes
+@offsetOf(T, "field")  // byte offset of a field; "a.b" walks nested fields
 @typeName(T)  // the type's name as a compile-time string
 @typeInfo(T)  // the type's kind descriptor
 ```
@@ -76561,6 +77127,7 @@ Source: https://sog-web.github.io/docs/language-reference/builtins/sizeof
   <Rule n="R3">`@alignOf(T)` is the ABI alignment of `T` in bytes. A struct is aligned to its most aligned field.</Rule>
   <Rule n="R4">`@typeName(T)` and `@typeInfo(T)` are compile-time queries. For field lists, enum cases, and kinds, the `reflect` helpers (`reflect.fields`, `reflect.kind`, `reflect.name`) are the documented route.</Rule>
   <Rule n="R5">Sizes follow the target. A pointer is 8 bytes on a 64-bit target. Do not hardcode a size that depends on one.</Rule>
+  <Rule n="R6">`@offsetOf(T, "field")` is the byte offset of `field` from the start of `T`, as a compile-time `usize`. `T` is a struct or an imported C union (every union member is at offset 0). A dotted path such as `"inner.y"` adds the offsets of nested fields. Imported C records use Clang's own offsets, and a field of a C11 anonymous member is reached by its own name, as in C. An unknown field is error `A3064`.</Rule>
 </Rules>
 
 ## Example: size and alignment
@@ -76576,6 +77143,26 @@ pub fn main() u8 {
     if (@sizeOf(Point) != 8) return 1;   // R2: two 4-byte fields
     if (@alignOf(i32) != 4) return 2;    // R3
     if (@sizeOf(u8) != 1) return 3;
+    return 0;
+}`}
+  output=""
+  exit={0}
+/>
+
+## Example: field offsets
+
+<Program
+  file="offsetof.ara"
+  code={`const Inner = extern struct { x: u32, y: u32 };
+const Outer = extern struct {
+    tag: u8,
+    inner: Inner,
+};
+
+pub fn main() u8 {
+    if (@offsetOf(Outer, "tag") != 0) return 1;
+    if (@offsetOf(Outer, "inner") != 4) return 2;    // R6: padded to u32 alignment
+    if (@offsetOf(Outer, "inner.y") != 8) return 3; // R6: dotted path
     return 0;
 }`}
   output=""
@@ -77379,6 +77966,13 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `lock_stale` | `A5022` |
 | `lock_version` | `A5020` |
 
+## luxxx band
+
+| Code | Variant |
+| --- | --- |
+| `lua_export_unsupported` | `A5032` |
+| `lua_module_failed` | `A5031` |
+
 ## maxxx band
 
 | Code | Variant |
@@ -77491,6 +78085,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `unsupported_target` | `A5005` |
 | `unsupported_type` | `A3014` |
 | `unsupported_va_list_abi` | `A5006` |
+| `untranslated_c_declaration` | `A5030` |
 
 ## usxxx band
 
@@ -82423,7 +83018,7 @@ within it still require compile-time evaluation.
 `@import("builtin")` exposes the selected target and build policy. `comptime if`
 is statement-position only — not a container-scope conditional declaration.
 
-Reflection and value-to-tag forms: `@sizeOf`, `@alignOf`,
+Reflection and value-to-tag forms: `@sizeOf`, `@alignOf`, `@offsetOf(T, "field")`,
 `@typeName`, `@typeInfo`, `@TypeOf(expr)`, `reflect.kind`/`name`/`signed`/
 `byte_slice`/`field_count`/`fields`/`enum_cases`/`union_cases`,
 `reflect.implements(T, Contract)` (a foldable `bool` witness query),
@@ -82525,6 +83120,24 @@ attribute; it is accepted on function declarations and documented in the
 | `@(c_handle(...))` | struct | Resource with a C destructor shim |
 | `@(plugin_export)` | interface binding | Emit the plugin descriptor MVP (`PluginApi` + `plugin_descriptor`); requires `version = N` |
 
+## Export ABIs
+
+`export(...)` before a function declaration names who else may call it:
+
+| Form | Applies to | Meaning |
+| --- | --- | --- |
+| `export(.c)` / `export(.c, name = "sym")` | function, function type | C calling convention and an external symbol (`sym`, else the function name) |
+| `export(.lua)` / `export(.lua, name = "g")` | top-level function | The function stays an Ara function and is a global `g` (else its name) in every Lua state `std.lua` creates; its parameters and result must have Lua values (integers, `f64`, `bool`, `[*c]const c_char`, or a `void` result), else **A5032** ([Embedded Lua](/docs/guide/lua#lua-calls-ara-exportlua)) |
+
+## Embedded source blocks
+
+| Form | Applies to | Meaning |
+| --- | --- | --- |
+| `lua { ... }` | container member (file scope) | Lua source, read with Lua's lexical rules up to the block's closing `}`. Lua's parser checks it at compile time (**A5031**, at the `.ara` line); its annotated functions are members of the file's `lua` namespace, which also re-exports `std.lua`'s `Value`, `LuaError`, `Lua`, `Call`, `c`, and `lastError` ([Embedded Lua](/docs/guide/lua#lua-in-an-ara-file-lua---)) |
+
+`lua` is not a keyword: it starts a block only as `lua {` at file scope, and is an
+ordinary name everywhere else.
+
 ## Parameter passing modes in function types
 
 A `fn(...)` type carries the same per-parameter passing modes as a parameter
@@ -82544,6 +83157,33 @@ Modes participate in the function type's identity, so `fn(move A) void` and
 other. A C-callconv function type (`export(.c) fn(...)`) has no source modes —
 its boundary is the C ABI — so modes are ignored in its identity and at call
 sites.
+
+## Names spelled like keywords
+
+`@"name"` is a quoted identifier: the name `name`, even when it is spelled
+like a keyword. It is accepted everywhere a name is (declarations, bindings,
+fields, parameters, references, and members), and it denotes the same
+declaration as the bare spelling would. Its content must be an identifier
+(a letter or `_`, then letters, digits, or `_`), on one line.
+
+```ara
+const sel = @import("sys/select.h");
+
+pub const Shape = struct {
+    @"type": i32,
+};
+
+fn wait(fd: c_int, set: *sel.fd_set, timeout: *sel.timeval) c_int {
+    return sel.select(fd + 1, set, null, null, timeout);
+}
+```
+
+After `.`, a member name may also be written bare even when it is a keyword
+(`sel.select(…)`, `shape.type`), because no Ara form puts a keyword there. This
+is how C functions, globals, and fields whose names are Ara keywords are used:
+the C frontend imports them under their C names, unchanged. `araba fmt` writes
+a member after `.` bare and every other keyword-spelled name (a declaration,
+binding, field, or parameter) in the quoted form.
 
 ## Removed surfaces
 
@@ -83844,7 +84484,7 @@ f"hi {name}"
   <Rule n="R3">A literal never allocates and is never implicitly a `String` or `CString`. Build those with an allocator.</Rule>
   <Rule n="R4">A literal's bytes live in read-only storage. A bare literal cannot be a writable `[]u8`. Copy it into an array (`var b: [12]u8 = "hello world";`) and slice that.</Rule>
   <Rule n="R5">A `[:0]const u8` or `CStr` literal stores a trailing NUL. The NUL is not counted in `.len`.</Rule>
-  <Rule n="R6">A literal passed to a C parameter of type `[*c]const c_char` or `[*c]const u8` becomes a pointer to its first byte.</Rule>
+  <Rule n="R6">A literal passed to a C parameter of type `[*c]const c_char` or `[*c]const u8` becomes a pointer to its first byte, followed by a NUL. So does a name bound by `const` to a literal (a module constant, another module's constant, or a local `const`), which stands for that literal. A `var` or a slice does not: its bytes are not known to end in a NUL.</Rule>
   <Rule n="R7">`==` compares the exact UTF-8 bytes of two `str` values.</Rule>
   <Rule n="R8">Integer indexing of a `str` is rejected. Choose a view: `s.asBytes()[i]`, `s.codepoints()`, or `s.graphemes()`.</Rule>
   <Rule n="R9">`'x'` is a `char`, one Unicode scalar. With an expected `u8` it accepts exactly one byte. A non-ASCII scalar never becomes a byte silently.</Rule>
@@ -84108,6 +84748,7 @@ and exits with status `0`. For package workflows, start with the
 | Memory and concurrency | `move`/`drop`, checked versus raw pointers, `Cell`/`RefCell`, `Send`/`Sync`, tasks, queues, and `select`. | [Memory behavior](/docs/guide/memory), [Exclusivity](/docs/language-reference/exclusivity), [Concurrency safety](/docs/language-reference/concurrency-safety) |
 | Compile time | Type factories, comptime evaluation, reflection, builtins, and generated declarations. | [Comptime](/docs/guide/04-generics-and-inheritance#1-generic-type-factories-and-functions), [Surface](/docs/language-reference/surface#compile-time-evaluation) |
 | C and C++ | `.h` dispatch, C ABI/coercions, exported callbacks, and the restricted C++ bridge. | [C interop](/docs/guide/c-interop), [C++ interop](/docs/guide/cpp-interop) |
+| Embedded Lua | Built-in Lua 5.4, `@import("x.lua")` typed modules, and `std.lua`. | [Embedded Lua](/docs/guide/lua) |
 | Tooling and packages | `araba.aon`, typed `build.ara`, the nine-field `process.App`, formatter behavior, profiles, and targets. | [Developer tools](/docs/guide/14-developer-tools), [Standard library](/docs/api/std), [Targets](/docs/design/release-gates#tooling-and-targets) |
 
 ## Learning path
@@ -85416,7 +86057,7 @@ form `a[0..]` and carry their length with them. The array literal is written
 
 ## Traps
 
-- **Only true literals convert to `[*c]const c_char`.** A dynamic slice `[]const u8` may lack a trailing NUL, so convert it with a helper or a NUL-terminated buffer.
+- **Only literals convert to `[*c]const c_char`.** That includes multi-line `"""..."""` and raw `r"..."` literals, and a `const` bound to a literal. A `var`, a parameter, or a dynamic slice `[]const u8` may lack a trailing NUL, so convert it with a helper or a NUL-terminated buffer.
 - **Header names are simple.** An absolute path, a `..` segment or an environment variable is rejected. Put the header on the include path declared in the build.
 - **C layout is opt-in.** A plain `struct` makes no layout promise. Use `extern struct` when a C library needs the layout.
 - **An untagged `union` does not record which field is live.** Use `union(enum)` for data you read safely.

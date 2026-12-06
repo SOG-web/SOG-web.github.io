@@ -134,6 +134,9 @@ Talk to C and target other machines.
   <Card title="C++ interop" href="/docs/guide/cpp-interop" icon="braces">
     Generated C ABI shims and the narrowly restricted `.hpp` import.
   </Card>
+  <Card title="Embedded Lua" href="/docs/guide/lua" icon="file-code">
+    Lua 5.4 built in: import `.lua` files as typed modules, or drive Lua with `std.lua`.
+  </Card>
   <Card title="Targets and cross-compiling" href="/docs/guide/targets" icon="target">
     Choose a target triple and see what each tier supports.
   </Card>

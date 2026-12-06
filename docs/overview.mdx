@@ -74,6 +74,7 @@ and exits with status `0`. For package workflows, start with the
 | Memory and concurrency | `move`/`drop`, checked versus raw pointers, `Cell`/`RefCell`, `Send`/`Sync`, tasks, queues, and `select`. | [Memory behavior](/docs/guide/memory), [Exclusivity](/docs/language-reference/exclusivity), [Concurrency safety](/docs/language-reference/concurrency-safety) |
 | Compile time | Type factories, comptime evaluation, reflection, builtins, and generated declarations. | [Comptime](/docs/guide/04-generics-and-inheritance#1-generic-type-factories-and-functions), [Surface](/docs/language-reference/surface#compile-time-evaluation) |
 | C and C++ | `.h` dispatch, C ABI/coercions, exported callbacks, and the restricted C++ bridge. | [C interop](/docs/guide/c-interop), [C++ interop](/docs/guide/cpp-interop) |
+| Embedded Lua | Built-in Lua 5.4, `@import("x.lua")` typed modules, and `std.lua`. | [Embedded Lua](/docs/guide/lua) |
 | Tooling and packages | `araba.aon`, typed `build.ara`, the nine-field `process.App`, formatter behavior, profiles, and targets. | [Developer tools](/docs/guide/14-developer-tools), [Standard library](/docs/api/std), [Targets](/docs/design/release-gates#tooling-and-targets) |
 
 ## Learning path

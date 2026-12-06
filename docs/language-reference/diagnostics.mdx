@@ -189,6 +189,13 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `lock_stale` | `A5022` |
 | `lock_version` | `A5020` |
 
+## luxxx band
+
+| Code | Variant |
+| --- | --- |
+| `lua_export_unsupported` | `A5032` |
+| `lua_module_failed` | `A5031` |
+
 ## maxxx band
 
 | Code | Variant |
@@ -301,6 +308,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `unsupported_target` | `A5005` |
 | `unsupported_type` | `A3014` |
 | `unsupported_va_list_abi` | `A5006` |
+| `untranslated_c_declaration` | `A5030` |
 
 ## usxxx band
 

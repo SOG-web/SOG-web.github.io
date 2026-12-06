@@ -146,7 +146,7 @@ form `a[0..]` and carry their length with them. The array literal is written
 
 ## Traps
 
-- **Only true literals convert to `[*c]const c_char`.** A dynamic slice `[]const u8` may lack a trailing NUL, so convert it with a helper or a NUL-terminated buffer.
+- **Only literals convert to `[*c]const c_char`.** That includes multi-line `"""..."""` and raw `r"..."` literals, and a `const` bound to a literal. A `var`, a parameter, or a dynamic slice `[]const u8` may lack a trailing NUL, so convert it with a helper or a NUL-terminated buffer.
 - **Header names are simple.** An absolute path, a `..` segment or an environment variable is rejected. Put the header on the include path declared in the build.
 - **C layout is opt-in.** A plain `struct` makes no layout promise. Use `extern struct` when a C library needs the layout.
 - **An untagged `union` does not record which field is live.** Use `union(enum)` for data you read safely.

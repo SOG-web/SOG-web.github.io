@@ -1,12 +1,12 @@
 ---
 title: "Ara Swallows C — and the Native Surface Beneath It"
-description: "How Ara treats C as a compiler-supported input — .h-dispatched @import containers configured in build.ara, zero-cost coercions with a one-way boundary, honest layout and ABI at the edge — and how Ara's own primitives retire C shims for Unicode width, TOML, crypto, and atomics, up through the targets it promoted from unsupported, the C it keeps on purpose, and generated C ABI shims for C++."
+description: "How Ara treats C as a compiler-supported input — .h-dispatched @import containers configured in build.ara, zero-cost coercions with a one-way boundary, honest layout and ABI at the edge — and how Ara's own primitives retire C shims for Unicode width, TOML, crypto, and atomics, up through the targets it promoted from unsupported, the C it keeps on purpose, generated C ABI shims for C++, and Lua 5.4 built in as the embedded scripting language."
 date: 2026-09-18
 type: blog
 authors: ["The Ara Team"]
 ---
 
-Languages that won systems programming — C++, Zig, Objective-C — did so by **assimilating C**, not isolating it. Ara has treated C as an ABI substrate with Clang as the layout oracle since the earliest design. This dispatch describes the committed C model, where native configuration lives, the ergonomics that remove binding ceremony, the places where the boundary quietly disagreed with the target and how they were made honest, how Ara's own primitives retire vendored C shims under a differential vector harness, and the native surface beneath it all: text and bytes, wide atomics and data layout, two targets promoted from unsupported once something could actually execute their binaries, the C that stays on purpose with a machine-checked ledger, and C++ reached through generated shims without ever growing a C++ frontend.
+Languages that won systems programming — C++, Zig, Objective-C — did so by **assimilating C**, not isolating it. Ara has treated C as an ABI substrate with Clang as the layout oracle since the earliest design. This dispatch describes the committed C model, where native configuration lives, the ergonomics that remove binding ceremony, the places where the boundary quietly disagreed with the target and how they were made honest, how Ara's own primitives retire vendored C shims under a differential vector harness, and the native surface beneath it all: text and bytes, wide atomics and data layout, two targets promoted from unsupported once something could actually execute their binaries, the C that stays on purpose with a machine-checked ledger, C++ reached through generated shims without ever growing a C++ frontend, and Lua, a C library Ara now ships as a language you can import.
 
 ## 1. One import grammar, two deterministic branches
 
@@ -605,7 +605,67 @@ Both paths are covered by the test suite, alongside the accepted and rejected `.
 
 **Out of scope, explicitly:** a C++ frontend, STL containers as native Ara types, exceptions crossing the boundary, RTTI-driven dispatch, and full template metaprogramming. The bet is the same one that made C work: own the ABI, generate the ceremony, and keep the language model intact.
 
-## 11. What stays C, and why that is written down
+## 11. Lua: the scripting language that ships with the compiler
+
+C programs have embedded Lua for configuration, game logic, plugins, and user scripts for decades, because it is small, fast, and plain ISO C. Ara now does the same by default. Lua 5.4.7 is vendored into the standard library and compiled from source like any other C module, so a program that uses Lua needs nothing installed, on any target Ara builds for ([RFC 0031](/docs/rfcs/0031-embedded-lua)).
+
+The interesting part is not the vendoring. It is that a `.lua` file goes through the same import a C header does:
+
+```lua
+-- game.lua
+---@param n integer
+---@return integer
+function fib(n)
+  if n < 2 then return n end
+  return fib(n - 1) + fib(n - 2)
+end
+```
+
+```ara
+const game = @import("game.lua");
+
+fn main() u8 {
+    const value = game.fib(10) catch return 1;   // 55
+    return if (value == 55) 0 else 2;
+}
+```
+
+At compile time Lua's own parser checks the file, so a broken script fails the build instead of the first run that reaches it. The compiler reads the file's interface: every top-level `function`, plus the members of a returned module table. It types each member from the `---@param` and `---@return` annotations that Lua's language server already uses: `integer` is `i64`, `number` is `f64`, a `string` result is copied into a caller-supplied buffer, and anything unannotated is a `lua.Value` handle. Every call returns `lua.LuaError!T`, because Lua can raise at run time. The result is an ordinary generated Ara module that carries the Lua source inside the program, so the binary runs where the `.lua` file does not exist.
+
+The other direction is one attribute. `export(.lua)` makes a top-level Ara function a Lua global in every state the program creates. The compiler generates the C-ABI trampoline and the registration code, and it checks integer arguments against the parameter's range, so a Lua value that does not fit an Ara `u8` is Lua's own "bad argument" error rather than a silent truncation. A parameter type with no Lua value is `A5032` at compile time.
+
+```ara
+export(.lua)
+fn damage(base: i64, bonus: i64) i64 {
+    return base + bonus;
+}
+```
+
+When the Lua is short, it can live in the Ara file. A file-scope `lua { ... }` block is read with Lua's lexical rules, so a `}` in a string, a comment, a long bracket, or a table constructor does not end it. Its annotated functions are members of `lua`:
+
+```ara
+lua {
+    ---@param a integer
+    ---@param b integer
+    ---@return integer
+    function add(a, b) return a + b end
+}
+
+fn main() u8 {
+    const sum = lua.add(20, 22) catch return 1;
+    return @truncate(u8, sum);                     // 42
+}
+```
+
+The block's Lua keeps the file's byte offsets, so Lua's line numbers are the `.ara` file's. A syntax error inside the block is `A5031` at that line and column, and a run-time error reads `main.ara:33: boom`. `lua` is not a keyword: only `lua {` at file scope starts a block.
+
+Because every Lua member is an ordinary module member, the editor needed no Lua mode for completion, hover, or type checking. Two things were added for it. Go-to-definition moves from a generated member to the Lua function that defines it, in the `.lua` file or in the block. An imported file's syntax error is reported inside that `.lua` file, with the `@import` as its import site, the same way a broken Ara module is. The tree-sitter grammar reads a block's body with an external scanner and injects the Lua grammar, so editors highlight it as Lua.
+
+For code that arrives at run time, `std.lua` is the hands-on API: a state of your own, `run` and `runFile`, globals, and Ara functions registered for Lua, with `lua.c` exposing Lua's whole C API when the wrappers do not cover something.
+
+The status is **preview**, gated by the unit and end-to-end suites on macOS and `x86_64-linux-gnu`. What crosses the boundary is deliberately narrow today: integers, `f64`, `bool`, C strings, and `lua.Value` handles. Tables do not yet map to Ara structs, a Lua function with several results keeps the first, and an Ara error union is not yet turned into a Lua error. The [Embedded Lua guide](/docs/guide/lua) has the full type map.
+
+## 12. What stays C, and why that is written down
 
 Ara no longer pretends every C dependency is temporary. After the façade retirements and the pure-Ara crypto port, eight libraries remain on purpose — and that retention is an auditable contract rather than tribal knowledge.
 
@@ -615,7 +675,7 @@ A ledger nobody checks is a comment, so the file is compiled against reality. Th
 
 The bump procedure is deliberately narrow: triage the advisory, re-vendor, refresh the recorded hash, update the offline advisory snapshot where needed, then run the named gates. What this is *not* matters as much: it is not a re-vendoring project and not a promise to port these engines. A pure-Ara codec or regexp engine stays long-horizon work, gated on the same differential harness that retired Unicode widths and TOML. The point of the ledger is narrower — "which C do we ship, and why" gets one machine-checkable answer, so a security bump has an owner, a recorded pin, and an SBOM line before anyone has to reconstruct them under pressure. Details in [Tier-0 C retention](/docs/design/tier0-c).
 
-## 12. The same discipline, one editor buffer over
+## 13. The same discipline, one editor buffer over
 
 The boundary problem is not unique to C. `araba-lsp` faces it between *producers*: an editor sends a keystroke, not a file, and a language server can be correct about the compiler and still be wrong about the buffer.
 
@@ -625,7 +685,7 @@ Fast truth and slow truth are also different truths. The fast tier lexes and par
 
 Diagnostics are now stored per `(tag, uri)` — `.syntax`, `.compiler`, and a `.build` tag reserved for build-on-save — where each entry carries the document version it was computed from and owns its diagnostic list in its own arena. A push whose version is older than the stored entry is dropped. The full pass clears the superseded `.syntax` tag, so a later clean analysis does not leave a stale parse error behind. A published document is one merged, version-stamped notification, and `didClose` or a watched-file deletion clears every tag for a URI and publishes one empty snapshot — which is what makes a closed file's squiggles actually disappear. It is not a second type model: each diagnostic is already built from compiler facts; the collection only holds and merges them, exactly as the C boundary only mirrors what the target already says.
 
-## 13. What's next
+## 14. What's next
 
 The committed direction for native code is:
 
@@ -633,6 +693,7 @@ The committed direction for native code is:
 - grow macro projection past expression and errno-style lvalues to typed parameter passing for statement-shaped function-like macros;
 - carry `wasm32-wasi` and `linux-aarch64` past preview — full WASI I/O and a hosted `App` on one side, platform packages, syscalls and TLS on real arm64 hardware on the other, plus the Windows runner blocked by its `stdlib.h` pointer-macro projection;
 - extend `bindgen-cxx` beyond the first slice — class templates (explicit `--instantiate` names are declared today but their methods are not yet thunked), POD structs by value, and function-local `.hpp` imports;
+- widen the Lua boundary: `---@class` tables as Ara structs, multiple results, `[]const u8` strings, and Ara error unions raised as Lua errors;
 - finish the remaining register-boundary coercions, which today refuse loudly with `A5008` rather than guess;
 - keep the C error bridge, `printf` format verification (`A3050`), and the vector-harness migrations moving as separate, verified steps — the codec engines and the regexp engine are the remaining candidates, and each is long-horizon.
 
@@ -641,6 +702,7 @@ Ara's bet has not changed: the fastest path to a new systems language is not pre
 ## Further reading
 
 - [C Interop Guide](/docs/guide/c-interop)
+- [Embedded Lua guide](/docs/guide/lua) and [RFC 0031](/docs/rfcs/0031-embedded-lua)
 - [Memory Behavior — Affine & Linear](/docs/guide/memory)
 - [Pattern Matching — Union vs Enum](/docs/guide/pattern-matching)
 - [Build configuration guide](/docs/guide/developer-tools)

@@ -23,7 +23,7 @@
     <title>Ara Swallows C — and the Native Surface Beneath It</title>
     <link>https://sog-web.github.io/blog/swallowing-c-ergonomics</link>
     <guid isPermaLink="true">https://sog-web.github.io/blog/swallowing-c-ergonomics</guid>
-    <description>How Ara treats C as a compiler-supported input — .h-dispatched @import containers configured in build.ara, zero-cost coercions with a one-way boundary, honest layout and ABI at the edge — and how Ara&#39;s own primitives retire C shims for Unicode width, TOML, crypto, and atomics, up through the targets it promoted from unsupported, the C it keeps on purpose, and generated C ABI shims for C++.</description>
+    <description>How Ara treats C as a compiler-supported input — .h-dispatched @import containers configured in build.ara, zero-cost coercions with a one-way boundary, honest layout and ABI at the edge — and how Ara&#39;s own primitives retire C shims for Unicode width, TOML, crypto, and atomics, up through the targets it promoted from unsupported, the C it keeps on purpose, generated C ABI shims for C++, and Lua 5.4 built in as the embedded scripting language.</description>
     <pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate>
   </item>
   <item>
