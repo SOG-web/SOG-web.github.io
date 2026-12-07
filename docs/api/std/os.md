@@ -176,7 +176,7 @@ step is visible: accept a connection, wait for it to send data, and echo it back
 const alloc = @import("std.mem.alloc");
 const poller = @import("std.os.poller");
 const socket = @import("std.net.socket");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 const listener_token: u64 = 0;
 const client_token: u64 = 1;
@@ -233,7 +233,7 @@ The shape of a real server loop (fill in your own connection table):
 const poller = @import("std.os.poller");
 const socket = @import("std.net.socket");
 const signal = @import("std.os.signal");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn serve(events: *poller.Poller, listener: *const socket.TcpListener) void {
     var ready: [128]poller.Event = undefined;
@@ -286,7 +286,7 @@ code, by *consuming* the bit.
 const signal = @import("std.os.signal");
 const poller = @import("std.os.poller");
 const alloc = @import("std.mem.alloc");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main() u8 {
     var events = poller.Poller.new(alloc.defaultAllocator()) catch return 1;

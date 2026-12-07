@@ -217,3 +217,6 @@ generic `F` (same pattern as `tests/bootstrap/closures.ara`).
 
 **Generics:** `I, T`
 
+Drain `inner` into `out` (capacity-limited). Returns count written.
+
+

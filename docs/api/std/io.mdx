@@ -30,7 +30,7 @@ and buffered readers and writers), and `printf` (formatted printing).
 ## Import
 
 ```ara
-const io = @import("std.io.io");
+const io = @import("std.io");
 const bufio = @import("std.io.bufio");
 const printf = @import("std.io.printf");
 ```
@@ -41,7 +41,7 @@ This program copies one in-memory stream into another through a four-byte scratc
 buffer. It exits with `0`.
 
 ```ara
-const io = @import("std.io.io");
+const io = @import("std.io");
 const bufio = @import("std.io.bufio");
 const str = @import("std.text.str");
 
@@ -207,7 +207,7 @@ tested with a fake one. Standard output is `print`; standard error is `eprint`.
 Leveled and structured log lines go to standard error.
 
 ```ara
-const io = @import("std.io.io");
+const io = @import("std.io");
 
 fn main() u8 {
     const console = io.OsConsole {};

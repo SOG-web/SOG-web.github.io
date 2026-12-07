@@ -58,7 +58,7 @@ timeout. Then call `readWatched()` until it returns `null`:
 const signal = @import("std.os.signal");
 const poller = @import("std.os.poller");
 const alloc = @import("std.mem.alloc");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main() u8 {
 var events = poller.Poller.new(alloc.defaultAllocator()) catch return 1;

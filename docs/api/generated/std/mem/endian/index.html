@@ -423,10 +423,20 @@ bytes. Mutates <code>buf</code>; no allocation.</p>
 <h2 id="generic-templates"><a class="blume-heading-anchor" href="#generic-templates">Generic Templates</a></h2>
 <h3 id="fn-readintbytes-u8-order-byteorder-t"><a class="blume-heading-anchor" href="#fn-readintbytes-u8-order-byteorder-t"><code>fn readInt(bytes: u8, order: ByteOrder) T</code></a></h3>
 <p><strong>Generics:</strong> <code>T</code></p>
+<p>Read an integer of type <code>T</code> (any integer type up to 16 bytes) from
+<code>bytes</code> in <code>order</code>. Returns null when <code>bytes</code> is shorter than
+<code>@sizeOf(T)</code>. Bytes are assembled with shifts, so <code>bytes</code> needs no
+particular alignment:</p>
+<pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130; overflow-x: auto;" tabindex="0" data-language="ara"><code><span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> value = endian.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">readInt</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">u32</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">, bytes, .</span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">Big</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">) </span><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">orelse</span><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF"> return</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> null;</span></span></code></pre>
 <h3 id="fn-writeintdest-u8-value-t-order-byteorder-usize"><a class="blume-heading-anchor" href="#fn-writeintdest-u8-value-t-order-byteorder-usize"><code>fn writeInt(dest: u8, value: T, order: ByteOrder) usize</code></a></h3>
 <p><strong>Generics:</strong> <code>T</code></p>
+<p>Write <code>value</code> (any integer type up to 16 bytes) into <code>dest</code> in <code>order</code>.
+Returns the number of bytes written, or null when <code>dest</code> is shorter than
+<code>@sizeOf(T)</code>.</p>
 <h3 id="fn-byteswapx-t-t"><a class="blume-heading-anchor" href="#fn-byteswapx-t-t"><code>fn byteSwap(x: T) T</code></a></h3>
 <p><strong>Generics:</strong> <code>T</code></p>
+<p>Reverse the byte order of an integer (identity for one-byte types).
+Thin alias over the compiler <code>@byteSwap</code> builtin.</p>
 <h3 id="fn-cursorreadcursor-cursor-t"><a class="blume-heading-anchor" href="#fn-cursorreadcursor-cursor-t"><code>fn cursorRead(cursor: Cursor) T</code></a></h3>
 <p><strong>Generics:</strong> <code>T</code></p>
 <h3 id="fn-cursorwritecursor-cursor-value-t-usize"><a class="blume-heading-anchor" href="#fn-cursorwritecursor-cursor-value-t-usize"><code>fn cursorWrite(cursor: Cursor, value: T) usize</code></a></h3>

@@ -80,7 +80,7 @@ into `std`.)
 const pg = @import("pg");
 const net = @import("std.net.socket");
 const alloc = @import("std.mem.alloc");
-const time = @import("std.time.time");
+const time = @import("std.time");
 const str = @import("std.text.str");
 const endian = @import("std.mem.endian");
 const concurrency = @import("std.sync.concurrency");

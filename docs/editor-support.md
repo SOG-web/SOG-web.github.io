@@ -177,8 +177,9 @@ build errors. Disk results
 retain the captured document/workspace revision and never attach to dirty or
 reopened buffers. Build output is limited to 4 MiB and 4096 nonempty records;
 diagnostic source reads share a 16 MiB budget. A build exceeding 15 minutes is cancelled
-and its direct child reaped. Related locations use their reported file and the
-negotiated character encoding. Full descendant cleanup remains separate work.
+and its POSIX process group is terminated (`SIGKILL`) before reaping (processes that
+explicitly leave the process group into a new session remain outside POSIX process-group
+containment). Related locations use their reported file and the negotiated character encoding.
 
 `buildOnSave` is off by default. Only global user settings or explicit client
 configuration can enable it; project `ara.json` may disable it but cannot grant

@@ -7,9 +7,9 @@ committed final 1.0 imports.</p></div></aside>
 borrows reject unproven cross-task transfer/sharing in checked code; they do not
 prove logical-race or deadlock freedom inside <code>trust</code>/FFI (RFC 0006). Substrate:
 LLVM atomic instructions via <code>@atomicLoad</code> / <code>@atomicStore</code> / <code>@cmpxchgStrong</code> /
-<code>@fence</code> / <code>@atomicRmw</code> (OLA-512 / OLA-613; the former C11 <code>sync_atomics.c</code> shim
-is gone), plus pthread / Win32 SRWLock for mutexes, wrapped so public Ara APIs
-never expose <code>[*c]</code>.</p>
+<code>@cmpxchgWeak</code> / <code>@fence</code> / <code>@atomicRmw</code> (OLA-512 / OLA-613 / OLA-2513; the former
+C11 <code>sync_atomics.c</code> shim is gone), plus pthread / Win32 SRWLock for mutexes,
+wrapped so public Ara APIs never expose <code>[*c]</code>.</p>
 <hr/>
 <h2 id="sequencing"><a class="blume-heading-anchor" href="#sequencing">Sequencing</a></h2>
 <div class="blume-table-scroll" tabindex="0"><table>
@@ -37,8 +37,8 @@ never expose <code>[*c]</code>.</p>
 <tr>
 <td>P2</td>
 <td>Memory model decision in RFC 0006</td>
-<td><code>std.atomic</code> — load/store/CAS/fence</td>
-<td><strong>Implemented (OLA-411)</strong></td>
+<td><code>std.atomic</code> — <code>Value(T)</code> typed cell + load/store/CAS/fence</td>
+<td><strong>Implemented (OLA-411 / OLA-2513)</strong></td>
 </tr>
 <tr>
 <td>P3</td>
@@ -56,20 +56,38 @@ never expose <code>[*c]</code>.</p>
 </table></div>
 <hr/>
 <h2 id="stdatomic"><a class="blume-heading-anchor" href="#stdatomic"><code>std.atomic</code></a></h2>
-<p>Thin wrappers over LLVM atomics (no C shim):</p>
+<p>Typed atomic cells (<code>Value(T)</code>, importable via either <code>@import(&quot;std.atomic&quot;)</code> or
+<code>@import(&quot;std.sync.atomic&quot;)</code>) plus thin free-function wrappers over LLVM atomics
+(no C shim):</p>
 <ul>
-<li>Integer widths <code>u8</code>…<code>u64</code>, <code>i8</code>…<code>i64</code>, <code>usize</code>/<code>isize</code></li>
-<li>Pointers via <code>loadPtr</code> / <code>storePtr</code> / <code>compareExchangePtr</code> (<code>?*anyopaque</code> cells)</li>
-<li>Orderings: <code>relaxed</code>, <code>acquire</code>, <code>release</code>, <code>acq_rel</code>, <code>seq_cst</code></li>
+<li><strong>Typed cell (<code>Value(T)</code>)</strong> — wraps a <code>private raw: T</code> payload and satisfies
+<code>Send</code> + <code>Sync</code> without caller <code>trust</code>; all operations take <code>*const Self</code>
+(interior mutability) so tasks can share <code>&amp;counter</code> cleanly under <code>ThreadedIo</code>:
+<ul>
+<li>Supported <code>T</code>: integers <code>u8</code>…<code>u64</code> / <code>i8</code>…<code>i64</code> / <code>usize</code> / <code>isize</code> (plus
+16-byte <code>u128</code>/<code>i128</code> on targets with inline 16-byte CAS: <code>x86_64</code>, <code>aarch64</code>),
+<code>bool</code>, <code>enum</code>, <code>raw *U</code> / <code>raw *const U</code>, and <code>?*anyopaque</code> (represented
+as a single-word atomic pointer slot, <code>null</code> ↔ <code>0</code>). Checked pointers
+(<code>*U</code>, <code>*const U</code>) and unsupported widths are rejected at compile time.</li>
+<li>Methods on every <code>Value(T)</code>: <code>init</code>, <code>load</code>, <code>store</code>, <code>swap</code>, <code>cmpxchgStrong</code>,
+<code>cmpxchgWeak</code>.</li>
+<li>Integer-only methods (<code>Value(T)</code> where <code>T</code> is an integer): <code>fetchAdd</code>,
+<code>fetchSub</code>, <code>fetchAnd</code>, <code>fetchOr</code>, <code>fetchXor</code>, <code>fetchMax</code>, <code>fetchMin</code>.</li>
 </ul>
-<pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="ara"><code><span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> std = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
+</li>
+<li><strong>Free functions</strong> — <code>loadTyped</code>, <code>storeTyped</code>, <code>casTyped</code>, width-suffixed
+wrappers (<code>loadU8</code>…<code>compareExchangeIsize</code>), pointer wrappers, <code>fetchAdd</code>…<code>exchange</code>,
+and <code>fence</code>.</li>
+<li>Orderings: <code>relaxed</code>, <code>acquire</code>, <code>release</code>, <code>acq_rel</code>, <code>seq_cst</code>.</li>
+</ul>
+<pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="ara"><code><span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> atomic = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.atomic&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
 <span class="line"></span>
-<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">var</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> cell: </span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">u64</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> = </span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">0</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">;</span></span>
-<span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">std.atomic.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">storeU64</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(&amp;cell, </span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">1</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">, .seq_cst);</span></span>
-<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> v = std.atomic.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">loadU64</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(&amp;cell, .acquire);</span></span>
-<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">var</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> expected: </span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">u64</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> = </span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">1</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">;</span></span>
-<span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">_ = std.atomic.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">compareExchangeU64</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(&amp;cell, &amp;expected, </span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">2</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">, .seq_cst, .seq_cst);</span></span>
-<span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">std.atomic.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">fence</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(.seq_cst);</span></span></code></pre>
+<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> counter = atomic.</span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">Value</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">u64</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">).</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">init</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">0</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
+<span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">counter.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">store</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">1</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">, .seq_cst);</span></span>
+<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">var</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> seen = counter.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">load</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(.acquire);</span></span>
+<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">while</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> (!counter.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">cmpxchgWeak</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(&amp;seen, seen + </span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">1</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">, .acq_rel, .acquire)) {}</span></span>
+<span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">_ = counter.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">fetchAdd</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518">1</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">, .seq_cst);</span></span>
+<span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">atomic.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">fence</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(.seq_cst);</span></span></code></pre>
 <p>Compiler-known <code>Send</code>/<code>Sync</code> and scoped task borrows reject unproven
 cross-task transfer/sharing in checked code. They do not prove arbitrary
 happens-before relationships or logical-race freedom inside <code>trust</code>/FFI; TSan

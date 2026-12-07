@@ -45,7 +45,7 @@ A complete program that builds `"HTTP/1.1 200 OK"` into a
 ```ara
 const alloc = @import("std.mem.alloc");
 const bytes = @import("std.mem.bytes");
-const mem = @import("std.mem.mem");
+const mem = @import("std.mem");
 
 fn main() u8 {
 var gpa = alloc.SmpAllocator {};

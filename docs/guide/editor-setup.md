@@ -218,9 +218,9 @@ Build-on-save is the part that runs a build:
 - Enable it in global user settings or client configuration. A project `ara.json` may turn it off but cannot turn it on.
 - The client-only `workspaceTrusted: false` setting denies save execution and cancels active builds. File configuration cannot grant trust. VS Code supplies its workspace trust automatically. Other clients must supply it if they support restricted workspaces, and a client with no trust signal authorizes execution by enabling build-on-save explicitly.
 - That permission covers `build.ara` and every command the configured build runs.
-- One external build runs at a time. Repeated saves of a queued document coalesce, and edits, configuration changes, or closing the document discard obsolete queued saves. A changed workspace revision cancels the active build and reaps its direct child. A build over 15 minutes is cancelled.
+- One external build runs at a time. Repeated saves of a queued document coalesce, and edits, configuration changes, or closing the document discard obsolete queued saves. A changed workspace revision cancels the active build and terminates its isolated POSIX process group. A build over 15 minutes is cancelled.
 - Diagnostics from a build clear unlisted files only after a successful exit and a complete diagnostic stream. A crash, launch failure, malformed output, or incomplete locations produces a visible failure message and keeps the previous build's contribution. Warning-only output cannot erase earlier errors. Results attach only to the captured revision and never to dirty or reopened buffers.
-- Build output is limited to 4 MiB and 4096 non-empty records, and diagnostic source reads share a 16 MiB budget. Full cleanup of descendant processes is separate work.
+- Build output is limited to 4 MiB and 4096 non-empty records, and diagnostic source reads share a 16 MiB budget. On POSIX, owned build subprocesses and their normal descendants run in an isolated process group killed with `SIGKILL` on cancellation, timeout, output limit, or server exit (processes that explicitly escape into a new session remain out of scope).
 
 ## 7. Load and limits
 

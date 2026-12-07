@@ -49,7 +49,7 @@ the program runs, so an `Instant` means nothing after a restart.
 ## Import
 
 ```ara
-const time = @import("std.time.time");
+const time = @import("std.time");
 const clocks = @import("std.time.clock");
 const timer = @import("std.time.timer");
 const stopwatch = @import("std.time.stopwatch");
@@ -72,7 +72,7 @@ re-formatted date.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main(app: *process.App) u8 {
     // 1. Measure with the monotonic clock.
@@ -154,7 +154,7 @@ zero**: it drops the remainder and does not round.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main(app: *process.App) u8 {
     const d = time.Duration.fromMillis(2500); // 2.5 seconds
@@ -197,7 +197,7 @@ three styles so you can pick what fits:
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main(app: *process.App) u8 {
     const huge = time.Duration.max();
@@ -250,7 +250,7 @@ exactly 24 hours). Numbers may have a fraction.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn show(app: *process.App, d: time.Duration) void {
     var buf: [40]u8 = [0];
@@ -298,7 +298,7 @@ running program: do not print it, save it, or send it to another machine.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 const timer = @import("std.time.timer");
 
 fn main(app: *process.App) u8 {
@@ -337,7 +337,7 @@ This function polls until something becomes true or time runs out. It accepts an
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 const clocks = @import("std.time.clock");
 
 /// Calls `ready` until it returns true, or gives up after `limit`.
@@ -389,7 +389,7 @@ ok
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 const timer = @import("std.time.timer");
 const stopwatch = @import("std.time.stopwatch");
 
@@ -433,7 +433,7 @@ time.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 const clocks = @import("std.time.clock");
 
 fn main(app: *process.App) u8 {
@@ -480,7 +480,7 @@ including leap years.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main(app: *process.App) u8 {
     // 2024 was a leap year, 2026 is not.
@@ -519,7 +519,7 @@ plus or minus 2 billion years), so a hostile input cannot wrap around.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn show(app: *process.App, dt: time.DateTime) void {
     var buf: [40]u8 = [0];
@@ -590,7 +590,7 @@ same moment whatever their offsets.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main(app: *process.App) u8 {
     // 11:30 PM UTC on New Year's Eve...
@@ -651,7 +651,7 @@ hour 24, and a leap second.
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main(app: *process.App) u8 {
     var buf: [48]u8 = [0];
@@ -716,7 +716,7 @@ ready-made patterns exist: `mail_pattern`, `date_pattern` (`%Y-%m-%d`), and
 
 ```ara
 const process = @import("runtime.process");
-const time = @import("std.time.time");
+const time = @import("std.time");
 
 fn main(app: *process.App) u8 {
     var buf: [64]u8 = [0];

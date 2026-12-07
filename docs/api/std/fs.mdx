@@ -28,7 +28,7 @@ system. `std.fs.path` is pure string work.
 ## Import
 
 ```ara
-const fs = @import("std.fs.fs");
+const fs = @import("std.fs");
 const path = @import("std.fs.path");
 const append_log = @import("std.fs.append_log");
 ```
@@ -39,7 +39,7 @@ This program writes a file, reads it back, and removes it. It exits with `0` whe
 every step works.
 
 ```ara
-const fs = @import("std.fs.fs");
+const fs = @import("std.fs");
 const str = @import("std.text.str");
 
 fn main() u8 {
@@ -108,7 +108,7 @@ already qualifies.
 exceeds the limit you set. That limit protects you from a huge or endless file.
 
 ```ara
-const fs = @import("std.fs.fs");
+const fs = @import("std.fs");
 const alloc = @import("std.mem.alloc");
 
 fn main() u8 {
@@ -132,7 +132,7 @@ fn main() u8 {
 ### Create a directory, list it, remove it
 
 ```ara
-const fs = @import("std.fs.fs");
+const fs = @import("std.fs");
 
 fn main() u8 {
     fs.mkdirAll("araba_doc_dir") catch return 1;

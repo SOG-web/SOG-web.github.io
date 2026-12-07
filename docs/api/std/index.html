@@ -26,7 +26,7 @@ declaration.</p>
 </tr>
 <tr>
 <td><a href="/docs/api/std/tooling">Tooling</a></td>
-<td><code>std.datatypes</code> (Bloom filter, state machine, quadtree), object pools</td>
+<td>Object pools, Bloom filters, state machines, quadtrees (under <code>std.collections</code>)</td>
 </tr>
 </tbody>
 </table></div>
@@ -194,7 +194,7 @@ declaration.</p>
 <p>Every module is a file, and a file is a container. You import the file you need by
 its path:</p>
 <pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="ara"><code><span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> hash_map = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.collections.hash_map&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
-<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> fs = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.fs.fs&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span></code></pre>
+<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> fs = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.fs&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span></code></pre>
 <p>The path names a folder and a leaf: <code>std.collections</code> is the folder, <code>hash_map</code> is
 the leaf. Folders such as <code>std.collections</code> also re-export their leaves, and
 <code>@import(&quot;std&quot;)</code> is a root that re-exports every folder, but those are maps, not
@@ -306,7 +306,7 @@ in a program and against a fake in a test.</p>
 </tr>
 <tr>
 <td>Console</td>
-<td><code>std.io.io.Console</code></td>
+<td><code>std.io.Console</code></td>
 <td><code>OsConsole</code></td>
 <td><code>process.console()</code></td>
 </tr>
@@ -330,7 +330,7 @@ in a program and against a fake in a test.</p>
 </tr>
 <tr>
 <td>Filesystem</td>
-<td><code>std.fs.fs.Fs</code></td>
+<td><code>std.fs.Fs</code></td>
 <td><code>OsFs</code></td>
 <td><code>process.fs()</code></td>
 </tr>
@@ -348,7 +348,7 @@ in a program and against a fake in a test.</p>
 </tr>
 <tr>
 <td>Logger</td>
-<td><code>std.log.log.Logger</code></td>
+<td><code>std.log.Logger</code></td>
 <td>logger over the ambient console</td>
 <td><code>process.logger()</code></td>
 </tr>
@@ -364,9 +364,9 @@ line goes to standard error.</p>
 <pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="ara"><code><span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> alloc = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.mem.alloc&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
 <span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> bytes = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.mem.bytes&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
 <span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> hash = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.crypto.hash&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
-<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> time = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.time.time&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
-<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> io = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.io.io&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
-<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> log = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.log.log&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
+<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> time = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.time&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
+<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> io = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.io&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
+<span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> log = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.log&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span>
 <span class="line"></span>
 <span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">fn</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0"> main</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">() </span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">u8</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> {</span></span>
 <span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">    var</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> smp = alloc.</span><span style="--shiki-light:#2B3AA8;--shiki-dark:#8FA2FF">SmpAllocator</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> {};</span></span>

@@ -23,7 +23,7 @@ prove that your program is free of logical races or deadlocks, nor that code ins
 
 | You need | Use |
 | --- | --- |
-| One shared counter or flag, updated from several threads | `atomic`: `fetchAdd`, `loadU64`, `storeU64` |
+| One shared counter, flag, enum, or pointer updated across threads | `atomic.Value(T)` (`load`, `store`, `swap`, `cmpxchgStrong`, `cmpxchgWeak`, `fetch*`) |
 | A value that only one thread may touch at a time | `DataMutex(T)` |
 | Protect a block of code or several variables | `Mutex` |
 | Many readers or one writer | `RwLock` |
@@ -40,8 +40,8 @@ prove that your program is free of logical races or deadlocks, nor that code ins
 ## Import
 
 ```ara
-const sync = @import("std.sync.sync");
-const atomic = @import("std.sync.atomic");
+const sync = @import("std.sync");
+const atomic = @import("std.atomic");          // or @import("std.sync.atomic")
 const concurrency = @import("std.sync.concurrency");
 const cell = @import("std.sync.cell");
 const closure = @import("std.sync.closure");
@@ -55,7 +55,7 @@ exclusion lock) lets one thread at a time run the code between `lock` and `unloc
 exits with `0` when every check holds.
 
 ```ara
-const sync = @import("std.sync.sync");
+const sync = @import("std.sync");
 const atomic = @import("std.sync.atomic");
 
 var counter: u64 = 0;
@@ -89,6 +89,7 @@ strongest, and the safe default when unsure).
 
 | Name | What it does | Can it fail | Allocates / owner |
 | --- | --- | --- | --- |
+| `atomic.Value(T).init(v)` | Typed lock-free atomic cell (`load`, `store`, `swap`, `cmpxchgStrong`, `cmpxchgWeak`, integer `fetchAdd`/`Sub`/`And`/`Or`/`Xor`/`Max`/`Min`); `Send`/`Sync` | no | no (inline cell; `private raw: T`) |
 | `atomic.loadU8` ... `loadU64`, `loadI8` ... `loadI64`, `loadUsize`, `loadIsize` | Read an integer atomically | no | no |
 | `atomic.storeX`, `atomic.compareExchangeX` | Write; conditional write returning `bool` | no | no |
 | `atomic.fetchAdd`, `fetchSub`, `fetchAnd`, `fetchOr`, `fetchXor`, `exchange` | Update and return the old value | no | no |
@@ -124,7 +125,7 @@ twice is safe because the guard never unlocks twice. `tryLock()` returns `null`
 instead of waiting.
 
 ```ara
-const sync = @import("std.sync.sync");
+const sync = @import("std.sync");
 
 fn main() u8 {
     var total = sync.DataMutex(u32).init(1);

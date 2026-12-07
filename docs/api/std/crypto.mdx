@@ -26,7 +26,7 @@ authentication, encryption, signatures, session tokens.
 ## Import
 
 ```ara
-const crypto = @import("std.crypto.crypto");
+const crypto = @import("std.crypto");
 const uuid = @import("std.crypto.uuid");
 ```
 
@@ -40,7 +40,7 @@ This program computes a SHA-256 digest and an HMAC, draws operating-system
 entropy, and compares two buffers in constant time. It exits with `0`.
 
 ```ara
-const crypto = @import("std.crypto.crypto");
+const crypto = @import("std.crypto");
 
 fn main() u8 {
     var digest: [32]u8 = [0];
@@ -103,7 +103,7 @@ plaintext. It writes the ciphertext and a 16-byte tag. Decrypting checks the tag
 first.
 
 ```ara
-const crypto = @import("std.crypto.crypto");
+const crypto = @import("std.crypto");
 
 fn main() u8 {
     var key: [32]u8 = [0];
@@ -139,7 +139,7 @@ An Ed25519 key pair starts from a 32-byte *seed*. Keep the seed secret and share
 the public key.
 
 ```ara
-const crypto = @import("std.crypto.crypto");
+const crypto = @import("std.crypto");
 
 fn main() u8 {
     var seed: [32]u8 = [0];

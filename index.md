@@ -237,44 +237,41 @@
 - [runtime.process](https://sog-web.github.io/docs/api/generated/runtime/process): Generated API reference for runtime.process.
 - [runtime.streams](https://sog-web.github.io/docs/api/generated/runtime/streams): Generated API reference for runtime.streams.
 - [std](https://sog-web.github.io/docs/api/generated/std): Generated API reference for std.
+- [std.atomic](https://sog-web.github.io/docs/api/generated/std/atomic): Generated API reference for std.atomic.
 - [std.cli](https://sog-web.github.io/docs/api/generated/std/cli): Generated API reference for std.cli.
-- [std.cli.cli](https://sog-web.github.io/docs/api/generated/std/cli/cli): Generated API reference for std.cli.cli.
 - [std.collections](https://sog-web.github.io/docs/api/generated/std/collections): Generated API reference for std.collections.
 - [std.collections.array_hash_map](https://sog-web.github.io/docs/api/generated/std/collections/array_hash_map): Generated API reference for std.collections.array_hash_map.
 - [std.collections.array_list](https://sog-web.github.io/docs/api/generated/std/collections/array_list): Generated API reference for std.collections.array_list.
 - [std.collections.bit_set](https://sog-web.github.io/docs/api/generated/std/collections/bit_set): Generated API reference for std.collections.bit_set.
+- [std.collections.bloom_filter](https://sog-web.github.io/docs/api/generated/std/collections/bloom_filter): Generated API reference for std.collections.bloom_filter.
+- [std.collections.bstree](https://sog-web.github.io/docs/api/generated/std/collections/bstree): Generated API reference for std.collections.bstree.
 - [std.collections.byte_queue](https://sog-web.github.io/docs/api/generated/std/collections/byte_queue): Generated API reference for std.collections.byte_queue.
 - [std.collections.cmp](https://sog-web.github.io/docs/api/generated/std/collections/cmp): Generated API reference for std.collections.cmp.
 - [std.collections.deque](https://sog-web.github.io/docs/api/generated/std/collections/deque): Generated API reference for std.collections.deque.
+- [std.collections.fsm](https://sog-web.github.io/docs/api/generated/std/collections/fsm): Generated API reference for std.collections.fsm.
 - [std.collections.hash_map](https://sog-web.github.io/docs/api/generated/std/collections/hash_map): Generated API reference for std.collections.hash_map.
 - [std.collections.hash_set](https://sog-web.github.io/docs/api/generated/std/collections/hash_set): Generated API reference for std.collections.hash_set.
 - [std.collections.iter](https://sog-web.github.io/docs/api/generated/std/collections/iter): Generated API reference for std.collections.iter.
 - [std.collections.linked_list](https://sog-web.github.io/docs/api/generated/std/collections/linked_list): Generated API reference for std.collections.linked_list.
 - [std.collections.option](https://sog-web.github.io/docs/api/generated/std/collections/option): Generated API reference for std.collections.option.
+- [std.collections.pool](https://sog-web.github.io/docs/api/generated/std/collections/pool): Generated API reference for std.collections.pool.
 - [std.collections.priority_queue](https://sog-web.github.io/docs/api/generated/std/collections/priority_queue): Generated API reference for std.collections.priority_queue.
+- [std.collections.quadtree](https://sog-web.github.io/docs/api/generated/std/collections/quadtree): Generated API reference for std.collections.quadtree.
 - [std.collections.ring_buffer](https://sog-web.github.io/docs/api/generated/std/collections/ring_buffer): Generated API reference for std.collections.ring_buffer.
 - [std.collections.slice](https://sog-web.github.io/docs/api/generated/std/collections/slice): Generated API reference for std.collections.slice.
 - [std.collections.sorted_set](https://sog-web.github.io/docs/api/generated/std/collections/sorted_set): Generated API reference for std.collections.sorted_set.
 - [std.compress](https://sog-web.github.io/docs/api/generated/std/compress): Generated API reference for std.compress.
 - [std.compress.archive](https://sog-web.github.io/docs/api/generated/std/compress/archive): Generated API reference for std.compress.archive.
-- [std.compress.compress](https://sog-web.github.io/docs/api/generated/std/compress/compress): Generated API reference for std.compress.compress.
 - [std.compress.deflate](https://sog-web.github.io/docs/api/generated/std/compress/deflate): Generated API reference for std.compress.deflate.
 - [std.compress.inflate](https://sog-web.github.io/docs/api/generated/std/compress/inflate): Generated API reference for std.compress.inflate.
 - [std.compress.tar](https://sog-web.github.io/docs/api/generated/std/compress/tar): Generated API reference for std.compress.tar.
 - [std.compress.zip](https://sog-web.github.io/docs/api/generated/std/compress/zip): Generated API reference for std.compress.zip.
 - [std.console](https://sog-web.github.io/docs/api/generated/std/console): Generated API reference for std.console.
 - [std.crypto](https://sog-web.github.io/docs/api/generated/std/crypto): Generated API reference for std.crypto.
-- [std.crypto.crypto](https://sog-web.github.io/docs/api/generated/std/crypto/crypto): Generated API reference for std.crypto.crypto.
 - [std.crypto.curve25519](https://sog-web.github.io/docs/api/generated/std/crypto/curve25519): Generated API reference for std.crypto.curve25519.
 - [std.crypto.hash](https://sog-web.github.io/docs/api/generated/std/crypto/hash): Generated API reference for std.crypto.hash.
 - [std.crypto.random](https://sog-web.github.io/docs/api/generated/std/crypto/random): Generated API reference for std.crypto.random.
 - [std.crypto.uuid](https://sog-web.github.io/docs/api/generated/std/crypto/uuid): Generated API reference for std.crypto.uuid.
-- [std.datatypes](https://sog-web.github.io/docs/api/generated/std/datatypes): Generated API reference for std.datatypes.
-- [std.datatypes.bloom_filter](https://sog-web.github.io/docs/api/generated/std/datatypes/bloom_filter): Generated API reference for std.datatypes.bloom_filter.
-- [std.datatypes.bstree](https://sog-web.github.io/docs/api/generated/std/datatypes/bstree): Generated API reference for std.datatypes.bstree.
-- [std.datatypes.fsm](https://sog-web.github.io/docs/api/generated/std/datatypes/fsm): Generated API reference for std.datatypes.fsm.
-- [std.datatypes.heap](https://sog-web.github.io/docs/api/generated/std/datatypes/heap): Generated API reference for std.datatypes.heap.
-- [std.datatypes.quadtree](https://sog-web.github.io/docs/api/generated/std/datatypes/quadtree): Generated API reference for std.datatypes.quadtree.
 - [std.debug](https://sog-web.github.io/docs/api/generated/std/debug): Generated API reference for std.debug.
 - [std.debug_dwarf](https://sog-web.github.io/docs/api/generated/std/debug_dwarf): Generated API reference for std.debug_dwarf.
 - [std.encoding](https://sog-web.github.io/docs/api/generated/std/encoding): Generated API reference for std.encoding.
@@ -293,11 +290,8 @@
 - [std.encoding.xml](https://sog-web.github.io/docs/api/generated/std/encoding/xml): Generated API reference for std.encoding.xml.
 - [std.encoding.yaml](https://sog-web.github.io/docs/api/generated/std/encoding/yaml): Generated API reference for std.encoding.yaml.
 - [std.eventbus](https://sog-web.github.io/docs/api/generated/std/eventbus): Generated API reference for std.eventbus.
-- [std.eventbus.eventbus](https://sog-web.github.io/docs/api/generated/std/eventbus/eventbus): Generated API reference for std.eventbus.eventbus.
-- [std.fmt](https://sog-web.github.io/docs/api/generated/std/fmt): Generated API reference for std.fmt.
 - [std.fs](https://sog-web.github.io/docs/api/generated/std/fs): Generated API reference for std.fs.
 - [std.fs.append_log](https://sog-web.github.io/docs/api/generated/std/fs/append_log): Generated API reference for std.fs.append_log.
-- [std.fs.fs](https://sog-web.github.io/docs/api/generated/std/fs/fs): Generated API reference for std.fs.fs.
 - [std.fs.path](https://sog-web.github.io/docs/api/generated/std/fs/path): Generated API reference for std.fs.path.
 - [std.hash](https://sog-web.github.io/docs/api/generated/std/hash): Generated API reference for std.hash.
 - [std.hash.adler32](https://sog-web.github.io/docs/api/generated/std/hash/adler32): Generated API reference for std.hash.adler32.
@@ -309,12 +303,11 @@
 - [std.hash.xxhash](https://sog-web.github.io/docs/api/generated/std/hash/xxhash): Generated API reference for std.hash.xxhash.
 - [std.io](https://sog-web.github.io/docs/api/generated/std/io): Generated API reference for std.io.
 - [std.io.bufio](https://sog-web.github.io/docs/api/generated/std/io/bufio): Generated API reference for std.io.bufio.
-- [std.io.io](https://sog-web.github.io/docs/api/generated/std/io/io): Generated API reference for std.io.io.
 - [std.io.printf](https://sog-web.github.io/docs/api/generated/std/io/printf): Generated API reference for std.io.printf.
 - [std.io.stdio_raw](https://sog-web.github.io/docs/api/generated/std/io/stdio_raw): Generated API reference for std.io.stdio_raw.
 - [std.log](https://sog-web.github.io/docs/api/generated/std/log): Generated API reference for std.log.
-- [std.log.log](https://sog-web.github.io/docs/api/generated/std/log/log): Generated API reference for std.log.log.
 - [std.log.syslog](https://sog-web.github.io/docs/api/generated/std/log/syslog): Generated API reference for std.log.syslog.
+- [std.lua](https://sog-web.github.io/docs/api/generated/std/lua): Generated API reference for std.lua.
 - [std.math](https://sog-web.github.io/docs/api/generated/std/math): Generated API reference for std.math.
 - [std.math.big](https://sog-web.github.io/docs/api/generated/std/math/big): Generated API reference for std.math.big.
 - [std.math.complex](https://sog-web.github.io/docs/api/generated/std/math/complex): Generated API reference for std.math.complex.
@@ -334,7 +327,6 @@
 - [std.mem.endian](https://sog-web.github.io/docs/api/generated/std/mem/endian): Generated API reference for std.mem.endian.
 - [std.mem.heap](https://sog-web.github.io/docs/api/generated/std/mem/heap): Generated API reference for std.mem.heap.
 - [std.mem.large_cache](https://sog-web.github.io/docs/api/generated/std/mem/large_cache): Generated API reference for std.mem.large_cache.
-- [std.mem.mem](https://sog-web.github.io/docs/api/generated/std/mem/mem): Generated API reference for std.mem.mem.
 - [std.mem.page](https://sog-web.github.io/docs/api/generated/std/mem/page): Generated API reference for std.mem.page.
 - [std.mem.page_posix](https://sog-web.github.io/docs/api/generated/std/mem/page_posix): Generated API reference for std.mem.page_posix.
 - [std.mem.page_static](https://sog-web.github.io/docs/api/generated/std/mem/page_static): Generated API reference for std.mem.page_static.
@@ -363,7 +355,6 @@
 - [std.net.socks](https://sog-web.github.io/docs/api/generated/std/net/socks): Generated API reference for std.net.socks.
 - [std.net.tls](https://sog-web.github.io/docs/api/generated/std/net/tls): Generated API reference for std.net.tls.
 - [std.net.url](https://sog-web.github.io/docs/api/generated/std/net/url): Generated API reference for std.net.url.
-- [std.net.uv](https://sog-web.github.io/docs/api/generated/std/net/uv): Generated API reference for std.net.uv.
 - [std.net.websocket](https://sog-web.github.io/docs/api/generated/std/net/websocket): Generated API reference for std.net.websocket.
 - [std.os](https://sog-web.github.io/docs/api/generated/std/os): Generated API reference for std.os.
 - [std.os.dl](https://sog-web.github.io/docs/api/generated/std/os/dl): Generated API reference for std.os.dl.
@@ -374,24 +365,17 @@
 - [std.os.signal](https://sog-web.github.io/docs/api/generated/std/os/signal): Generated API reference for std.os.signal.
 - [std.os.tty](https://sog-web.github.io/docs/api/generated/std/os/tty): Generated API reference for std.os.tty.
 - [std.platform](https://sog-web.github.io/docs/api/generated/std/platform): Generated API reference for std.platform.
-- [std.pool](https://sog-web.github.io/docs/api/generated/std/pool): Generated API reference for std.pool.
-- [std.pool.pool](https://sog-web.github.io/docs/api/generated/std/pool/pool): Generated API reference for std.pool.pool.
 - [std.process](https://sog-web.github.io/docs/api/generated/std/process): Generated API reference for std.process.
 - [std.rand](https://sog-web.github.io/docs/api/generated/std/rand): Generated API reference for std.rand.
-- [std.rand.rand](https://sog-web.github.io/docs/api/generated/std/rand/rand): Generated API reference for std.rand.rand.
 - [std.rand.xoshiro](https://sog-web.github.io/docs/api/generated/std/rand/xoshiro): Generated API reference for std.rand.xoshiro.
 - [std.readline](https://sog-web.github.io/docs/api/generated/std/readline): Generated API reference for std.readline.
-- [std.readline.readline](https://sog-web.github.io/docs/api/generated/std/readline/readline): Generated API reference for std.readline.readline.
-- [std.str](https://sog-web.github.io/docs/api/generated/std/str): Generated API reference for std.str.
 - [std.sync](https://sog-web.github.io/docs/api/generated/std/sync): Generated API reference for std.sync.
 - [std.sync.atomic](https://sog-web.github.io/docs/api/generated/std/sync/atomic): Generated API reference for std.sync.atomic.
 - [std.sync.cell](https://sog-web.github.io/docs/api/generated/std/sync/cell): Generated API reference for std.sync.cell.
 - [std.sync.closure](https://sog-web.github.io/docs/api/generated/std/sync/closure): Generated API reference for std.sync.closure.
 - [std.sync.concurrency](https://sog-web.github.io/docs/api/generated/std/sync/concurrency): Generated API reference for std.sync.concurrency.
-- [std.sync.sync](https://sog-web.github.io/docs/api/generated/std/sync/sync): Generated API reference for std.sync.sync.
 - [std.testing](https://sog-web.github.io/docs/api/generated/std/testing): Generated API reference for std.testing.
 - [std.testing.bench](https://sog-web.github.io/docs/api/generated/std/testing/bench): Generated API reference for std.testing.bench.
-- [std.testing.testing](https://sog-web.github.io/docs/api/generated/std/testing/testing): Generated API reference for std.testing.testing.
 - [std.text](https://sog-web.github.io/docs/api/generated/std/text): Generated API reference for std.text.
 - [std.text.fmt](https://sog-web.github.io/docs/api/generated/std/text/fmt): Generated API reference for std.text.fmt.
 - [std.text.glob](https://sog-web.github.io/docs/api/generated/std/text/glob): Generated API reference for std.text.glob.
@@ -411,7 +395,6 @@
 - [std.time.clock](https://sog-web.github.io/docs/api/generated/std/time/clock): Generated API reference for std.time.clock.
 - [std.time.epoch](https://sog-web.github.io/docs/api/generated/std/time/epoch): Generated API reference for std.time.epoch.
 - [std.time.stopwatch](https://sog-web.github.io/docs/api/generated/std/time/stopwatch): Generated API reference for std.time.stopwatch.
-- [std.time.time](https://sog-web.github.io/docs/api/generated/std/time/time): Generated API reference for std.time.time.
 - [std.time.timer](https://sog-web.github.io/docs/api/generated/std/time/timer): Generated API reference for std.time.timer.
 - [Control flow](https://sog-web.github.io/docs/guide/basics-control-flow): Choose between paths with if, repeat work with while, loop, and for, and produce a value from a block with a label.
 - [Functions](https://sog-web.github.io/docs/guide/basics-functions): Declare and call functions, return a value on every path, use default arguments, and write small closures that capture what they need.
@@ -425,7 +408,7 @@
 - [@(resource_interior_escape)](https://sog-web.github.io/docs/language-reference/attributes/resource-interior-escape): Silence the interior-view warning on a function whose API deliberately hands out a view tied to its resource.
 - [@(secret)](https://sog-web.github.io/docs/language-reference/attributes/secret): Mark a type or a field so it prints as [redacted] in formatting, logs, and panics.
 - [@(stable_address)](https://sog-web.github.io/docs/language-reference/attributes/stable-address): Declare that a type's storage keeps its address when the owner moves.
-- [@atomicRmw / @atomicLoad / @atomicStore / @cmpxchgStrong / @fence](https://sog-web.github.io/docs/language-reference/builtins/atomicrmw): Raw atomic memory operations with an explicit memory ordering.
+- [@atomicRmw / @atomicLoad / @atomicStore / @cmpxchgStrong / @cmpxchgWeak / @fence](https://sog-web.github.io/docs/language-reference/builtins/atomicrmw): Raw atomic memory operations with an explicit memory ordering.
 - [@clz / @ctz / @popCount / @bitReverse / @byteSwap](https://sog-web.github.io/docs/language-reference/builtins/clz): Count and rearrange the bits of an integer.
 - [@compileError / @compileLog / @embedFile](https://sog-web.github.io/docs/language-reference/builtins/compileerror): Fail the build with your own message, print values at compile time, or embed a file's bytes.
 - [@forget / @init](https://sog-web.github.io/docs/language-reference/builtins/forget): Take a value out of cleanup tracking, and store into memory that holds no live value.

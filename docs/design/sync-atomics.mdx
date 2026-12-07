@@ -23,9 +23,9 @@ Go analogs: `sync`, `sync/atomic`. Compiler-known `Send`/`Sync` and scoped task
 borrows reject unproven cross-task transfer/sharing in checked code; they do not
 prove logical-race or deadlock freedom inside `trust`/FFI (RFC 0006). Substrate:
 LLVM atomic instructions via `@atomicLoad` / `@atomicStore` / `@cmpxchgStrong` /
-`@fence` / `@atomicRmw` (OLA-512 / OLA-613; the former C11 `sync_atomics.c` shim
-is gone), plus pthread / Win32 SRWLock for mutexes, wrapped so public Ara APIs
-never expose `[*c]`.
+`@cmpxchgWeak` / `@fence` / `@atomicRmw` (OLA-512 / OLA-613 / OLA-2513; the former
+C11 `sync_atomics.c` shim is gone), plus pthread / Win32 SRWLock for mutexes,
+wrapped so public Ara APIs never expose `[*c]`.
 
 ---
 
@@ -35,7 +35,7 @@ never expose `[*c]`.
 | ----- | ----------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | P0    | —                                                                             | Concurrency RFC + `std.concurrency` executor (`Io`, `Future`, `TaskGroup`) | Done                                                                                           |
 | P1    | [OLA-382](https://linear.app/olalekan-raheem/issue/OLA-382) thread spawn/join | Real cross-task progress                                                   | Done                                                                                           |
-| P2    | Memory model decision in RFC 0006                                             | `std.atomic` — load/store/CAS/fence                                        | **Implemented (OLA-411)**                                                                      |
+| P2    | Memory model decision in RFC 0006                                             | `std.atomic` — `Value(T)` typed cell + load/store/CAS/fence                | **Implemented (OLA-411 / OLA-2513)**                                                           |
 | P3    | Async-aware blocking policy                                                   | `std.sync` — `Mutex`, `RwLock`, `Once`, `WaitGroup`                        | **Implemented (OLA-412)** — blocking pins the OS thread; suspend-through-`Io` is a later phase |
 | P4    | Channel RFC slice                                                             | `Queue` / `select` — **not** mutex substitutes                             | Queue done; language `select { }` is OLA-409                                                   |
 
@@ -43,21 +43,36 @@ never expose `[*c]`.
 
 ## `std.atomic`
 
-Thin wrappers over LLVM atomics (no C shim):
+Typed atomic cells (`Value(T)`, importable via either `@import("std.atomic")` or
+`@import("std.sync.atomic")`) plus thin free-function wrappers over LLVM atomics
+(no C shim):
 
-- Integer widths `u8`…`u64`, `i8`…`i64`, `usize`/`isize`
-- Pointers via `loadPtr` / `storePtr` / `compareExchangePtr` (`?*anyopaque` cells)
-- Orderings: `relaxed`, `acquire`, `release`, `acq_rel`, `seq_cst`
+- **Typed cell (`Value(T)`)** — wraps a `private raw: T` payload and satisfies
+  `Send` + `Sync` without caller `trust`; all operations take `*const Self`
+  (interior mutability) so tasks can share `&counter` cleanly under `ThreadedIo`:
+  - Supported `T`: integers `u8`…`u64` / `i8`…`i64` / `usize` / `isize` (plus
+    16-byte `u128`/`i128` on targets with inline 16-byte CAS: `x86_64`, `aarch64`),
+    `bool`, `enum`, `raw *U` / `raw *const U`, and `?*anyopaque` (represented
+    as a single-word atomic pointer slot, `null` ↔ `0`). Checked pointers
+    (`*U`, `*const U`) and unsupported widths are rejected at compile time.
+  - Methods on every `Value(T)`: `init`, `load`, `store`, `swap`, `cmpxchgStrong`,
+    `cmpxchgWeak`.
+  - Integer-only methods (`Value(T)` where `T` is an integer): `fetchAdd`,
+    `fetchSub`, `fetchAnd`, `fetchOr`, `fetchXor`, `fetchMax`, `fetchMin`.
+- **Free functions** — `loadTyped`, `storeTyped`, `casTyped`, width-suffixed
+  wrappers (`loadU8`…`compareExchangeIsize`), pointer wrappers, `fetchAdd`…`exchange`,
+  and `fence`.
+- Orderings: `relaxed`, `acquire`, `release`, `acq_rel`, `seq_cst`.
 
 ```ara
-const std = @import("std");
+const atomic = @import("std.atomic");
 
-var cell: u64 = 0;
-std.atomic.storeU64(&cell, 1, .seq_cst);
-const v = std.atomic.loadU64(&cell, .acquire);
-var expected: u64 = 1;
-_ = std.atomic.compareExchangeU64(&cell, &expected, 2, .seq_cst, .seq_cst);
-std.atomic.fence(.seq_cst);
+const counter = atomic.Value(u64).init(0);
+counter.store(1, .seq_cst);
+var seen = counter.load(.acquire);
+while (!counter.cmpxchgWeak(&seen, seen + 1, .acq_rel, .acquire)) {}
+_ = counter.fetchAdd(1, .seq_cst);
+atomic.fence(.seq_cst);
 ```
 
 Compiler-known `Send`/`Sync` and scoped task borrows reject unproven

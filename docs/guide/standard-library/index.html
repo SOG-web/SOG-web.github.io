@@ -47,7 +47,7 @@ not the day-to-day API.</p>
 <td>the allocator interface with no C dependency, for freestanding code</td>
 </tr>
 <tr>
-<td><code>std.mem.mem</code></td>
+<td><code>std.mem</code></td>
 <td>compare, search, and split helpers; checked byte views of plain data</td>
 </tr>
 <tr>
@@ -126,7 +126,7 @@ in <a href="/docs/api/std/memory">Memory</a>. For <code>undefined</code>, raw cl
 <p>Use <code>asBytes()</code> only when the algorithm really works on bytes. Run <code>unicode.validate</code>
 before you treat arbitrary bytes as text. <code>unicode.graphemeClusters</code> implements the
 Unicode 16.0 default grapheme algorithm and is pinned by the official conformance vectors.
-<code>std.fmt</code> is the low-level engine. For checked templates use <code>std.text.template</code>, and for
+<code>std.text.fmt</code> is the low-level engine. For checked templates use <code>std.text.template</code>, and for
 printing a value use <code>std.text.render</code>. See <a href="/docs/api/std/text">Text</a> and the
 <a href="/docs/guide/strings">Strings</a> chapter.</p>
 <h2 id="collections"><a class="blume-heading-anchor" href="#collections">Collections</a></h2>
@@ -229,7 +229,7 @@ with <code>A3022</code>. The matching <code>*Move</code> entry points (<code>app
 when the insert is refused, so check <code>isFull()</code> first if the value must survive.</li>
 </ul>
 <p><code>ArrayList.replaceRange</code> reserves capacity before it drops the replaced range, so an
-<code>OutOfMemory</code> error leaves the list unchanged. <code>std.pool.Pool(T)</code> hands out checked
+<code>OutOfMemory</code> error leaves the list unchanged. <code>std.collections.pool.Pool(T)</code> hands out checked
 slots: releasing a pointer that is not a slot of the pool, is not on a slot boundary, or
 was already released aborts with a stable message instead of corrupting the heap.
 <code>acquireInit</code> places a value with <code>@init</code>, because a fresh slot holds no live value.</p>
@@ -268,11 +268,11 @@ and strings, numbers, enums, optionals, and structs all print. See
 <td>panic messages, backtrace hook, arithmetic and bounds traps (<a href="/docs/api/runtime/panic">API</a>)</td>
 </tr>
 <tr>
-<td><code>std.io.io</code>, <code>std.io.bufio</code></td>
+<td><code>std.io</code>, <code>std.io.bufio</code></td>
 <td><code>Reader</code>, <code>Writer</code>, <code>Console</code>, and buffered adapters (<a href="/docs/api/std/io">API</a>)</td>
 </tr>
 <tr>
-<td><code>std.fs.fs</code>, <code>std.fs.path</code></td>
+<td><code>std.fs</code>, <code>std.fs.path</code></td>
 <td><code>File</code>, <code>Dir</code>, and path manipulation (<a href="/docs/api/std/fs">API</a>)</td>
 </tr>
 <tr>
@@ -338,7 +338,7 @@ one-shot calls do not allocate on their own. The codecs call audited vendored C 
 and the Ara API owns the buffer boundaries and errors. <code>std.compress.zip</code>, <code>tar</code>, and
 <code>archive</code> are separate modules. ZIP64 and HTTP/2 framing are still experimental in the
 capability registry, so do not infer them from the basic one-shot API.</p>
-<astro-island uid="gqgpQ" prefix="r23" component-url="/_astro/Program.DmKaIUCw.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;file&quot;:[0,&quot;main.ara&quot;],&quot;code&quot;:[0,&quot;const compress = @import(\&quot;std.compress.compress\&quot;);\n\nfn main() u8 {\n  const source: []const u8 = \&quot;Ara compression round trip\&quot;;\n  var packed_buffer: [256]u8 = undefined;\n  const packed_len = compress.compress(packed_buffer[0..], source) catch {\n      return 1;\n  };\n\n  var unpacked: [64]u8 = undefined;\n  const unpacked_len = compress.uncompress(unpacked[0..], packed_buffer[0..packed_len]) catch {\n      return 2;\n  };\n  if (unpacked_len != source.len) {\n      return 3;\n  }\n  return 42;\n}&quot;],&quot;exit&quot;:[0,42],&quot;note&quot;:[0,&quot;Both buffers are on the stack, so nothing is allocated or freed.&quot;]}" ssr client="visible" opts="{&quot;name&quot;:&quot;Component&quot;,&quot;value&quot;:true}" await-children><div class="not-prose ara-code ara-program"><div class="ara-code-bar" role="tablist" aria-label="Example files"><button type="button" role="tab" aria-selected="true" class="ara-tab is-on">main.ara</button><button type="button" role="tab" aria-selected="false" class="ara-tab ara-tab-run"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"></path></svg>Output</button><span class="ara-code-kind">Complete program</span><button type="button" class="ara-copy" aria-label="Copy"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg></button></div><pre role="tabpanel"><span class="ara-line"><span class="tk-kw">const</span> compress <span class="tk-pu">=</span> <span class="tk-bi">@import</span><span class="tk-pu">(</span><span class="tk-str">"std.compress.compress"</span><span class="tk-pu">)</span><span class="tk-pu">;</span></span><span class="ara-line"> </span><span class="ara-line"><span class="tk-kw">fn</span> main<span class="tk-pu">(</span><span class="tk-pu">)</span> <span class="tk-ty">u8</span> <span class="tk-pu">{</span></span><span class="ara-line">  <span class="tk-kw">const</span> source<span class="tk-pu">:</span> <span class="tk-pu">[</span><span class="tk-pu">]</span><span class="tk-kw">const</span> <span class="tk-ty">u8</span> <span class="tk-pu">=</span> <span class="tk-str">"Ara compression round trip"</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">var</span> packed_buffer<span class="tk-pu">:</span> <span class="tk-pu">[</span><span class="tk-num">256</span><span class="tk-pu">]</span><span class="tk-ty">u8</span> <span class="tk-pu">=</span> <span class="tk-num">undefined</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">const</span> packed_len <span class="tk-pu">=</span> compress<span class="tk-pu">.</span>compress<span class="tk-pu">(</span>packed_buffer<span class="tk-pu">[</span><span class="tk-num">0</span><span class="tk-pu">.</span><span class="tk-pu">.</span><span class="tk-pu">]</span><span class="tk-pu">,</span> source<span class="tk-pu">)</span> <span class="tk-kw">catch</span> <span class="tk-pu">{</span></span><span class="ara-line">      <span class="tk-kw">return</span> <span class="tk-num">1</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-pu">}</span><span class="tk-pu">;</span></span><span class="ara-line"> </span><span class="ara-line">  <span class="tk-kw">var</span> unpacked<span class="tk-pu">:</span> <span class="tk-pu">[</span><span class="tk-num">64</span><span class="tk-pu">]</span><span class="tk-ty">u8</span> <span class="tk-pu">=</span> <span class="tk-num">undefined</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">const</span> unpacked_len <span class="tk-pu">=</span> compress<span class="tk-pu">.</span>uncompress<span class="tk-pu">(</span>unpacked<span class="tk-pu">[</span><span class="tk-num">0</span><span class="tk-pu">.</span><span class="tk-pu">.</span><span class="tk-pu">]</span><span class="tk-pu">,</span> packed_buffer<span class="tk-pu">[</span><span class="tk-num">0</span><span class="tk-pu">.</span><span class="tk-pu">.</span>packed_len<span class="tk-pu">]</span><span class="tk-pu">)</span> <span class="tk-kw">catch</span> <span class="tk-pu">{</span></span><span class="ara-line">      <span class="tk-kw">return</span> <span class="tk-num">2</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-pu">}</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">if</span> <span class="tk-pu">(</span>unpacked_len !<span class="tk-pu">=</span> source<span class="tk-pu">.</span>len<span class="tk-pu">)</span> <span class="tk-pu">{</span></span><span class="ara-line">      <span class="tk-kw">return</span> <span class="tk-num">3</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-pu">}</span></span><span class="ara-line">  <span class="tk-kw">return</span> <span class="tk-num">42</span><span class="tk-pu">;</span></span><span class="ara-line"><span class="tk-pu">}</span></span></pre></div><template data-astro-template></template><!--astro:end--></astro-island>
+<astro-island uid="Z1wYMiw" prefix="r23" component-url="/_astro/Program.DmKaIUCw.js" component-export="default" renderer-url="/_astro/client.B4JhwZZa.js" props="{&quot;file&quot;:[0,&quot;main.ara&quot;],&quot;code&quot;:[0,&quot;const compress = @import(\&quot;std.compress\&quot;);\n\nfn main() u8 {\n  const source: []const u8 = \&quot;Ara compression round trip\&quot;;\n  var packed_buffer: [256]u8 = undefined;\n  const packed_len = compress.compress(packed_buffer[0..], source) catch {\n      return 1;\n  };\n\n  var unpacked: [64]u8 = undefined;\n  const unpacked_len = compress.uncompress(unpacked[0..], packed_buffer[0..packed_len]) catch {\n      return 2;\n  };\n  if (unpacked_len != source.len) {\n      return 3;\n  }\n  return 42;\n}&quot;],&quot;exit&quot;:[0,42],&quot;note&quot;:[0,&quot;Both buffers are on the stack, so nothing is allocated or freed.&quot;]}" ssr client="visible" opts="{&quot;name&quot;:&quot;Component&quot;,&quot;value&quot;:true}" await-children><div class="not-prose ara-code ara-program"><div class="ara-code-bar" role="tablist" aria-label="Example files"><button type="button" role="tab" aria-selected="true" class="ara-tab is-on">main.ara</button><button type="button" role="tab" aria-selected="false" class="ara-tab ara-tab-run"><svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l14 8-14 8z"></path></svg>Output</button><span class="ara-code-kind">Complete program</span><button type="button" class="ara-copy" aria-label="Copy"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg></button></div><pre role="tabpanel"><span class="ara-line"><span class="tk-kw">const</span> compress <span class="tk-pu">=</span> <span class="tk-bi">@import</span><span class="tk-pu">(</span><span class="tk-str">"std.compress"</span><span class="tk-pu">)</span><span class="tk-pu">;</span></span><span class="ara-line"> </span><span class="ara-line"><span class="tk-kw">fn</span> main<span class="tk-pu">(</span><span class="tk-pu">)</span> <span class="tk-ty">u8</span> <span class="tk-pu">{</span></span><span class="ara-line">  <span class="tk-kw">const</span> source<span class="tk-pu">:</span> <span class="tk-pu">[</span><span class="tk-pu">]</span><span class="tk-kw">const</span> <span class="tk-ty">u8</span> <span class="tk-pu">=</span> <span class="tk-str">"Ara compression round trip"</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">var</span> packed_buffer<span class="tk-pu">:</span> <span class="tk-pu">[</span><span class="tk-num">256</span><span class="tk-pu">]</span><span class="tk-ty">u8</span> <span class="tk-pu">=</span> <span class="tk-num">undefined</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">const</span> packed_len <span class="tk-pu">=</span> compress<span class="tk-pu">.</span>compress<span class="tk-pu">(</span>packed_buffer<span class="tk-pu">[</span><span class="tk-num">0</span><span class="tk-pu">.</span><span class="tk-pu">.</span><span class="tk-pu">]</span><span class="tk-pu">,</span> source<span class="tk-pu">)</span> <span class="tk-kw">catch</span> <span class="tk-pu">{</span></span><span class="ara-line">      <span class="tk-kw">return</span> <span class="tk-num">1</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-pu">}</span><span class="tk-pu">;</span></span><span class="ara-line"> </span><span class="ara-line">  <span class="tk-kw">var</span> unpacked<span class="tk-pu">:</span> <span class="tk-pu">[</span><span class="tk-num">64</span><span class="tk-pu">]</span><span class="tk-ty">u8</span> <span class="tk-pu">=</span> <span class="tk-num">undefined</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">const</span> unpacked_len <span class="tk-pu">=</span> compress<span class="tk-pu">.</span>uncompress<span class="tk-pu">(</span>unpacked<span class="tk-pu">[</span><span class="tk-num">0</span><span class="tk-pu">.</span><span class="tk-pu">.</span><span class="tk-pu">]</span><span class="tk-pu">,</span> packed_buffer<span class="tk-pu">[</span><span class="tk-num">0</span><span class="tk-pu">.</span><span class="tk-pu">.</span>packed_len<span class="tk-pu">]</span><span class="tk-pu">)</span> <span class="tk-kw">catch</span> <span class="tk-pu">{</span></span><span class="ara-line">      <span class="tk-kw">return</span> <span class="tk-num">2</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-pu">}</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-kw">if</span> <span class="tk-pu">(</span>unpacked_len !<span class="tk-pu">=</span> source<span class="tk-pu">.</span>len<span class="tk-pu">)</span> <span class="tk-pu">{</span></span><span class="ara-line">      <span class="tk-kw">return</span> <span class="tk-num">3</span><span class="tk-pu">;</span></span><span class="ara-line">  <span class="tk-pu">}</span></span><span class="ara-line">  <span class="tk-kw">return</span> <span class="tk-num">42</span><span class="tk-pu">;</span></span><span class="ara-line"><span class="tk-pu">}</span></span></pre></div><template data-astro-template></template><!--astro:end--></astro-island>
 <h2 id="hashing-randomness-and-cryptography"><a class="blume-heading-anchor" href="#hashing-randomness-and-cryptography">Hashing, randomness, and cryptography</a></h2>
 <div class="blume-table-scroll" tabindex="0"><table>
 <thead>
@@ -393,7 +393,7 @@ allocated.</p>
 <ul>
 <li><code>std.math</code> holds numeric helpers: <code>math.max(i32, 1, 2)</code>. See <a href="/docs/api/std/math">Math</a>.</li>
 <li><code>std.meta.enums</code>, <code>lex</code>, <code>semver</code>, and <code>flag</code> cover enum names, lexing, SemVer, and CLI flags (<a href="/docs/api/std/meta">Meta</a>, <a href="/docs/api/std/cli">CLI</a>).</li>
-<li><code>std.testing.testing</code> and <code>std.testing.bench</code> support tests and benchmarks. They are not a hidden runner.</li>
+<li><code>std.testing</code> and <code>std.testing.bench</code> support tests and benchmarks. They are not a hidden runner.</li>
 <li><code>std.debug</code> has assertions and traps (<a href="/docs/api/std/debug">Debug</a>). <code>std.log</code> has leveled records with explicit sinks (<a href="/docs/api/std/log">Log</a>).</li>
 <li><code>std.platform</code> and <code>@import(&quot;builtin&quot;)</code> give target facts (<a href="/docs/api/std/platform">Platform</a>).</li>
 <li>Database and platform packages live outside <code>std</code>: see <a href="/docs/api/packages">Packages</a>.</li>
@@ -413,7 +413,7 @@ allocated.</p>
 </tr>
 <tr>
 <td>copy or search bytes</td>
-<td><code>std.mem.mem</code> or <code>std.text.str</code></td>
+<td><code>std.mem</code> or <code>std.text.str</code></td>
 </tr>
 <tr>
 <td>own UTF-8 text</td>
@@ -429,7 +429,7 @@ allocated.</p>
 </tr>
 <tr>
 <td>read files, handle paths</td>
-<td><code>std.fs.fs</code>, <code>std.fs.path</code></td>
+<td><code>std.fs</code>, <code>std.fs.path</code></td>
 </tr>
 <tr>
 <td>parse JSON, TOML, YAML, XML</td>
@@ -437,7 +437,7 @@ allocated.</p>
 </tr>
 <tr>
 <td>compress data</td>
-<td><code>std.compress.compress</code></td>
+<td><code>std.compress</code></td>
 </tr>
 <tr>
 <td>define a build or parse flags</td>

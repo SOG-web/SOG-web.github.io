@@ -35,11 +35,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically loads a `u8` from `ptr`.
+
+
 ### `fn storeU8(ptr: *u8, value: u8, order: MemoryOrder) void`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically stores a `u8` to `ptr`.
+
 
 ### `fn compareExchangeU8(ptr: *u8, expected: *u8, desired: u8, success: MemoryOrder, failure: MemoryOrder) bool`
 
@@ -47,11 +53,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically compares and exchanges a `u8` at `ptr`.
+
+
 ### `fn loadU16(ptr: *u16, order: MemoryOrder) u16`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically loads a `u16` from `ptr`.
+
 
 ### `fn storeU16(ptr: *u16, value: u16, order: MemoryOrder) void`
 
@@ -59,11 +71,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically stores a `u16` to `ptr`.
+
+
 ### `fn compareExchangeU16(ptr: *u16, expected: *u16, desired: u16, success: MemoryOrder, failure: MemoryOrder) bool`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically compares and exchanges a `u16` at `ptr`.
+
 
 ### `fn loadU32(ptr: *u32, order: MemoryOrder) u32`
 
@@ -71,11 +89,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically loads a `u32` from `ptr`.
+
+
 ### `fn storeU32(ptr: *u32, value: u32, order: MemoryOrder) void`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically stores a `u32` to `ptr`.
+
 
 ### `fn compareExchangeU32(ptr: *u32, expected: *u32, desired: u32, success: MemoryOrder, failure: MemoryOrder) bool`
 
@@ -83,11 +107,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically compares and exchanges a `u32` at `ptr`.
+
+
 ### `fn loadU64(ptr: *u64, order: MemoryOrder) u64`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically loads a `u64` from `ptr`.
+
 
 ### `fn storeU64(ptr: *u64, value: u64, order: MemoryOrder) void`
 
@@ -95,11 +125,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically stores a `u64` to `ptr`.
+
+
 ### `fn compareExchangeU64(ptr: *u64, expected: *u64, desired: u64, success: MemoryOrder, failure: MemoryOrder) bool`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically compares and exchanges a `u64` at `ptr`.
+
 
 ### `fn loadI8(ptr: *i8, order: MemoryOrder) i8`
 
@@ -107,11 +143,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically loads an `i8` from `ptr`.
+
+
 ### `fn storeI8(ptr: *i8, value: i8, order: MemoryOrder) void`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically stores an `i8` to `ptr`.
+
 
 ### `fn compareExchangeI8(ptr: *i8, expected: *i8, desired: i8, success: MemoryOrder, failure: MemoryOrder) bool`
 
@@ -119,11 +161,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically compares and exchanges an `i8` at `ptr`.
+
+
 ### `fn loadI16(ptr: *i16, order: MemoryOrder) i16`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically loads an `i16` from `ptr`.
+
 
 ### `fn storeI16(ptr: *i16, value: i16, order: MemoryOrder) void`
 
@@ -131,11 +179,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically stores an `i16` to `ptr`.
+
+
 ### `fn compareExchangeI16(ptr: *i16, expected: *i16, desired: i16, success: MemoryOrder, failure: MemoryOrder) bool`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically compares and exchanges an `i16` at `ptr`.
+
 
 ### `fn loadI32(ptr: *i32, order: MemoryOrder) i32`
 
@@ -143,11 +197,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically loads an `i32` from `ptr`.
+
+
 ### `fn storeI32(ptr: *i32, value: i32, order: MemoryOrder) void`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically stores an `i32` to `ptr`.
+
 
 ### `fn compareExchangeI32(ptr: *i32, expected: *i32, desired: i32, success: MemoryOrder, failure: MemoryOrder) bool`
 
@@ -155,11 +215,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically compares and exchanges an `i32` at `ptr`.
+
+
 ### `fn loadI64(ptr: *i64, order: MemoryOrder) i64`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically loads an `i64` from `ptr`.
+
 
 ### `fn storeI64(ptr: *i64, value: i64, order: MemoryOrder) void`
 
@@ -167,11 +233,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically stores an `i64` to `ptr`.
+
+
 ### `fn compareExchangeI64(ptr: *i64, expected: *i64, desired: i64, success: MemoryOrder, failure: MemoryOrder) bool`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically compares and exchanges an `i64` at `ptr`.
+
 
 ### `fn loadUsize(ptr: *usize, order: MemoryOrder) usize`
 
@@ -179,11 +251,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically loads a `usize` from `ptr`.
+
+
 ### `fn storeUsize(ptr: *usize, value: usize, order: MemoryOrder) void`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically stores a `usize` to `ptr`.
+
 
 ### `fn compareExchangeUsize(ptr: *usize, expected: *usize, desired: usize, success: MemoryOrder, failure: MemoryOrder) bool`
 
@@ -191,11 +269,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically compares and exchanges a `usize` at `ptr`.
+
+
 ### `fn loadIsize(ptr: *isize, order: MemoryOrder) isize`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically loads an `isize` from `ptr`.
+
 
 ### `fn storeIsize(ptr: *isize, value: isize, order: MemoryOrder) void`
 
@@ -203,11 +287,17 @@ Backed by LLVM atomic instructions.
 
 **Inferred effects:** `atomic`
 
+Atomically stores an `isize` to `ptr`.
+
+
 ### `fn compareExchangeIsize(ptr: *isize, expected: *isize, desired: isize, success: MemoryOrder, failure: MemoryOrder) bool`
 
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic`
+
+Atomically compares and exchanges an `isize` at `ptr`.
+
 
 ### `fn loadPtr(cell: *?*anyopaque, order: MemoryOrder) ?*anyopaque`
 
@@ -228,6 +318,9 @@ Atomic load of a `*anyopaque` cell (pointer-width).
 
 **Inferred effects:** `atomic, unsafe`
 
+Atomic store to a `?*anyopaque` cell (pointer-width).
+
+
 ### `fn compareExchangePtr(cell: *?*anyopaque, expected: *?*anyopaque, desired: ?*anyopaque, success: MemoryOrder, failure: MemoryOrder) bool`
 
 **Attributes:** `trust`
@@ -235,6 +328,9 @@ Atomic load of a `*anyopaque` cell (pointer-width).
 **Declared effects:** unannotated
 
 **Inferred effects:** `atomic, unsafe`
+
+Atomic strong compare-exchange on a `?*anyopaque` cell (pointer-width).
+
 
 ### `fn loadUsizeRaw(ptr: raw *usize, order: MemoryOrder) usize`
 
@@ -260,43 +356,160 @@ Atomic load of a `*anyopaque` cell (pointer-width).
 
 **Inferred effects:** `atomic`
 
+Emits a hardware/compiler memory fence with `order`.
+
+
 ## Generic Templates
+
+### `const Value = struct`
+
+**Generics:** `T`
+
+Typed lock-free atomic cell wrapping a private `raw: T` payload.
+
+`Value(T)` satisfies both `Send` and `Sync` without caller `trust` and uses
+interior mutability through `*const Self` so threads can share a reference
+under `ThreadedIo`. Supported `T` are 8..64-bit integers (`u128`/`i128` on
+targets with inline 16-byte CAS), `bool`, enums, `raw *U` / `raw *const U`,
+and `?*anyopaque`. Integer instances also expose `fetchAdd`, `fetchSub`,
+`fetchAnd`, `fetchOr`, `fetchXor`, `fetchMax`, and `fetchMin`.
+
+
+#### `fn init(initial: T) Self`
+
+Creates a new atomic cell initialized to `initial`.
+
+
+#### `fn load(self: Self, order: MemoryOrder) T`
+
+Atomically loads and returns the current value using `order`.
+
+
+#### `fn store(self: Self, value: T, order: MemoryOrder) void`
+
+Atomically stores `value` into the cell using `order`.
+
+
+#### `fn swap(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically replaces the cell value with `value` and returns the previous value.
+
+
+#### `fn cmpxchgStrong(self: Self, expected: T, desired: T, success_order: MemoryOrder, failure_order: MemoryOrder) bool`
+
+Strong compare-and-exchange over the cell. Returns `true` if exchanged,
+or updates `expected` with the observed value and returns `false`.
+
+
+#### `fn cmpxchgWeak(self: Self, expected: T, desired: T, success_order: MemoryOrder, failure_order: MemoryOrder) bool`
+
+Weak compare-and-exchange over the cell, allowed to fail spuriously in CAS loops.
+Returns `true` if exchanged, or updates `expected` with the observed value and returns `false`.
+
+
+#### `fn fetchAdd(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically adds `value` to an integer cell and returns the previous value.
+
+
+#### `fn fetchSub(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically subtracts `value` from an integer cell and returns the previous value.
+
+
+#### `fn fetchAnd(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically computes bitwise AND with `value` on an integer cell and returns the previous value.
+
+
+#### `fn fetchOr(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically computes bitwise OR with `value` on an integer cell and returns the previous value.
+
+
+#### `fn fetchXor(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically computes bitwise XOR with `value` on an integer cell and returns the previous value.
+
+
+#### `fn fetchMax(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically stores the maximum of the cell and `value` (signed or unsigned according to `T`) and returns the previous value.
+
+
+#### `fn fetchMin(self: Self, value: T, order: MemoryOrder) T`
+
+Atomically stores the minimum of the cell and `value` (signed or unsigned according to `T`) and returns the previous value.
+
 
 ### `fn loadTyped(ptr: T, order: MemoryOrder) T`
 
 **Generics:** `T`
 
+Atomically loads and returns the value at `ptr` using `order`.
+
+
 ### `fn storeTyped(ptr: T, value: T, order: MemoryOrder) void`
 
 **Generics:** `T`
+
+Atomically stores `value` to `ptr` using `order`.
+
 
 ### `fn casTyped(ptr: T, expected: T, desired: T, success: MemoryOrder, failure: MemoryOrder) bool`
 
 **Generics:** `T`
 
+Atomically compares `*ptr` against `expected.*` and swaps in `desired` using strong compare-exchange.
+
+
 ### `fn fetchAdd(ptr: T, value: T, order: MemoryOrder) T`
 
 **Generics:** `T`
+
+Atomic fetch-and-add: returns the value held before the addition.
+
+Ordering is selected at the call site with a `MemoryOrder` case. A compact
+`comptime order: MemoryOrder` forwarding helper is viable once call sites
+that still pass a runtime ordering (e.g. arena list cells) are migrated;
+a cross-module comptime-enum instantiation bug blocked that shape for
+same-module helpers until a compiler fix landed.
+
 
 ### `fn fetchSub(ptr: T, value: T, order: MemoryOrder) T`
 
 **Generics:** `T`
 
+Atomic fetch-and-subtract: returns the value held before the subtraction.
+
+
 ### `fn fetchAnd(ptr: T, value: T, order: MemoryOrder) T`
 
 **Generics:** `T`
+
+Atomic fetch-and-bitwise-and: returns the value held before the operation.
+
 
 ### `fn fetchOr(ptr: T, value: T, order: MemoryOrder) T`
 
 **Generics:** `T`
 
+Atomic fetch-and-bitwise-or: returns the value held before the operation.
+
+
 ### `fn fetchXor(ptr: T, value: T, order: MemoryOrder) T`
 
 **Generics:** `T`
 
+Atomic fetch-and-bitwise-xor: returns the value held before the operation.
+
+
 ### `fn exchange(ptr: T, value: T, order: MemoryOrder) T`
 
 **Generics:** `T`
+
+Atomic exchange: stores `value`, returns the previous value.
+
 
 ## Enums
 

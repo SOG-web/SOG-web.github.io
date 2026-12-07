@@ -35,6 +35,8 @@ const sink: fn(move Tag) void = consume;   // modes are part of a function type
   <Rule n="R7">A value moved on only some paths gets a hidden drop flag and is still dropped exactly once. A linear value gets no drop flag, and a partial consumption is **A3048**.</Rule>
   <Rule n="R8">`move` also applies to a single field of a struct without its own `drop fn` (a partial move). A field of a type with a `drop fn` cannot be moved out (**A3060**), nor can an array element by a runtime index (**A3061**).</Rule>
   <Rule n="R9">Modes belong to the function type: `fn(move A) void` and `fn(A) void` are different types. A function with the C calling convention has no modes.</Rule>
+  <Rule n="R10">A drop-carrying value cannot be moved out of borrowed storage: `move` through a `mut` or read-only parameter, or through a `*const` pointer or `[]const` view, is **A3074**, because the owner would drop the same value again. Take the value with a `move` parameter instead. Moving through an owning mutable `*T` is still allowed.</Rule>
+  <Rule n="R11">Borrowing a value that has had a field moved out (`&pair`, `mut pair`, or passing `pair` to a borrowing parameter) is **A3021**, because the callee could read the moved field.</Rule>
 </Rules>
 
 ## Example: the three modes
@@ -112,6 +114,7 @@ pub fn main() u8 {
 | [`A3021`](/docs/language-reference/diagnostics) | Value used after it was moved or dropped | Reinitialize it before use |
 | [`A3022`](/docs/language-reference/diagnostics) | A resource would be copied | Write `move value` |
 | [`A3066`](/docs/language-reference/diagnostics) | `move` argument passed to a borrowing parameter | Make the parameter `move`, or remove `move` at the call |
+| [`A3074`](/docs/language-reference/diagnostics) | Value moved out of a `mut` or read-only borrow | Take a `move` parameter, or borrow instead of moving |
 | [`A3060`](/docs/language-reference/diagnostics) | Field moved out of a type with a custom `drop fn` | Move the whole value |
 | [`A3061`](/docs/language-reference/diagnostics) | Array element moved by a runtime index | Use a compile-time index or move the whole array |
 

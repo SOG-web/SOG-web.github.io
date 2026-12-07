@@ -52,7 +52,7 @@ Both behave identically from the caller's point of view.
 ```ara
 const poller = @import("std.os.poller");
 const fd = @import("std.os.fd");
-const time = @import("std.time.time");
+const time = @import("std.time");
 const alloc = @import("std.mem.alloc");
 
 fn main() u8 {

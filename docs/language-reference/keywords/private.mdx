@@ -10,16 +10,18 @@ sidebar:
 ## Syntax
 
 ```ara
-private const helper_limit: usize = 64;
+private impl Contract for Type { ... }
 
-private fn internalHelper() void { ... }
+pub const Counter = struct {
+    private count: u64,
+};
 ```
 
 ## Rules
 
 <Rules>
-  <Rule n="R1">`private` explicitly marks a top-level or member declaration as visible only within its declaring module.</Rule>
-  <Rule n="R2">By default, unannotated declarations are module-private; `pub` exports a declaration to importing modules and packages.</Rule>
+  <Rule n="R1">`private` restricts a `struct` field (`private name: T`) or a `private impl` block to its declaring module.</Rule>
+  <Rule n="R2">By default, top-level declarations and methods are module-private unless marked `pub`; `struct` fields are public within any module that sees the struct unless marked `private`.</Rule>
 </Rules>
 
 <Related>

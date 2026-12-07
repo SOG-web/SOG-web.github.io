@@ -24,7 +24,7 @@ fn commit(self: move Self) !void { ... }        // a consuming method
   <Rule n="R1">A *linear* value must be used up. Every path through the code must consume it. It is a resource that may never be silently dropped.</Rule>
   <Rule n="R2">`linear` is a modifier on the container that a `const` binds directly: `const Name = linear struct { ... };`. It also implies `@(resource)`, so the value moves instead of copying.</Rule>
   <Rule n="R3">A value is consumed by a method that takes `self: move Self`, by passing it to any `move` parameter, by returning it, or by `trust { @forget(x) };`. Reading a field, taking its address, or passing it to an unmarked or `mut` parameter only borrows.</Rule>
-  <Rule n="R4">A linear value still owned at the end of its scope is **A3047**. One consumed on some paths but not others is **A3048**. There is no drop flag for a linear value.</Rule>
+  <Rule n="R4">A linear value still owned at the end of its scope is **A3047**. One consumed on some paths but not others is **A3048**. There is no drop flag for a linear value. The check also runs at every early exit (`return`, `return error.X`, `try`, `break`, `continue`), reported at the exit.</Rule>
   <Rule n="R5">A consuming method can return an error, which a `drop fn` cannot. That is the reason to choose `linear` for a transaction, a socket whose close can fail, or a request that must get one reply.</Rule>
   <Rule n="R6">`@(discardable)` conflicts with `linear`. A linear value can never be ignored.</Rule>
   <Rule n="R7">`@(must_use)` was removed. Write `linear struct`, `linear enum`, or `linear union` instead.</Rule>

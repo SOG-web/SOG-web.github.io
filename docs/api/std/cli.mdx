@@ -24,7 +24,7 @@ supply, and you decide where they go.
 ## Import
 
 ```ara
-const cli = @import("std.cli.cli");
+const cli = @import("std.cli");
 ```
 
 ## A first example
@@ -33,7 +33,7 @@ This program defines a boolean flag `--verbose` (short form `-v`), parses one
 argument list, and checks the result. It exits with `0` when every check holds.
 
 ```ara
-const cli = @import("std.cli.cli");
+const cli = @import("std.cli");
 const alloc = @import("std.mem.alloc");
 
 fn main() u8 {
@@ -96,7 +96,7 @@ fail: it returns an outcome with `ok == false` and a `UsageError` in
 ### Typed flags and positionals
 
 ```ara
-const cli = @import("std.cli.cli");
+const cli = @import("std.cli");
 const alloc = @import("std.mem.alloc");
 
 fn main() u8 {
@@ -132,7 +132,7 @@ fn main() u8 {
 ### Report a usage error
 
 ```ara
-const cli = @import("std.cli.cli");
+const cli = @import("std.cli");
 const alloc = @import("std.mem.alloc");
 
 fn main() u8 {

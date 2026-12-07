@@ -766,13 +766,32 @@ bytes. Mutates `buf`; no allocation.
 
 **Generics:** `T`
 
+Read an integer of type `T` (any integer type up to 16 bytes) from
+`bytes` in `order`. Returns null when `bytes` is shorter than
+`@sizeOf(T)`. Bytes are assembled with shifts, so `bytes` needs no
+particular alignment:
+
+```ara
+const value = endian.readInt(u32, bytes, .Big) orelse return null;
+```
+
+
 ### `fn writeInt(dest: u8, value: T, order: ByteOrder) usize`
 
 **Generics:** `T`
 
+Write `value` (any integer type up to 16 bytes) into `dest` in `order`.
+Returns the number of bytes written, or null when `dest` is shorter than
+`@sizeOf(T)`.
+
+
 ### `fn byteSwap(x: T) T`
 
 **Generics:** `T`
+
+Reverse the byte order of an integer (identity for one-byte types).
+Thin alias over the compiler `@byteSwap` builtin.
+
 
 ### `fn cursorRead(cursor: Cursor) T`
 

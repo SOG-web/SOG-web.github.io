@@ -108,7 +108,7 @@ araba build --frozen test
 Tests are `test "name" { }` blocks next to the code. A file with tests needs no `main`.
 
 ```ara
-const testing = @import("std.testing.testing");
+const testing = @import("std.testing");
 
 fn add(a: i32, b: i32) i32 {
     return a + b;
@@ -339,7 +339,7 @@ const Build = build_api.Build;
 const Path = build_api.Path;
 const StepContext = build_api.StepContext;
 
-const fs = @import("std.fs.fs");
+const fs = @import("std.fs");
 
 pub fn build(b: *Build) anyerror!void {
     const root = try b.addModule(.{ .name = "$root", .root = b.path("src/main.ara") });

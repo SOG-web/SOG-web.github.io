@@ -25,7 +25,7 @@ declaration.
 | --- | --- |
 | [Collections](/docs/api/std/collections) | Growable lists, hash maps and sets, queues, heaps, bit sets, sorted sets, iterators, slice algorithms |
 | [Memory and allocators](/docs/api/std/memory) | The allocator interface and its backends, byte buffers, the C bridge |
-| [Tooling](/docs/api/std/tooling) | `std.datatypes` (Bloom filter, state machine, quadtree), object pools |
+| [Tooling](/docs/api/std/tooling) | Object pools, Bloom filters, state machines, quadtrees (under `std.collections`) |
 
 ### Files and I/O
 
@@ -92,7 +92,7 @@ its path:
 
 ```ara
 const hash_map = @import("std.collections.hash_map");
-const fs = @import("std.fs.fs");
+const fs = @import("std.fs");
 ```
 
 The path names a folder and a leaf: `std.collections` is the folder, `hash_map` is
@@ -181,14 +181,14 @@ in a program and against a fake in a test.
 | Capability | Interface | Hosted implementation | Ambient accessor |
 | --- | --- | --- | --- |
 | Memory | `std.mem.alloc_api.Allocator` | `std.mem.smp.SmpAllocator` | `process.allocator()` |
-| Console | `std.io.io.Console` | `OsConsole` | `process.console()` |
+| Console | `std.io.Console` | `OsConsole` | `process.console()` |
 | Clock | `std.time.clock.Clock` | `SystemClock` | `process.clock()` |
 | Random | `std.crypto.random.Random` | OS-seeded `Xoshiro256` | `process.random()` |
 | Environment | `std.os.environment.Environment` | `OsEnvironment` | `process.environment()` |
-| Filesystem | `std.fs.fs.Fs` | `OsFs` | `process.fs()` |
+| Filesystem | `std.fs.Fs` | `OsFs` | `process.fs()` |
 | Child spawning | `std.os.process_spawn.ProcessSpawner` | `OsProcessSpawner` | `process.spawner()` |
 | Structured concurrency | `std.sync.concurrency.Io` | `ThreadedIo` | `process.io()` |
-| Logger | `std.log.log.Logger` | logger over the ambient console | `process.logger()` |
+| Logger | `std.log.Logger` | logger over the ambient console | `process.logger()` |
 
 The allocator doubles used in tests, including allocators that fail on purpose and
 allocators that track leaks, are described in
@@ -204,9 +204,9 @@ line goes to standard error.
 const alloc = @import("std.mem.alloc");
 const bytes = @import("std.mem.bytes");
 const hash = @import("std.crypto.hash");
-const time = @import("std.time.time");
-const io = @import("std.io.io");
-const log = @import("std.log.log");
+const time = @import("std.time");
+const io = @import("std.io");
+const log = @import("std.log");
 
 fn main() u8 {
     var smp = alloc.SmpAllocator {};

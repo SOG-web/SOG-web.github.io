@@ -255,7 +255,7 @@ not implemented yet.
 :::note[Pod qualification]
 A `packed struct` or `extern struct` whose fields are themselves `Pod` satisfies the
 built-in `Pod` constraint. That makes it usable for zero-copy views through
-`@import("std.mem.mem")`. The checked interpretation is a `trust fn`, so the caller
+`@import("std.mem")`. The checked interpretation is a `trust fn`, so the caller
 marks the call. The slice constructors check divisibility and alignment before they
 return borrowed views.
 :::

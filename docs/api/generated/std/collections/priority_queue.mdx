@@ -190,7 +190,151 @@ Generic priority queue ordered by custom comparator.
   via `drop fn`; do not call it explicitly as well.
 
 
+### `const Heap = struct`
+
+Binary heap over `T`, ordered by a runtime comparator.
+
+`compare(a, b)` must return true when `a` belongs closer to the top than
+`b` (a strict partial order; ties stay put). Passing the comparator at
+construction keeps the type usable without compile-time function values,
+which the bootstrap compiler does not accept yet (see the module notes in
+`MinHeapI64` / `MaxHeapI64` / `MinHeapString` for ready-made orderings).
+
+
+**Fields:**
+
+- `items`
+- `compare`
+
+**Methods:**
+
+- `fn claimPtr(...)`
+- `fn new(...)`
+
+  Create an empty heap using `allocator` for backing storage.
+
+- `fn count(...)`
+
+  Number of stored elements.
+
+- `fn len(...)`
+
+  Alias of `count`.
+
+- `fn isEmpty(...)`
+
+  True when the heap stores no elements.
+
+- `fn peek(...)`
+
+  Borrow the top element, or null when empty. Valid until the next
+  mutation.
+
+- `fn push(...)`
+
+  Insert a **copy** of `value`, keeping the heap order.
+
+  Copies (it reaches `ArrayList.append`), so a drop-carrying `T` is
+  `A3022` here and `pushMove` is the ownership-transferring form.
+
+- `fn pushMove(...)`
+
+  Insert `value`, **transferring ownership** to the heap, keeping the
+  heap order. On success the heap owns the element and drops it in
+  `deinit` or scope exit.
+
+  `value` is consumed unconditionally: on `error.OutOfMemory` from the
+  growth the heap drops it rather than leaking it.
+
+- `fn pop(...)`
+
+  Remove and return the top element, or null when empty. Ownership
+  transfers to the caller, which must drop it.
+
+  The top slot is moved out and is therefore dead, so the last element
+  is `@init`-moved into it; an assignment there would drop the value
+  that had just been moved out of it.
+
+- `fn clear(...)`
+
+  Remove every element, keeping the allocation.
+
+- `fn deinit(...)`
+
+  Release the backing storage. Safe to call twice.
+
+- `fn slot(...)`
+
+  Addresses are derived from the backing buffer instead of slice
+  views so the borrow checker stays satisfied while elements move.
+
+- `fn siftUp(...)`
+- `fn siftDown(...)`
+
+### `const MinHeapI64 = struct`
+
+Min-heap of `i64` values. The bootstrap compiler rejects compile-time
+function values (`Heap(i64, lessI64)` reports A3009), so the generic
+`Heap` takes its comparator at construction and these concrete variants
+bind a ready-made ordering. The same runtime comparator is reachable
+directly through `Heap(i64).new(allocator, lessI64)`.
+
+
+**Methods:**
+
+- `fn new(...)`
+
+### `const MaxHeapI64 = struct`
+
+Max-heap of `i64` values.
+
+
+**Methods:**
+
+- `fn new(...)`
+
+### `const MinHeapString = struct`
+
+Min-heap of borrowed byte-string keys. Keys are compared lexicographically
+and never copied; the caller keeps them alive for the heap's lifetime.
+
+
+**Methods:**
+
+- `fn new(...)`
+
+### `const MaxHeapString = struct`
+
+Max-heap of borrowed byte-string keys.
+
+
+**Methods:**
+
+- `fn new(...)`
+
 ## Functions
 
 ### `fn siftDownHeap(`self, start`)`
+
+### `fn lessI64(`a, b`)`
+
+Strictly-less ordering for `i64` (min-heap top).
+
+
+### `fn greaterI64(`a, b`)`
+
+Strictly-greater ordering for `i64` (max-heap top).
+
+
+### `fn lessString(`a, b`)`
+
+Lexicographic ordering for byte slices (min-heap top).
+
+
+### `fn greaterString(`a, b`)`
+
+Reverse lexicographic ordering for byte slices (max-heap top).
+
+
+### `fn sliceLess(`a, b`)`
 

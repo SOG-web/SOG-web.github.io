@@ -38,6 +38,5 @@ per task. Values are closed explicitly (they are not drop-managed).
 - [`std.net.socks`](/docs/api/generated/std/net/socks)
 - [`std.net.tls`](/docs/api/generated/std/net/tls)
 - [`std.net.url`](/docs/api/generated/std/net/url)
-- [`std.net.uv`](/docs/api/generated/std/net/uv)
 - [`std.net.websocket`](/docs/api/generated/std/net/websocket)
 

@@ -65,7 +65,7 @@ Reach for an allocator whenever the size of your data is only known at run time,
 const alloc = @import("std.mem.alloc");
 ```
 
-`std.mem.alloc` re-exports `Allocator`, `AllocError`, `SmpAllocator`, `ArenaAllocator`, `FixedBufferAllocator`, `FailingAllocator`, and `defaultAllocator`. Wrappers and helpers live in their own leaves, for example `@import("std.mem.counting")`, `@import("std.mem.bytes")`, and `@import("std.mem.mem")`.
+`std.mem.alloc` re-exports `Allocator`, `AllocError`, `SmpAllocator`, `ArenaAllocator`, `FixedBufferAllocator`, `FailingAllocator`, and `defaultAllocator`. Wrappers and helpers live in their own leaves, for example `@import("std.mem.counting")`, `@import("std.mem.bytes")`, and `@import("std.mem")`.
 
 ## A first example
 
@@ -274,7 +274,7 @@ The complete leaf inventory:
 ```ara
 const alloc = @import("std.mem.alloc");
 const bytes = @import("std.mem.bytes");
-const mem = @import("std.mem.mem");
+const mem = @import("std.mem");
 
 fn main() u8 {
     const allocator = alloc.defaultAllocator();

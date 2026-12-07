@@ -14,6 +14,7 @@ pub const NAME: u32 = 1;
 pub var total: i32 = 0;
 pub fn run() void { ... }
 pub const Thing = struct {
+    private secret_id: u32,
     pub fn new() Thing { ... }
 };
 pub const alias = @import("other.module");   // re-export
@@ -25,12 +26,12 @@ private impl Contract for Type { ... }
 
 <Rules>
   <Rule n="R1">Every file is a module. A declaration is private to its module unless it is written `pub`.</Rule>
-  <Rule n="R2">Using another module's private declaration is **A4004**. Naming a member that the module does not export is **A4005**.</Rule>
+  <Rule n="R2">Using another module's private declaration or a struct's `private` field is **A4004**. Naming a member that the module does not export is **A4005**.</Rule>
   <Rule n="R3">A public declaration cannot expose a private type in its signature. That is **A4008**.</Rule>
   <Rule n="R4">`pub const alias = @import("...");` re-exports a module under a new name.</Rule>
   <Rule n="R5">A `pub` function must name its error set, as in `FileError!u8`, or use `anyerror!T`. An inferred `!T` is allowed only on private functions (**A3014**).</Rule>
   <Rule n="R6">Methods in an `extend` block are never marked `pub` one by one. Their visibility follows the extended type.</Rule>
-  <Rule n="R7">`private` is accepted only in front of `impl`. A `private impl` witnesses its contract inside its own module and is not visible to importers (**A3025**).</Rule>
+  <Rule n="R7">`private` is accepted in front of `impl` and in front of struct fields (`private name: T`). A `private` struct field is readable, writable, constructible, and destructurable only inside its defining module (**A4004**). A `private impl` witnesses its contract inside its own module and is not visible to importers (**A3025**).</Rule>
 </Rules>
 
 ## Example: a public type with public methods

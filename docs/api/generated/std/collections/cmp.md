@@ -59,13 +59,22 @@ Lexicographic compare of two byte slices.
 
 **Generics:** `T`
 
+Compare two values that support `<` / `==`.
+
+
 ### `fn eq(a: T, b: T) bool`
 
 **Generics:** `T`
 
+True when `compare(a, b)` is `.Equal`.
+
+
 ### `fn less(a: T, b: T) bool`
 
 **Generics:** `T`
+
+True when `a` is strictly less than `b`.
+
 
 ## Enums
 

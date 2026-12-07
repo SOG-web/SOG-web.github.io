@@ -124,6 +124,12 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `effect_restricted_context` | `A4011` |
 | `effect_unknown` | `A4012` |
 
+## erxxx band
+
+| Code | Variant |
+| --- | --- |
+| `error_union_discarded` | `A3075` |
+
 ## foxxx band
 
 | Code | Variant |
@@ -218,6 +224,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | Code | Variant |
 | --- | --- |
 | `module_not_found` | `A4001` |
+| `move_from_borrowed` | `A3074` |
 
 ## noxxx band
 

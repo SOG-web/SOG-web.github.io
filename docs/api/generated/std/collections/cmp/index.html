@@ -31,10 +31,13 @@ is a copyable enum. Use these at call sites that need a three-way result;
 <h2 id="generic-templates"><a class="blume-heading-anchor" href="#generic-templates">Generic Templates</a></h2>
 <h3 id="fn-comparea-t-b-t-ordering"><a class="blume-heading-anchor" href="#fn-comparea-t-b-t-ordering"><code>fn compare(a: T, b: T) Ordering</code></a></h3>
 <p><strong>Generics:</strong> <code>T</code></p>
+<p>Compare two values that support <code>&lt;</code> / <code>==</code>.</p>
 <h3 id="fn-eqa-t-b-t-bool"><a class="blume-heading-anchor" href="#fn-eqa-t-b-t-bool"><code>fn eq(a: T, b: T) bool</code></a></h3>
 <p><strong>Generics:</strong> <code>T</code></p>
+<p>True when <code>compare(a, b)</code> is <code>.Equal</code>.</p>
 <h3 id="fn-lessa-t-b-t-bool"><a class="blume-heading-anchor" href="#fn-lessa-t-b-t-bool"><code>fn less(a: T, b: T) bool</code></a></h3>
 <p><strong>Generics:</strong> <code>T</code></p>
+<p>True when <code>a</code> is strictly less than <code>b</code>.</p>
 <h2 id="enums"><a class="blume-heading-anchor" href="#enums">Enums</a></h2>
 <h3 id="const-ordering--enum"><a class="blume-heading-anchor" href="#const-ordering--enum"><code>const Ordering = enum</code></a></h3>
 <ul>

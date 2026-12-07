@@ -36,15 +36,15 @@ page.
 ## Import
 
 ```ara
-const testing = @import("std.testing.testing");
+const testing = @import("std.testing");
 const bench = @import("std.testing.bench");
-const heap = @import("std.datatypes.heap");
-const compress = @import("std.compress.compress");
+const heap = @import("std.collections.priority_queue");
+const compress = @import("std.compress");
 const archive = @import("std.compress.archive");
-const pool = @import("std.pool.pool");
-const rand = @import("std.rand.rand");
-const eventbus = @import("std.eventbus.eventbus");
-const readline = @import("std.readline.readline");
+const pool = @import("std.collections.pool");
+const rand = @import("std.rand");
+const eventbus = @import("std.eventbus");
+const readline = @import("std.readline");
 ```
 
 ## A first example
@@ -53,9 +53,9 @@ This program asserts with `std.testing`, compresses and decompresses a buffer, a
 pushes and pops a min-heap. It exits with `0` when every step works.
 
 ```ara
-const testing = @import("std.testing.testing");
-const compress = @import("std.compress.compress");
-const heap_mod = @import("std.datatypes.heap");
+const testing = @import("std.testing");
+const compress = @import("std.compress");
+const heap_mod = @import("std.collections.priority_queue");
 const alloc = @import("std.mem.alloc");
 const str = @import("std.text.str");
 
@@ -129,7 +129,7 @@ opt-in, so wrap the allocator you pass to the code under test and call `expectNo
 before the test returns.
 
 ```ara
-const testing = @import("std.testing.testing");
+const testing = @import("std.testing");
 const alloc = @import("std.mem.alloc");
 const array_list = @import("std.collections.array_list");
 
@@ -239,7 +239,7 @@ platform, which suits simulations, sampling, shuffling, and tests. `fork()` copi
 current state so the copy continues the same stream independently.
 
 ```ara
-const rand = @import("std.rand.rand");
+const rand = @import("std.rand");
 
 fn main() u8 {
     var rng = rand.SplitMix64.init(42);
@@ -286,7 +286,7 @@ call `deinit` when you are done.
 
 ```ara
 const alloc = @import("std.mem.alloc");
-const eventbus = @import("std.eventbus.eventbus");
+const eventbus = @import("std.eventbus");
 
 var seen: usize = 0;
 

@@ -32,7 +32,7 @@ to test, then one `test` block per behavior:
 add handles negatives
 2 tests found
 2 tests found across 1 suite`}
-  code={`const testing = @import("std.testing.testing");
+  code={`const testing = @import("std.testing");
 
 fn add(a: i32, b: i32) i32 {
     return a + b;

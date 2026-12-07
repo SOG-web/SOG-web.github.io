@@ -125,6 +125,11 @@ fn main() u8 {
 `expr?` is postfix sugar for `try expr`. Pick whichever reads better at the
 call site. It chains like any other postfix operator: `db.find(id)?.name()?`.
 
+An error union is never discarded silently. A bare call statement `f();` whose
+result is `E!T` is **A3075**; handle it with `try` or `catch`, or write
+`_ = f();` to say the discard is deliberate. `try` and an early `return` also
+exit the function, so a `linear` value still owned at that point is **A3047**.
+
 A bound error value also supports `==` and `!=` against an `error.Case`
 literal, which is a quick check for a single case. Use `switch (err) { ... }`
 when you need every case.

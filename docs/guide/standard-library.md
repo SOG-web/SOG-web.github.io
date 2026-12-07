@@ -79,7 +79,7 @@ not the day-to-day API.
 | --- | --- |
 | `std.mem.alloc` | `Allocator`, `SmpAllocator`, `FixedBufferAllocator`, `ArenaAllocator`, `U64Pool` |
 | `std.mem.alloc_api` | the allocator interface with no C dependency, for freestanding code |
-| `std.mem.mem` | compare, search, and split helpers; checked byte views of plain data |
+| `std.mem` | compare, search, and split helpers; checked byte views of plain data |
 | `std.mem.bytes` | `BytesBuilder`, `OwnedBytes` |
 | `std.mem.cstr` | bridges to C buffers and strings |
 | `std.mem.safe` | a checking allocator for debugging: canaries, leak reports, optional guard pages |
@@ -147,7 +147,7 @@ fn main() u8 {
 Use `asBytes()` only when the algorithm really works on bytes. Run `unicode.validate`
 before you treat arbitrary bytes as text. `unicode.graphemeClusters` implements the
 Unicode 16.0 default grapheme algorithm and is pinned by the official conformance vectors.
-`std.fmt` is the low-level engine. For checked templates use `std.text.template`, and for
+`std.text.fmt` is the low-level engine. For checked templates use `std.text.template`, and for
 printing a value use `std.text.render`. See [Text](/docs/api/std/text) and the
 [Strings](/docs/guide/strings) chapter.
 
@@ -234,7 +234,7 @@ compiler enforces two rules:
   when the insert is refused, so check `isFull()` first if the value must survive.
 
 `ArrayList.replaceRange` reserves capacity before it drops the replaced range, so an
-`OutOfMemory` error leaves the list unchanged. `std.pool.Pool(T)` hands out checked
+`OutOfMemory` error leaves the list unchanged. `std.collections.pool.Pool(T)` hands out checked
 slots: releasing a pointer that is not a slot of the pool, is not on a slot boundary, or
 was already released aborts with a stable message instead of corrupting the heap.
 `acquireInit` places a value with `@init`, because a fresh slot holds no live value.
@@ -281,8 +281,8 @@ and strings, numbers, enums, optionals, and structs all print. See
 | `runtime.streams` | fd-backed readers and writers, `readLine` ([API](/docs/api/runtime/streams)) |
 | `runtime.paths`, `runtime.metrics`, `runtime.lifecycle` | host paths, metrics, signals ([paths](/docs/api/runtime/paths), [metrics](/docs/api/runtime/metrics), [lifecycle](/docs/api/runtime/lifecycle)) |
 | `runtime.panic` | panic messages, backtrace hook, arithmetic and bounds traps ([API](/docs/api/runtime/panic)) |
-| `std.io.io`, `std.io.bufio` | `Reader`, `Writer`, `Console`, and buffered adapters ([API](/docs/api/std/io)) |
-| `std.fs.fs`, `std.fs.path` | `File`, `Dir`, and path manipulation ([API](/docs/api/std/fs)) |
+| `std.io`, `std.io.bufio` | `Reader`, `Writer`, `Console`, and buffered adapters ([API](/docs/api/std/io)) |
+| `std.fs`, `std.fs.path` | `File`, `Dir`, and path manipulation ([API](/docs/api/std/fs)) |
 | `std.time.*` | clocks, durations, instants, dates ([API](/docs/api/std/time)) |
 | `std.net.*`, `std.os.poller` | sockets, DNS, HTTP/1.1, TLS, evented I/O ([net](/docs/api/std/net), [OS](/docs/api/std/os)) |
 
@@ -349,7 +349,7 @@ capability registry, so do not infer them from the basic one-shot API.
 
 <Program
   file="main.ara"
-  code={`const compress = @import("std.compress.compress");
+  code={`const compress = @import("std.compress");
 
 fn main() u8 {
     const source: []const u8 = "Ara compression round trip";
@@ -408,7 +408,7 @@ allocated.
 
 - `std.math` holds numeric helpers: `math.max(i32, 1, 2)`. See [Math](/docs/api/std/math).
 - `std.meta.enums`, `lex`, `semver`, and `flag` cover enum names, lexing, SemVer, and CLI flags ([Meta](/docs/api/std/meta), [CLI](/docs/api/std/cli)).
-- `std.testing.testing` and `std.testing.bench` support tests and benchmarks. They are not a hidden runner.
+- `std.testing` and `std.testing.bench` support tests and benchmarks. They are not a hidden runner.
 - `std.debug` has assertions and traps ([Debug](/docs/api/std/debug)). `std.log` has leveled records with explicit sinks ([Log](/docs/api/std/log)).
 - `std.platform` and `@import("builtin")` give target facts ([Platform](/docs/api/std/platform)).
 - Database and platform packages live outside `std`: see [Packages](/docs/api/packages).
@@ -418,13 +418,13 @@ allocated.
 | You need to... | Start with |
 | --- | --- |
 | allocate and free a buffer | `std.mem.alloc` |
-| copy or search bytes | `std.mem.mem` or `std.text.str` |
+| copy or search bytes | `std.mem` or `std.text.str` |
 | own UTF-8 text | `std.text.string` |
 | grow a list or map | `std.collections.array_list`, `hash_map` |
 | run tasks | `std.sync.concurrency`, through an `Io` capability |
-| read files, handle paths | `std.fs.fs`, `std.fs.path` |
+| read files, handle paths | `std.fs`, `std.fs.path` |
 | parse JSON, TOML, YAML, XML | `std.encoding.*` |
-| compress data | `std.compress.compress` |
+| compress data | `std.compress` |
 | define a build or parse flags | `std.meta.build`, `std.meta.flag` |
 | branch on the target | `std.platform` |
 

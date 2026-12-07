@@ -29,8 +29,8 @@ parameter instead of reaching for a singleton, which keeps it testable.
 ## Import
 
 ```ara
-const log = @import("std.log.log");
-const io = @import("std.io.io");
+const log = @import("std.log");
+const io = @import("std.io");
 ```
 
 ## A first example
@@ -39,8 +39,8 @@ This program logs at three levels through `OsConsole`. Only the `Info` and `Warn
 lines are written, because the logger's minimum level is `Info`. It exits with `0`.
 
 ```ara
-const io = @import("std.io.io");
-const log = @import("std.log.log");
+const io = @import("std.io");
+const log = @import("std.log");
 
 fn main() u8 {
     const console = io.OsConsole{};
@@ -88,8 +88,8 @@ pre-built string. That makes lines searchable: `status=200` is easier to filter 
 the words "request returned 200". Fields render in the order you list them.
 
 ```ara
-const io = @import("std.io.io");
-const log = @import("std.log.log");
+const io = @import("std.io");
+const log = @import("std.log");
 
 fn main() u8 {
     const console = io.OsConsole{};
@@ -123,8 +123,8 @@ collects logs.
 with no real console involved.
 
 ```ara
-const io = @import("std.io.io");
-const log = @import("std.log.log");
+const io = @import("std.io");
+const log = @import("std.log");
 const str = @import("std.text.str");
 
 fn main() u8 {

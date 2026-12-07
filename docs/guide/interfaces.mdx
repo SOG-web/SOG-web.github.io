@@ -444,7 +444,7 @@ Add `packed` (or `extern`) to the struct to make it `Pod`.
 `std.mem.mem` views bytes as a `Pod` type without copying them. `mem.view` is a checked trust claim: it also checks size and alignment, so it returns an optional. The fragment below compiles for `x86_64-linux-gnu`:
 
 ```ara
-const mem = @import("std.mem.mem");
+const mem = @import("std.mem");
 
 pub const Point = packed struct {
     x: u16,
