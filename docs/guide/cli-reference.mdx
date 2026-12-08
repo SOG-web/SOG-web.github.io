@@ -83,7 +83,7 @@ araba run     [-C dir] [--watch] [--target=triple] [--diagnostic-format=json]
 araba check   [-C dir] [--diagnostic-format=json] [file.ara|file.aon]
 araba fmt     [--check] <file.ara|file.aon>...
 araba test    [--list] [--quiet] [--filter <substring>] [--format=human|json]
-              [--compile-fail] [file.ara|dir]...
+              [--compile-fail] [--no-ara-cache] [--no-dsym] [file.ara|dir]...
 araba bench   <file.ara>
 araba fuzz    <file.ara>
 araba lint    <file.ara>
@@ -157,6 +157,8 @@ files under `src/` and `tests/`. Outside a package that is a usage error.
 | `--quiet` | Hide passing-test output. Failures always show. |
 | `--format=human\|json` | Choose the reporter. `--format json` is also accepted. |
 | `--compile-fail` | Treat files as compile-fail fixtures. |
+| `--no-ara-cache` | Bypass Ara HIR/MIR/object caches for bundle builds while keeping C-translation caches. |
+| `--no-dsym` | Skip Darwin `dsymutil` bundle generation when compiling test binaries. |
 
 The runner compiles one bundle, then starts a fresh process per test, so an assertion exit
 or a panic cannot stop the later tests. The human summary counts passed, failed, panicked,
@@ -223,6 +225,7 @@ These apply to the plain `araba <file.ara> <output>` form, and most are accepted
 | `--frame-pointers` / `--no-frame-pointers` | Toggle frame pointers. |
 | `--panic=trap\|abort` | Panic strategy. |
 | `--emit-debug-info` | Emit DWARF debug info. |
+| `--no-dsym` | Skip Darwin `dsymutil` `.dSYM` bundle generation while keeping normal compilation. |
 | `--runtime-metadata` | Embed `__araba_runtime_meta` (`v2`) for the debugger. |
 | `--freestanding` | Skip the hosted-process assumptions. It still links the host libc. |
 
@@ -232,6 +235,7 @@ These apply to the plain `araba <file.ara> <output>` form, and most are accepted
 | --- | --- |
 | `--cache-stats` | Report C-object cache hits and misses, and the artifact size. |
 | `--no-cache` | Turn the cache off for this run. |
+| `--no-ara-cache` | Bypass Ara HIR/MIR/object caches while keeping the C-translation cache enabled. |
 | `--cache-hir` | Reuse persisted per-declaration HIR digests. Opt-in, implies `--cache-stats`. A miss or unverifiable input recomputes. It changes no emitted artifact and is not a speedup. |
 | `--explain-rebuild` | Say why the artifact was rebuilt. |
 | `--explain-loading` | Print the resolution query path. It is observational, runs in shadow mode, and never changes the artifact. |

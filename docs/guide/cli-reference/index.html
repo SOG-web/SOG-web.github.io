@@ -107,7 +107,7 @@ an actionable message. It is a usage error, never an internal compiler error.</p
 <span class="line"><span>araba check   [-C dir] [--diagnostic-format=json] [file.ara|file.aon]</span></span>
 <span class="line"><span>araba fmt     [--check] &lt;file.ara|file.aon&gt;...</span></span>
 <span class="line"><span>araba test    [--list] [--quiet] [--filter &lt;substring&gt;] [--format=human|json]</span></span>
-<span class="line"><span>              [--compile-fail] [file.ara|dir]...</span></span>
+<span class="line"><span>              [--compile-fail] [--no-ara-cache] [--no-dsym] [file.ara|dir]...</span></span>
 <span class="line"><span>araba bench   &lt;file.ara&gt;</span></span>
 <span class="line"><span>araba fuzz    &lt;file.ara&gt;</span></span>
 <span class="line"><span>araba lint    &lt;file.ara&gt;</span></span>
@@ -264,6 +264,14 @@ files under <code>src/</code> and <code>tests/</code>. Outside a package that is
 <td><code>--compile-fail</code></td>
 <td>Treat files as compile-fail fixtures.</td>
 </tr>
+<tr>
+<td><code>--no-ara-cache</code></td>
+<td>Bypass Ara HIR/MIR/object caches for bundle builds while keeping C-translation caches.</td>
+</tr>
+<tr>
+<td><code>--no-dsym</code></td>
+<td>Skip Darwin <code>dsymutil</code> bundle generation when compiling test binaries.</td>
+</tr>
 </tbody>
 </table></div>
 <p>The runner compiles one bundle, then starts a fresh process per test, so an assertion exit
@@ -397,6 +405,10 @@ state.</p>
 <td>Emit DWARF debug info.</td>
 </tr>
 <tr>
+<td><code>--no-dsym</code></td>
+<td>Skip Darwin <code>dsymutil</code> <code>.dSYM</code> bundle generation while keeping normal compilation.</td>
+</tr>
+<tr>
 <td><code>--runtime-metadata</code></td>
 <td>Embed <code>__araba_runtime_meta</code> (<code>v2</code>) for the debugger.</td>
 </tr>
@@ -422,6 +434,10 @@ state.</p>
 <tr>
 <td><code>--no-cache</code></td>
 <td>Turn the cache off for this run.</td>
+</tr>
+<tr>
+<td><code>--no-ara-cache</code></td>
+<td>Bypass Ara HIR/MIR/object caches while keeping the C-translation cache enabled.</td>
 </tr>
 <tr>
 <td><code>--cache-hir</code></td>
