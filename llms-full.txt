@@ -83487,7 +83487,7 @@ const f: fn(i32, i32) i32 = scale;
   <Rule n="R4">A call through a function value uses the modes of its type. Passing `move x` to a borrowing parameter is **A3066**. Passing `x` to a `move` parameter that owns a resource is **A3022**.</Rule>
   <Rule n="R5">The call site repeats the mode: `step(mut c)`, `consume(move g)`.</Rule>
   <Rule n="R6">Default argument values do not travel with a function value. A call through `fn(i32, i32) i32` must pass every argument.</Rule>
-  <Rule n="R7">A closure that captures nothing converts to a plain `fn(...)` value. A closure that captures state does not.</Rule>
+  <Rule n="R7">A closure that captures nothing converts to a plain `fn(...)` value. A closure that captures state does not. A captureless closure literal may also initialize a top-level `const` (including a struct-associated `const`): it desugars to a synthetic function and the constant aliases it, so the name calls directly and passes as a `fn(...)` value like a named function. A top-level closure that captures a local is rejected (there is no local to capture).</Rule>
   <Rule n="R8">A `noreturn` result type marks a function that never returns. `void` marks one that returns nothing.</Rule>
   <Rule n="R9">An `export(.c) fn(...)` type has no source modes. Its boundary is the C ABI, so modes are ignored in its identity and at call sites.</Rule>
 </Rules>
