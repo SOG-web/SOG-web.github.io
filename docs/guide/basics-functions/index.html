@@ -21,10 +21,19 @@ omit arguments, and how to write a small unnamed function, a <em>closure</em>.</
 return type are required, so a reader can see what a function takes and gives without
 reading its body. A function may call itself, and every call is checked while compiling.
 The reference page for the keyword is <a href="/docs/language-reference/keywords/fn"><code>fn</code></a>.</p>
+<p>The same declaration may optionally be written as a binding,
+<code>const name = (parameters) return_type { body }</code>, with <code>pub</code> and attributes on the
+left of <code>const</code> — at module scope, as a method, and on contract signatures. Both
+spellings are the same declaration; <code>araba fmt</code> prints the <code>fn</code> spelling.</p>
 <p>Unmarked parameters are <strong>read-only borrows</strong>, not copies. In <code>factorial(n)</code> the callee
 reads <code>n</code> for the length of the call, and the caller keeps it. <code>mut</code> lends a parameter
 for writing, and <code>move</code> hands ownership over. <a href="/docs/guide/memory/moves-and-drops">Moves, drops, parameters</a>
 teaches both.</p>
+<p>A parameter may destructure its argument with the unified <code>{ ... }</code> pattern (OLA-2796):
+<code>fn area({ x, y, .. }: Point) i32 { return x * y; }</code>. The parameter mode still governs
+ownership — borrow by default, <code>move</code> to consume the fields, <code>mut</code> to borrow for
+writing — and a <code>var</code> entry such as <code>{ var x, .. }: mut Point</code> binds a mutable local.
+See <a href="/docs/guide/pattern-matching">Pattern matching</a>.</p>
 <h2 id="return-a-value-on-every-path"><a class="blume-heading-anchor" href="#return-a-value-on-every-path">Return a value on every path</a></h2>
 <p>A function whose return type is not <code>void</code> must return a value on every path through its
 body. If the end of the body can be reached, the compiler stops:</p>

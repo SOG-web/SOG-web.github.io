@@ -63,15 +63,18 @@ a target type; `extend` adds inherent methods. `dyn` is always explicit at the
 erasure site (`*const dyn Drawable`). Re-exports spell the binding `pub`.
 
 A `const`/`var` declaration at statement position binds either one name or one
-irrefutable pattern. The pattern is a parenthesized tuple pattern
-(`const (a, b) = value;`), a nested
-pattern (`const ((low, high), top) = value;`, `const .{ .x = a, .y = b } = pos;`),
-or the same binder list without its parentheses (`const a, b = value;`); each
-position may be skipped with `_`. Mutability is a property of the whole binding,
-so a repeated binder keyword must agree (`const a, var b = value;` is rejected)
-and `araba fmt` prints the keyword once. The pattern form is statement-position
-only — an ordinary single-name binding is allowed at module scope, a tuple
-pattern or binder list there is a parse error.
+irrefutable `{ ... }` pattern (OLA-2796, the single destructuring syntax in
+declaration, parameter, `switch`-arm, and loop-capture positions). Struct
+entries are named, order-independent shorthand/rename/nested entries
+(`const { x, y: height, .. } = pos;`); tuple and fixed-size-array entries are
+positional with `_` to skip a position (`const { first, _, third } = value;`).
+Omitting struct fields requires a trailing `..`. Mutability belongs to the
+binding: `var { a, b }` binds both mutable, and a lone `var` entry binds just
+that name. Function declarations are `fn name(params) Ret { body }`, with the
+optional equivalent binding spelling `const name = (params) Ret { body }`;
+`araba fmt` canonicalizes the binding spelling to `fn`. The pattern form is
+statement-position only — an ordinary single-name binding is allowed at module
+scope, a `{ ... }` pattern there is a parse error.
 
 ## Tuples and multi-value returns
 
@@ -88,7 +91,7 @@ unpunctuated `return a, b;` (RFC 0028) each build one `tuple_literal`, so the
 spelling is a source-level property only — no semantic phase reads it, and
 `araba fmt` preserves what the author wrote. Pack arity is a compile-time fact: a
 `return` list whose length or element types do not match the declared pack is
-`A3009`, and a binder list is rejected the same way in either spelling when its
+`A3009`, and a `{ ... }` binder pattern is rejected the same way when its
 initializer is not a pack type or when its names do not match the pack's element
 count.
 

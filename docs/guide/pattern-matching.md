@@ -73,12 +73,16 @@ fn main() u8 {
 
 ## Struct and tuple patterns
 
-A struct pattern names its fields with `.{ .field = pattern, ... }`. This is the
-same `.{ }` syntax as an [inferred struct literal](/docs/guide/structs-and-methods).
-Each field must be named exactly once. Write `_` to ignore a field without binding it.
-An arm can also carry a guard, `if condition`, that must hold for the arm to match.
-
-Tuple patterns use parentheses:
+Destructuring uses one unified pattern syntax, `{ ... }` (OLA-2796), in `switch`
+arms, declarations, parameters, and loop captures. In a struct pattern each entry
+names a field — `{ x, y }` binds `x` and `y`, `{ x: px }` renames the binding, and
+`{ x: 0 }` tests a literal. Every field must be named unless the pattern ends with
+`..`, which ignores the rest (so a linear field is never dropped silently); write `_`
+for one field to ignore it without binding. In a tuple or fixed-size array pattern
+the entries are positional: `{ a, _, c }` binds the first and third positions. An arm
+can also carry a guard, `if condition`, that must hold for the arm to match. Note this
+is pattern-only syntax: in expression position `.{ }` is still an
+[inferred struct literal](/docs/guide/structs-and-methods) and `{ }` is a block.
 
 <Program
   file="destructure.ara"
@@ -89,18 +93,18 @@ Tuple patterns use parentheses:
 
 fn describe_point(p: Point) i32 {
     return switch (p) {
-        .{ .x = 0, .y = 0 } => 0,
-        .{ .x = x, .y = y } if x == y => x * 2,
-        .{ .x = x, .y = _ } => x,
+        { x: 0, y: 0 } => 0,
+        { x, y } if x == y => x * 2,
+        { x, y: _ } => x,
     };
 }
 
 fn classify_pair(pair: (i32, i32)) []const u8 {
     return switch (pair) {
-        (0, 0) => "Origin",
-        (x, 0) => "On X axis",
-        (0, y) => "On Y axis",
-        (x, y) => "In quadrant",
+        { 0, 0 } => "Origin",
+        { x, 0 } => "On X axis",
+        { 0, y } => "On Y axis",
+        { x, y } => "In quadrant",
     };
 }
 
@@ -130,24 +134,23 @@ function body, not at module scope.
 }
 
 pub fn main() u8 {
-    const (a, b) = pair("t1", 7);
-    const c, d = pair("t2", 9);
-    const _, current = pair("t3", 11);
+    const { a, b } = pair("t1", 7);
+    const { c, d } = pair("t2", 9);
+    const { _, current } = pair("t3", 11);
     if (a.len != c.len) return 1;
     if (b + d + current != 27) return 2;
     return 42;
 }`}
   exit={42}
-  note="`const c, d = ...` is the unpunctuated spelling of `const (c, d) = ...`. Both are accepted, even in one file."
+  note="`const { c, d } = ...` destructures positionally, exactly like the tuple pattern in a `switch` arm."
 />
 
-`return key, generation;` is accepted as the same thing as `return (key, generation);`.
-Both build one tuple and bind one pattern, so a file can mix the spellings freely.
+`return key, generation;` is accepted as the same thing as `return (key, generation);`:
+both build one tuple, which a `{ ... }` pattern then binds.
 
-A binder list may repeat its keyword, such as `const value, const generation = ...`.
-`araba fmt` writes it once, as `const value, generation = ...`. The keyword belongs
-to the whole binding. A list that changes keyword partway, such as
-`const e, var f = ...`, is rejected, because mutability is not per-name.
+Mutability belongs to the binding: `var { a, b } = ...` makes both names mutable. A
+single entry may also be written `var`, as in `{ var reg, auth, .. }: mut ctx` in a
+parameter, which binds just that name mutable.
 
 Patterns nest. A struct pattern destructures a named aggregate. A `var` pattern
 makes every name it binds mutable:
@@ -161,14 +164,14 @@ fn pair(key: []const u8, generation: u32) ([]const u8, u32) {
 }
 
 pub fn main() u8 {
-    const ((low, high), top) = ((1, 2), 3);
+    const { { low, high }, top } = ((1, 2), 3);
     const pos = Position { .x = 1, .y = 2 };
-    const .{ .x = x, .y = y } = pos;
+    const { x, y } = pos;
     if (low != 1) return 1;
     if (high != 2) return 2;
     if (top != 3) return 3;
     if (x != y - 1) return 4;
-    var (left, right) = pair("t5", 13);
+    var { left, right } = pair("t5", 13);
     right = right + 1;
     if (right != 14) return 5;
     _ = left;
@@ -183,7 +186,9 @@ are both mutable, because the `var` pattern binds them.
 ## Tagged unions and payloads
 
 A `union(enum)` is a tagged union. Each case has a name, and a case can carry a
-payload. A `switch` on a tagged union binds the payload with `=> |name|`:
+payload. A `switch` on a tagged union binds the payload with `=> |name|`, or
+destructures a struct/tuple/array payload inline with `.Connected({ fd, port })`
+(and `some({ ... })` for optionals):
 
 <Program
   file="status.ara"
@@ -321,7 +326,7 @@ pages are [`enum`](/docs/language-reference/keywords/enum),
 
 <Recap>
 - One `switch` chooses the branch. It is exhaustive, so every case must be covered or have a `_` arm.
-- Struct and tuple patterns destructure values. A guard adds a condition to an arm.
+- `{ ... }` patterns destructure structs (by field name), tuples, and arrays (by position). A guard adds a condition to an arm.
 - A declaration pattern binds several names at once, and `var` makes them mutable.
 - A tagged union's payload is read with `=> |name|`. Its storage is shared by all cases.
 </Recap>

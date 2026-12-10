@@ -63236,9 +63236,9 @@ fn classify(pair: ([]const u8, u32)) bool {
 }
 
 pub fn main() u8 {
-    const value, const generation = lookup("t1", 7);
-    const (a, b) = lookup("t2", 9);
-    const _, current_generation = lookup("t3", 11);
+    const { value, generation } = lookup("t1", 7);
+    const { a, b } = lookup("t2", 9);
+    const { _, current_generation } = lookup("t3", 11);
     if (!classify(lookup("t4", 13))) return 1;
     if (generation != 7) return 2;
     if (value.len != a.len) return 3;
@@ -63246,18 +63246,17 @@ pub fn main() u8 {
     return 42;
 }`}
   exit={42}
-  note="`return a, b;` means `return (a, b);`, and `const a, b = v;` means `const (a, b) = v;`. One file can mix both spellings."
+  note="`return a, b;` means `return (a, b);`, and `const { a, b } = v;` binds the same positions."
 />
 
-`_` skips a position. A `var` list makes every name in it mutable. A mixed list such as
-`const a, var b = value;` is rejected, because mutability belongs to the whole binding,
-not to one name.
+`_` skips a position. A `var` binding makes every name in it mutable; a lone `var`
+entry (`{ var a, b }`) makes just that name mutable.
 
 :::note[Punctuation]
 `(x)` is just a grouped expression, not a tuple. A one-element tuple is `(x,)` and the
-empty tuple is `()`. A `return a, b;` that disagrees with the declared result, a binder list
-over something that is not a tuple (`const a, b = 5;`), or a binder list with the wrong
-number of names (`const (a, b) = (1, 2, 3);`) is `A3009`.
+empty tuple is `()`. A `return a, b;` that disagrees with the declared result, a `{ ... }`
+pattern over something that is not a tuple (`const { a, b } = 5;`), or a pattern with the wrong
+number of names (`const { a, b } = (1, 2, 3);`) is `A3009`.
 :::
 
 When the pieces have meanings a reader should see at the call site, such as
@@ -63553,10 +63552,21 @@ return type are required, so a reader can see what a function takes and gives wi
 reading its body. A function may call itself, and every call is checked while compiling.
 The reference page for the keyword is [`fn`](/docs/language-reference/keywords/fn).
 
+The same declaration may optionally be written as a binding,
+`const name = (parameters) return_type { body }`, with `pub` and attributes on the
+left of `const` — at module scope, as a method, and on contract signatures. Both
+spellings are the same declaration; `araba fmt` prints the `fn` spelling.
+
 Unmarked parameters are **read-only borrows**, not copies. In `factorial(n)` the callee
 reads `n` for the length of the call, and the caller keeps it. `mut` lends a parameter
 for writing, and `move` hands ownership over. [Moves, drops, parameters](/docs/guide/memory/moves-and-drops)
 teaches both.
+
+A parameter may destructure its argument with the unified `{ ... }` pattern (OLA-2796):
+`fn area({ x, y, .. }: Point) i32 { return x * y; }`. The parameter mode still governs
+ownership — borrow by default, `move` to consume the fields, `mut` to borrow for
+writing — and a `var` entry such as `{ var x, .. }: mut Point` binds a mutable local.
+See [Pattern matching](/docs/guide/pattern-matching).
 
 ## Return a value on every path
 
@@ -72651,12 +72661,16 @@ fn main() u8 {
 
 ## Struct and tuple patterns
 
-A struct pattern names its fields with `.{ .field = pattern, ... }`. This is the
-same `.{ }` syntax as an [inferred struct literal](/docs/guide/structs-and-methods).
-Each field must be named exactly once. Write `_` to ignore a field without binding it.
-An arm can also carry a guard, `if condition`, that must hold for the arm to match.
-
-Tuple patterns use parentheses:
+Destructuring uses one unified pattern syntax, `{ ... }` (OLA-2796), in `switch`
+arms, declarations, parameters, and loop captures. In a struct pattern each entry
+names a field — `{ x, y }` binds `x` and `y`, `{ x: px }` renames the binding, and
+`{ x: 0 }` tests a literal. Every field must be named unless the pattern ends with
+`..`, which ignores the rest (so a linear field is never dropped silently); write `_`
+for one field to ignore it without binding. In a tuple or fixed-size array pattern
+the entries are positional: `{ a, _, c }` binds the first and third positions. An arm
+can also carry a guard, `if condition`, that must hold for the arm to match. Note this
+is pattern-only syntax: in expression position `.{ }` is still an
+[inferred struct literal](/docs/guide/structs-and-methods) and `{ }` is a block.
 
 <Program
   file="destructure.ara"
@@ -72667,18 +72681,18 @@ Tuple patterns use parentheses:
 
 fn describe_point(p: Point) i32 {
     return switch (p) {
-        .{ .x = 0, .y = 0 } => 0,
-        .{ .x = x, .y = y } if x == y => x * 2,
-        .{ .x = x, .y = _ } => x,
+        { x: 0, y: 0 } => 0,
+        { x, y } if x == y => x * 2,
+        { x, y: _ } => x,
     };
 }
 
 fn classify_pair(pair: (i32, i32)) []const u8 {
     return switch (pair) {
-        (0, 0) => "Origin",
-        (x, 0) => "On X axis",
-        (0, y) => "On Y axis",
-        (x, y) => "In quadrant",
+        { 0, 0 } => "Origin",
+        { x, 0 } => "On X axis",
+        { 0, y } => "On Y axis",
+        { x, y } => "In quadrant",
     };
 }
 
@@ -72708,24 +72722,23 @@ function body, not at module scope.
 }
 
 pub fn main() u8 {
-    const (a, b) = pair("t1", 7);
-    const c, d = pair("t2", 9);
-    const _, current = pair("t3", 11);
+    const { a, b } = pair("t1", 7);
+    const { c, d } = pair("t2", 9);
+    const { _, current } = pair("t3", 11);
     if (a.len != c.len) return 1;
     if (b + d + current != 27) return 2;
     return 42;
 }`}
   exit={42}
-  note="`const c, d = ...` is the unpunctuated spelling of `const (c, d) = ...`. Both are accepted, even in one file."
+  note="`const { c, d } = ...` destructures positionally, exactly like the tuple pattern in a `switch` arm."
 />
 
-`return key, generation;` is accepted as the same thing as `return (key, generation);`.
-Both build one tuple and bind one pattern, so a file can mix the spellings freely.
+`return key, generation;` is accepted as the same thing as `return (key, generation);`:
+both build one tuple, which a `{ ... }` pattern then binds.
 
-A binder list may repeat its keyword, such as `const value, const generation = ...`.
-`araba fmt` writes it once, as `const value, generation = ...`. The keyword belongs
-to the whole binding. A list that changes keyword partway, such as
-`const e, var f = ...`, is rejected, because mutability is not per-name.
+Mutability belongs to the binding: `var { a, b } = ...` makes both names mutable. A
+single entry may also be written `var`, as in `{ var reg, auth, .. }: mut ctx` in a
+parameter, which binds just that name mutable.
 
 Patterns nest. A struct pattern destructures a named aggregate. A `var` pattern
 makes every name it binds mutable:
@@ -72739,14 +72752,14 @@ fn pair(key: []const u8, generation: u32) ([]const u8, u32) {
 }
 
 pub fn main() u8 {
-    const ((low, high), top) = ((1, 2), 3);
+    const { { low, high }, top } = ((1, 2), 3);
     const pos = Position { .x = 1, .y = 2 };
-    const .{ .x = x, .y = y } = pos;
+    const { x, y } = pos;
     if (low != 1) return 1;
     if (high != 2) return 2;
     if (top != 3) return 3;
     if (x != y - 1) return 4;
-    var (left, right) = pair("t5", 13);
+    var { left, right } = pair("t5", 13);
     right = right + 1;
     if (right != 14) return 5;
     _ = left;
@@ -72761,7 +72774,9 @@ are both mutable, because the `var` pattern binds them.
 ## Tagged unions and payloads
 
 A `union(enum)` is a tagged union. Each case has a name, and a case can carry a
-payload. A `switch` on a tagged union binds the payload with `=> |name|`:
+payload. A `switch` on a tagged union binds the payload with `=> |name|`, or
+destructures a struct/tuple/array payload inline with `.Connected({ fd, port })`
+(and `some({ ... })` for optionals):
 
 <Program
   file="status.ara"
@@ -72899,7 +72914,7 @@ pages are [`enum`](/docs/language-reference/keywords/enum),
 
 <Recap>
 - One `switch` chooses the branch. It is exhaustive, so every case must be covered or have a `_` arm.
-- Struct and tuple patterns destructure values. A guard adds a condition to an arm.
+- `{ ... }` patterns destructure structs (by field name), tuples, and arrays (by position). A guard adds a condition to an arm.
 - A declaration pattern binds several names at once, and `var` makes them mutable.
 - A tagged union's payload is read with `=> |name|`. Its storage is shared by all cases.
 </Recap>
@@ -78183,10 +78198,12 @@ const name: Type = expr;
 var name: Type = expr;
 var name: Type = undefined;
 
-const (a, b) = pair;                // pattern binders: statement position only
-const a, b = pair;                  // same binding, parentheses omitted
-const _, last = pair;               // `_` skips a position
-const .{ .x = x, .y = y } = point;  // struct pattern
+const { a, b } = pair;              // unified destructuring (OLA-2796): positional for tuples
+const { _, last } = pair;           // `_` skips a position
+const { x, y } = point;             // struct pattern: binds by field name
+const { x, y: height, .. } = point; // rename + ignore the remaining fields
+
+pub const total = (v: i32) i32 { return v; }  // optional const spelling of an fn declaration
 
 pub const LIMIT: u32 = 100;         // module scope
 var counter: u32 = 0;               // module-scope global
@@ -78199,9 +78216,9 @@ var counter: u32 = 0;               // module-scope global
   <Rule n="R2">The type annotation is optional when the initializer fixes the type: `var total = base;` has the type of `base`.</Rule>
   <Rule n="R3">At module scope, `const` declares a compile-time constant. It is private to its module unless it is written `pub const`.</Rule>
   <Rule n="R4">A module-scope `var` is a real mutable global. Its initializer must be a compile-time constant, and its type must be an integer, float, or bool. Prefix it with `threadlocal` to give each thread its own copy.</Rule>
-  <Rule n="R5">A statement-position binding may take a pattern: a tuple, a nested tuple, or a struct pattern. Every position is bound or skipped with `_`, so a pattern never fails to match.</Rule>
-  <Rule n="R6">Mutability belongs to the whole binding. A binder list uses one keyword, and `const a, var b = value;` is rejected. `araba fmt` writes the keyword once.</Rule>
-  <Rule n="R7">The pattern forms are statement-position only. A tuple pattern or binder list at module scope is a parse error.</Rule>
+  <Rule n="R5">A statement-position binding may take the unified `{ ... }` pattern (OLA-2796): positional for tuples and fixed-size arrays, by field name for structs (shorthand, rename, nested patterns). Every struct field must be named unless the pattern ends with `..`; `_` skips a position, so a pattern never fails to match.</Rule>
+  <Rule n="R6">Mutability belongs to the binding: `var { a, b }` makes every name mutable, and a single `var` entry (`{ var a, b }`) binds just that name mutable.</Rule>
+  <Rule n="R7">The pattern form is statement-position only. A `{ ... }` pattern at module scope is a parse error.</Rule>
   <Rule n="R8">`var x: T = undefined;` reserves storage without an initial value. Assign it before you read it.</Rule>
 </Rules>
 
@@ -78226,8 +78243,8 @@ pub fn main() u8 {
     bump();
     bump();
     total = total + calls;   // R1: var may be reassigned
-    const (a, b) = pair();   // R5: tuple pattern
-    const _, last = pair();  // R5 + R6: one keyword, one skipped position
+    const { a, b } = pair();          // R5: tuple pattern
+    const { _, last } = pair();       // R5: one skipped position
     if (total != 42) return 1;
     if (a + b != 3) return 2;
     if (last != 2) return 3;
@@ -78920,6 +78937,8 @@ pub fn name(...) R { ... }
 fn method(self: *Self) R { ... }          // inside a container
 fn Name(comptime T: type, ...) type { ... }  // type factory
 fn first(a: T: type, b: T) T { ... }      // inline type binder
+fn area({ x, y, .. }: Point) i32 { ... }  // destructuring parameter (OLA-2796)
+pub const area2 = (p: Point) i32 { ... }  // optional const binding spelling of fn
 fn(A) R                                   // function type
 fn(mut A) R
 fn(move A) R
@@ -78937,6 +78956,8 @@ fn(move A) R
   <Rule n="R7">An inline binder (`a: T: type`, `a: T: Contract`) introduces `T` at its first use. Later uses of `T` in the same declaration refer to the same type.</Rule>
   <Rule n="R8">A function type carries its parameter modes. `fn(move A) void` and `fn(A) void` are different types. A `move` argument given to a borrowing parameter is **A3066**.</Rule>
   <Rule n="R9">`main` takes no parameters (or one `*process.App`) and returns an integer, `void`, `noreturn`, or an `E!T` or `?T` over those. Anything else is **A3001**.</Rule>
+  <Rule n="R10">The whole declaration may optionally be written `pub const name = (params) Ret { body }` (visibility and attributes left of `const`, no trailing `;` after a block body). It is the same declaration as `fn name(params) Ret { body }`, and `araba fmt` prints the `fn` spelling (OLA-2796).</Rule>
+  <Rule n="R11">A parameter may be a `{ ... }` destructuring pattern (OLA-2796). Its mode follows the parameter mode: borrow by default, `move` consumes and moves the fields out, `mut` borrows mutably; a `var` entry binds that name mutable.</Rule>
 </Rules>
 
 ## Example: modes, defaults, and return paths
@@ -82356,15 +82377,18 @@ a target type; `extend` adds inherent methods. `dyn` is always explicit at the
 erasure site (`*const dyn Drawable`). Re-exports spell the binding `pub`.
 
 A `const`/`var` declaration at statement position binds either one name or one
-irrefutable pattern. The pattern is a parenthesized tuple pattern
-(`const (a, b) = value;`), a nested
-pattern (`const ((low, high), top) = value;`, `const .{ .x = a, .y = b } = pos;`),
-or the same binder list without its parentheses (`const a, b = value;`); each
-position may be skipped with `_`. Mutability is a property of the whole binding,
-so a repeated binder keyword must agree (`const a, var b = value;` is rejected)
-and `araba fmt` prints the keyword once. The pattern form is statement-position
-only — an ordinary single-name binding is allowed at module scope, a tuple
-pattern or binder list there is a parse error.
+irrefutable `{ ... }` pattern (OLA-2796, the single destructuring syntax in
+declaration, parameter, `switch`-arm, and loop-capture positions). Struct
+entries are named, order-independent shorthand/rename/nested entries
+(`const { x, y: height, .. } = pos;`); tuple and fixed-size-array entries are
+positional with `_` to skip a position (`const { first, _, third } = value;`).
+Omitting struct fields requires a trailing `..`. Mutability belongs to the
+binding: `var { a, b }` binds both mutable, and a lone `var` entry binds just
+that name. Function declarations are `fn name(params) Ret { body }`, with the
+optional equivalent binding spelling `const name = (params) Ret { body }`;
+`araba fmt` canonicalizes the binding spelling to `fn`. The pattern form is
+statement-position only — an ordinary single-name binding is allowed at module
+scope, a `{ ... }` pattern there is a parse error.
 
 ## Tuples and multi-value returns
 
@@ -82381,7 +82405,7 @@ unpunctuated `return a, b;` (RFC 0028) each build one `tuple_literal`, so the
 spelling is a source-level property only — no semantic phase reads it, and
 `araba fmt` preserves what the author wrote. Pack arity is a compile-time fact: a
 `return` list whose length or element types do not match the declared pack is
-`A3009`, and a binder list is rejected the same way in either spelling when its
+`A3009`, and a `{ ... }` binder pattern is rejected the same way when its
 initializer is not a pack type or when its names do not match the pack's element
 count.
 
@@ -83956,9 +83980,9 @@ Source: https://sog-web.github.io/docs/language-reference/types/tuples
 const point: (i32, i32) = (10, 20);
 
 point.0                      // positional access
-const a, b = pair;           // destructure
-const (a, b) = pair;         // same
-const _, b = pair;           // skip a position
+const { a, b } = pair;       // destructure (positional)
+const { _, b } = pair;       // skip a position
+const { a, b, .. } = triple; // ignore trailing positions
 
 fn lookup() ([]const u8, u32) {
     return key, generation;  // same as return (key, generation);
@@ -83972,9 +83996,9 @@ fn lookup() ([]const u8, u32) {
   <Rule n="R2">`(x)` is a grouped expression, not a tuple. A one-element tuple needs the trailing comma.</Rule>
   <Rule n="R3">Elements are read by position: `t.0`, `t.1`, and `t.0.0` for a nested tuple. The position is a compile-time constant.</Rule>
   <Rule n="R4">A function with a tuple result type returns one tuple. `return a, b;` and `return (a, b);` are the same. Using the unpunctuated form as a sub-expression (after `catch`, `orelse`, or in an argument list) ends at the comma.</Rule>
-  <Rule n="R5">`const a, b = value;` and `const (a, b) = value;` bind every position at once. `_` skips one. The binding is statement-position only.</Rule>
-  <Rule n="R6">Mutability belongs to the whole binding. `const a, var b = value;` is rejected. A `var` list makes every name mutable.</Rule>
-  <Rule n="R7">The count and types of a `return` list or a binder list must match the tuple. A mismatch, or destructuring a non-tuple (`const a, b = 5;`), is **A3009**.</Rule>
+  <Rule n="R5">`const { a, b } = value;` binds every position at once (OLA-2796 unified destructuring — structs bind by field name, tuples and fixed-size arrays by position). `_` skips a position and `..` ignores the trailing positions. The binding is statement-position only.</Rule>
+  <Rule n="R6">Mutability belongs to the binding: `var { a, b }` makes every name mutable, and a single `var` entry (e.g. `{ var a, b }`) binds just that name mutable.</Rule>
+  <Rule n="R7">The count and types of a `return` list or a `{ ... }` pattern must match the tuple. A mismatch, or destructuring a non-tuple (`const { a, b } = 5;`), is **A3009**.</Rule>
   <Rule n="R8">`reflect.len(T)` and `reflect.elem_type(T, i)` query a tuple type at compile time. A non-tuple type is **A3064**.</Rule>
 </Rules>
 
@@ -83991,9 +84015,9 @@ fn classify(pair: ([]const u8, u32)) bool {
 }
 
 pub fn main() u8 {
-    const value, const generation = lookup("t1", 7);   // R5
-    const (a, b) = lookup("t2", 9);                    // R5
-    const _, current = lookup("t3", 11);               // R5
+    const { value, generation } = lookup("t1", 7);     // R5
+    const { a, b } = lookup("t2", 9);                  // R5
+    const { _, current } = lookup("t3", 11);           // R5
     if (!classify(lookup("t4", 13))) return 1;
     if (generation != 7) return 2;
     if (value.len != a.len) return 3;

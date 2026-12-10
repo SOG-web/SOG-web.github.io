@@ -501,9 +501,9 @@ fn classify(pair: ([]const u8, u32)) bool {
 }
 
 pub fn main() u8 {
-    const value, const generation = lookup("t1", 7);
-    const (a, b) = lookup("t2", 9);
-    const _, current_generation = lookup("t3", 11);
+    const { value, generation } = lookup("t1", 7);
+    const { a, b } = lookup("t2", 9);
+    const { _, current_generation } = lookup("t3", 11);
     if (!classify(lookup("t4", 13))) return 1;
     if (generation != 7) return 2;
     if (value.len != a.len) return 3;
@@ -511,18 +511,17 @@ pub fn main() u8 {
     return 42;
 }`}
   exit={42}
-  note="`return a, b;` means `return (a, b);`, and `const a, b = v;` means `const (a, b) = v;`. One file can mix both spellings."
+  note="`return a, b;` means `return (a, b);`, and `const { a, b } = v;` binds the same positions."
 />
 
-`_` skips a position. A `var` list makes every name in it mutable. A mixed list such as
-`const a, var b = value;` is rejected, because mutability belongs to the whole binding,
-not to one name.
+`_` skips a position. A `var` binding makes every name in it mutable; a lone `var`
+entry (`{ var a, b }`) makes just that name mutable.
 
 :::note[Punctuation]
 `(x)` is just a grouped expression, not a tuple. A one-element tuple is `(x,)` and the
-empty tuple is `()`. A `return a, b;` that disagrees with the declared result, a binder list
-over something that is not a tuple (`const a, b = 5;`), or a binder list with the wrong
-number of names (`const (a, b) = (1, 2, 3);`) is `A3009`.
+empty tuple is `()`. A `return a, b;` that disagrees with the declared result, a `{ ... }`
+pattern over something that is not a tuple (`const { a, b } = 5;`), or a pattern with the wrong
+number of names (`const { a, b } = (1, 2, 3);`) is `A3009`.
 :::
 
 When the pieces have meanings a reader should see at the call site, such as

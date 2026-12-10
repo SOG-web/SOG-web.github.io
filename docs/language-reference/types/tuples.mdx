@@ -16,9 +16,9 @@ sidebar:
 const point: (i32, i32) = (10, 20);
 
 point.0                      // positional access
-const a, b = pair;           // destructure
-const (a, b) = pair;         // same
-const _, b = pair;           // skip a position
+const { a, b } = pair;       // destructure (positional)
+const { _, b } = pair;       // skip a position
+const { a, b, .. } = triple; // ignore trailing positions
 
 fn lookup() ([]const u8, u32) {
     return key, generation;  // same as return (key, generation);
@@ -32,9 +32,9 @@ fn lookup() ([]const u8, u32) {
   <Rule n="R2">`(x)` is a grouped expression, not a tuple. A one-element tuple needs the trailing comma.</Rule>
   <Rule n="R3">Elements are read by position: `t.0`, `t.1`, and `t.0.0` for a nested tuple. The position is a compile-time constant.</Rule>
   <Rule n="R4">A function with a tuple result type returns one tuple. `return a, b;` and `return (a, b);` are the same. Using the unpunctuated form as a sub-expression (after `catch`, `orelse`, or in an argument list) ends at the comma.</Rule>
-  <Rule n="R5">`const a, b = value;` and `const (a, b) = value;` bind every position at once. `_` skips one. The binding is statement-position only.</Rule>
-  <Rule n="R6">Mutability belongs to the whole binding. `const a, var b = value;` is rejected. A `var` list makes every name mutable.</Rule>
-  <Rule n="R7">The count and types of a `return` list or a binder list must match the tuple. A mismatch, or destructuring a non-tuple (`const a, b = 5;`), is **A3009**.</Rule>
+  <Rule n="R5">`const { a, b } = value;` binds every position at once (OLA-2796 unified destructuring — structs bind by field name, tuples and fixed-size arrays by position). `_` skips a position and `..` ignores the trailing positions. The binding is statement-position only.</Rule>
+  <Rule n="R6">Mutability belongs to the binding: `var { a, b }` makes every name mutable, and a single `var` entry (e.g. `{ var a, b }`) binds just that name mutable.</Rule>
+  <Rule n="R7">The count and types of a `return` list or a `{ ... }` pattern must match the tuple. A mismatch, or destructuring a non-tuple (`const { a, b } = 5;`), is **A3009**.</Rule>
   <Rule n="R8">`reflect.len(T)` and `reflect.elem_type(T, i)` query a tuple type at compile time. A non-tuple type is **A3064**.</Rule>
 </Rules>
 
@@ -51,9 +51,9 @@ fn classify(pair: ([]const u8, u32)) bool {
 }
 
 pub fn main() u8 {
-    const value, const generation = lookup("t1", 7);   // R5
-    const (a, b) = lookup("t2", 9);                    // R5
-    const _, current = lookup("t3", 11);               // R5
+    const { value, generation } = lookup("t1", 7);     // R5
+    const { a, b } = lookup("t2", 9);                  // R5
+    const { _, current } = lookup("t3", 11);           // R5
     if (!classify(lookup("t4", 13))) return 1;
     if (generation != 7) return 2;
     if (value.len != a.len) return 3;

@@ -15,6 +15,8 @@ pub fn name(...) R { ... }
 fn method(self: *Self) R { ... }          // inside a container
 fn Name(comptime T: type, ...) type { ... }  // type factory
 fn first(a: T: type, b: T) T { ... }      // inline type binder
+fn area({ x, y, .. }: Point) i32 { ... }  // destructuring parameter (OLA-2796)
+pub const area2 = (p: Point) i32 { ... }  // optional const binding spelling of fn
 fn(A) R                                   // function type
 fn(mut A) R
 fn(move A) R
@@ -32,6 +34,8 @@ fn(move A) R
   <Rule n="R7">An inline binder (`a: T: type`, `a: T: Contract`) introduces `T` at its first use. Later uses of `T` in the same declaration refer to the same type.</Rule>
   <Rule n="R8">A function type carries its parameter modes. `fn(move A) void` and `fn(A) void` are different types. A `move` argument given to a borrowing parameter is **A3066**.</Rule>
   <Rule n="R9">`main` takes no parameters (or one `*process.App`) and returns an integer, `void`, `noreturn`, or an `E!T` or `?T` over those. Anything else is **A3001**.</Rule>
+  <Rule n="R10">The whole declaration may optionally be written `pub const name = (params) Ret { body }` (visibility and attributes left of `const`, no trailing `;` after a block body). It is the same declaration as `fn name(params) Ret { body }`, and `araba fmt` prints the `fn` spelling (OLA-2796).</Rule>
+  <Rule n="R11">A parameter may be a `{ ... }` destructuring pattern (OLA-2796). Its mode follows the parameter mode: borrow by default, `move` consumes and moves the fields out, `mut` borrows mutably; a `var` entry binds that name mutable.</Rule>
 </Rules>
 
 ## Example: modes, defaults, and return paths

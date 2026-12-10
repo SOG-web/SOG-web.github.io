@@ -74,15 +74,18 @@ or contracts. Traits/interfaces declare methods; <code>impl</code> witnesses a c
 a target type; <code>extend</code> adds inherent methods. <code>dyn</code> is always explicit at the
 erasure site (<code>*const dyn Drawable</code>). Re-exports spell the binding <code>pub</code>.</p>
 <p>A <code>const</code>/<code>var</code> declaration at statement position binds either one name or one
-irrefutable pattern. The pattern is a parenthesized tuple pattern
-(<code>const (a, b) = value;</code>), a nested
-pattern (<code>const ((low, high), top) = value;</code>, <code>const .{ .x = a, .y = b } = pos;</code>),
-or the same binder list without its parentheses (<code>const a, b = value;</code>); each
-position may be skipped with <code>_</code>. Mutability is a property of the whole binding,
-so a repeated binder keyword must agree (<code>const a, var b = value;</code> is rejected)
-and <code>araba fmt</code> prints the keyword once. The pattern form is statement-position
-only — an ordinary single-name binding is allowed at module scope, a tuple
-pattern or binder list there is a parse error.</p>
+irrefutable <code>{ ... }</code> pattern (OLA-2796, the single destructuring syntax in
+declaration, parameter, <code>switch</code>-arm, and loop-capture positions). Struct
+entries are named, order-independent shorthand/rename/nested entries
+(<code>const { x, y: height, .. } = pos;</code>); tuple and fixed-size-array entries are
+positional with <code>_</code> to skip a position (<code>const { first, _, third } = value;</code>).
+Omitting struct fields requires a trailing <code>..</code>. Mutability belongs to the
+binding: <code>var { a, b }</code> binds both mutable, and a lone <code>var</code> entry binds just
+that name. Function declarations are <code>fn name(params) Ret { body }</code>, with the
+optional equivalent binding spelling <code>const name = (params) Ret { body }</code>;
+<code>araba fmt</code> canonicalizes the binding spelling to <code>fn</code>. The pattern form is
+statement-position only — an ordinary single-name binding is allowed at module
+scope, a <code>{ ... }</code> pattern there is a parse error.</p>
 <h2 id="tuples-and-multi-value-returns"><a class="blume-heading-anchor" href="#tuples-and-multi-value-returns">Tuples and multi-value returns</a></h2>
 <p>Tuple types are the pack types of RFC 0023: <code>()</code> is the empty pack, <code>(T,)</code> the
 one-element pack (<code>(T)</code> remains a grouping), <code>(T, U, …)</code> the multi-element pack,
@@ -96,7 +99,7 @@ unpunctuated <code>return a, b;</code> (RFC 0028) each build one <code>tuple_lit
 spelling is a source-level property only — no semantic phase reads it, and
 <code>araba fmt</code> preserves what the author wrote. Pack arity is a compile-time fact: a
 <code>return</code> list whose length or element types do not match the declared pack is
-<code>A3009</code>, and a binder list is rejected the same way in either spelling when its
+<code>A3009</code>, and a <code>{ ... }</code> binder pattern is rejected the same way when its
 initializer is not a pack type or when its names do not match the pack’s element
 count.</p>
 <p>The unpunctuated list is a statement-position form. A <code>return</code> appearing as a

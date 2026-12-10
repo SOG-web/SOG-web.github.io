@@ -15,10 +15,12 @@ const name: Type = expr;
 var name: Type = expr;
 var name: Type = undefined;
 
-const (a, b) = pair;                // pattern binders: statement position only
-const a, b = pair;                  // same binding, parentheses omitted
-const _, last = pair;               // `_` skips a position
-const .{ .x = x, .y = y } = point;  // struct pattern
+const { a, b } = pair;              // unified destructuring (OLA-2796): positional for tuples
+const { _, last } = pair;           // `_` skips a position
+const { x, y } = point;             // struct pattern: binds by field name
+const { x, y: height, .. } = point; // rename + ignore the remaining fields
+
+pub const total = (v: i32) i32 { return v; }  // optional const spelling of an fn declaration
 
 pub const LIMIT: u32 = 100;         // module scope
 var counter: u32 = 0;               // module-scope global
@@ -31,9 +33,9 @@ var counter: u32 = 0;               // module-scope global
   <Rule n="R2">The type annotation is optional when the initializer fixes the type: `var total = base;` has the type of `base`.</Rule>
   <Rule n="R3">At module scope, `const` declares a compile-time constant. It is private to its module unless it is written `pub const`.</Rule>
   <Rule n="R4">A module-scope `var` is a real mutable global. Its initializer must be a compile-time constant, and its type must be an integer, float, or bool. Prefix it with `threadlocal` to give each thread its own copy.</Rule>
-  <Rule n="R5">A statement-position binding may take a pattern: a tuple, a nested tuple, or a struct pattern. Every position is bound or skipped with `_`, so a pattern never fails to match.</Rule>
-  <Rule n="R6">Mutability belongs to the whole binding. A binder list uses one keyword, and `const a, var b = value;` is rejected. `araba fmt` writes the keyword once.</Rule>
-  <Rule n="R7">The pattern forms are statement-position only. A tuple pattern or binder list at module scope is a parse error.</Rule>
+  <Rule n="R5">A statement-position binding may take the unified `{ ... }` pattern (OLA-2796): positional for tuples and fixed-size arrays, by field name for structs (shorthand, rename, nested patterns). Every struct field must be named unless the pattern ends with `..`; `_` skips a position, so a pattern never fails to match.</Rule>
+  <Rule n="R6">Mutability belongs to the binding: `var { a, b }` makes every name mutable, and a single `var` entry (`{ var a, b }`) binds just that name mutable.</Rule>
+  <Rule n="R7">The pattern form is statement-position only. A `{ ... }` pattern at module scope is a parse error.</Rule>
   <Rule n="R8">`var x: T = undefined;` reserves storage without an initial value. Assign it before you read it.</Rule>
 </Rules>
 
@@ -58,8 +60,8 @@ pub fn main() u8 {
     bump();
     bump();
     total = total + calls;   // R1: var may be reassigned
-    const (a, b) = pair();   // R5: tuple pattern
-    const _, last = pair();  // R5 + R6: one keyword, one skipped position
+    const { a, b } = pair();          // R5: tuple pattern
+    const { _, last } = pair();       // R5: one skipped position
     if (total != 42) return 1;
     if (a + b != 3) return 2;
     if (last != 2) return 3;

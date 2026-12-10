@@ -40,10 +40,21 @@ return type are required, so a reader can see what a function takes and gives wi
 reading its body. A function may call itself, and every call is checked while compiling.
 The reference page for the keyword is [`fn`](/docs/language-reference/keywords/fn).
 
+The same declaration may optionally be written as a binding,
+`const name = (parameters) return_type { body }`, with `pub` and attributes on the
+left of `const` — at module scope, as a method, and on contract signatures. Both
+spellings are the same declaration; `araba fmt` prints the `fn` spelling.
+
 Unmarked parameters are **read-only borrows**, not copies. In `factorial(n)` the callee
 reads `n` for the length of the call, and the caller keeps it. `mut` lends a parameter
 for writing, and `move` hands ownership over. [Moves, drops, parameters](/docs/guide/memory/moves-and-drops)
 teaches both.
+
+A parameter may destructure its argument with the unified `{ ... }` pattern (OLA-2796):
+`fn area({ x, y, .. }: Point) i32 { return x * y; }`. The parameter mode still governs
+ownership — borrow by default, `move` to consume the fields, `mut` to borrow for
+writing — and a `var` entry such as `{ var x, .. }: mut Point` binds a mutable local.
+See [Pattern matching](/docs/guide/pattern-matching).
 
 ## Return a value on every path
 
