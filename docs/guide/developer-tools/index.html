@@ -356,6 +356,12 @@ Configuration cycles and unreachable build references are graph errors.</p>
 <p>A <code>.workspace = true</code> alias with no matching root entry, or outside a workspace, is a
 resolution error that names the alias. The shorthand <code>.codec = &quot;^2.1&quot;</code> still means a
 registry package named <code>codec</code>.</p>
+<p>Resolution finds the workspace from inside a member too: running
+<code>araba pkg resolve</code> or <code>araba build</code> in <code>packages/app/</code> discovers the
+claiming ancestor workspace, inherits its <code>.workspace.dependencies</code> for the
+member, and resolves the member’s other relative paths against the
+workspace root. A package that declares its own <code>.workspace</code> is a workspace
+root and is never re-parented.</p>
 <p>A registry package name is one lowercase segment matching <code>[a-z0-9][a-z0-9_.-]{0,63}</code>. A
 name with <code>/</code> or <code>\</code>, a leading <code>.</code>, <code>..</code>, an absolute prefix, uppercase, or whitespace is
 <code>A5028 invalid_registry_name</code>. A locked <code>pin</code> that is not strict

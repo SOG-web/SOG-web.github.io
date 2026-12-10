@@ -66718,6 +66718,13 @@ A `.workspace = true` alias with no matching root entry, or outside a workspace,
 resolution error that names the alias. The shorthand `.codec = "^2.1"` still means a
 registry package named `codec`.
 
+Resolution finds the workspace from inside a member too: running
+`araba pkg resolve` or `araba build` in `packages/app/` discovers the
+claiming ancestor workspace, inherits its `.workspace.dependencies` for the
+member, and resolves the member's other relative paths against the
+workspace root. A package that declares its own `.workspace` is a workspace
+root and is never re-parented.
+
 A registry package name is one lowercase segment matching `[a-z0-9][a-z0-9_.-]{0,63}`. A
 name with `/` or `\`, a leading `.`, `..`, an absolute prefix, uppercase, or whitespace is
 `A5028 invalid_registry_name`. A locked `pin` that is not strict
