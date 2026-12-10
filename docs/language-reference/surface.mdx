@@ -111,7 +111,9 @@ declaration (`A3062`) or shadowing a visible type name (`A3063`) is an error.
 One exhaustive `switch (value) { ... }` replaces `match`; loops use
 `for (items) |item|` and `while (...) |capture|`; breaks/continues may carry a
 label and value; value blocks are labeled `label: { ... break :label value; }`
-and must not fall through when the block's result type is non-void.
+and must not fall through when the block's result type is non-void. An `if`
+may omit braces around a single-statement body (`if (c) x = t2 - t1;`), with
+no `;` before `else`.
 `defer`/`errdefer` run scope cleanup.
 Exclusive slice ranges allow a start at the array length, producing an empty
 view when the end equals that length (including `[0..]` on a zero-length array).

@@ -43,6 +43,8 @@ fn main() u8 {
   note="10 + 20 + 12 - 6. The first `if` that is true runs, and the rest are skipped."
 />
 
+A single statement can omit the braces — `if (t2 > t1) elapsed = t2 - t1;` — with no `;` before an `else`. Use braces as soon as the body needs more than one statement.
+
 The reference page is [`if`](/docs/language-reference/keywords/if).
 
 ## Repeating with `while`

@@ -114,7 +114,9 @@ declaration (<code>A3062</code>) or shadowing a visible type name (<code>A3063</
 <p>One exhaustive <code>switch (value) { ... }</code> replaces <code>match</code>; loops use
 <code>for (items) |item|</code> and <code>while (...) |capture|</code>; breaks/continues may carry a
 label and value; value blocks are labeled <code>label: { ... break :label value; }</code>
-and must not fall through when the block’s result type is non-void.
+and must not fall through when the block’s result type is non-void. An <code>if</code>
+may omit braces around a single-statement body (<code>if (c) x = t2 - t1;</code>), with
+no <code>;</code> before <code>else</code>.
 <code>defer</code>/<code>errdefer</code> run scope cleanup.
 Exclusive slice ranges allow a start at the array length, producing an empty
 view when the end equals that length (including <code>[0..]</code> on a zero-length array).

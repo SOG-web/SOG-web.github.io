@@ -13,6 +13,8 @@ sidebar:
 if (condition) { statements }
 if (condition) { statements } else { statements }
 if (condition) { statements } else if (condition) { statements } else { statements }
+if (condition) statement;
+if (condition) statement else statement;
 
 if (optional) |value| { statements }
 if (optional) |value| { statements } else { statements }
@@ -25,7 +27,7 @@ const x = if (condition) a else b;
 
 <Rules>
   <Rule n="R1">The condition is in parentheses and must be a `bool`. A number or a pointer is not a condition; compare it (`n != 0`, `p != null`).</Rule>
-  <Rule n="R2">Braces are required around a statement body: `if (c) { x = y; }`.</Rule>
+  <Rule n="R2">Braces are required around a multi-statement body: `if (c) { x = y; z = 1; }`. A single statement may omit them: `if (c) x = t2 - t1;`, `if (c) return 40;`. No `;` goes before `else` — write `if (c) x = 1 else x = 2;`, not `if (c) x = 1; else x = 2;`.</Rule>
   <Rule n="R3">Chains are tested top to bottom. The first branch whose condition is true runs, and the rest are skipped.</Rule>
   <Rule n="R4">`if (x) |v| { ... }` takes an optional (`?T`) or an error union (`E!T`). If `x` has a value, `v` is bound to it inside the body only. A `null` or an error skips the body.</Rule>
   <Rule n="R5">With an error union, `else |err|` binds the error inside the `else` body. Leave off `|err|` to ignore it.</Rule>
