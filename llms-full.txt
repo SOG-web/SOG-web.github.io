@@ -56885,6 +56885,12 @@ araba build --offline
 A build that would need to change the resolution fails instead of editing the
 lock. That is what keeps CI and your laptop on the same versions.
 
+The same holds for the bytes themselves: every locked package — path
+dependencies included — records a content hash of its source tree. Editing a
+path dependency's source after resolving makes `--locked`/`--frozen` fail
+with a content-mismatch error (`A5021`); run `araba pkg resolve` to record
+the edited tree in the lock.
+
 ## Group packages in a workspace
 
 A workspace root holds several packages. Its manifest lists the member
@@ -60915,29 +60921,37 @@ local bootstrap registry.
 
 ### Path-dependency content policy
 
-Path dependencies record only the `sha256` of their `araba.aon` in
-`araba.lock`, not the bytes of their source tree. The decision is deliberate:
+Every locked package — path dependencies included — records a full
+source-tree `content_sha256` in `araba.lock` (schema v2, OLA-2775; this
+reverses the OLA-811 manifest-only policy, under which a path package
+recorded only the digest of its `araba.aon`):
 
-- Editing a path dependency's **source** is local development. A locked or frozen
-  build still verifies, so iterating on a workspace member does not force a
-  re-resolve. `--frozen` bounds resolution and the network, not local source
-  bytes.
-- Editing a path dependency's **manifest** changes the recorded digest and is
-  drift: locked/frozen fail with `lock_stale` until `araba pkg resolve` runs.
-- Immutable sources (Git, registry) hash their full tree, so their bytes are
-  always covered.
+- Editing a path dependency's **source** changes its tree digest. Locked,
+  frozen, and default builds fail with `lock_integrity` (`A5021`) until
+  `araba pkg resolve` records the edited tree. Resolve/update are the
+  intentional-edit path: in mutating modes a path package's new content is
+  recorded rather than rejected, while immutable sources (Git, registry)
+  remain strict in every mode — a re-resolve never legitimizes tampered
+  fetched bytes.
+- Editing a path dependency's **manifest** to a new version is resolution
+  drift and still fails with `lock_stale` until `araba pkg resolve` runs.
+- Build products never churn the digest: the tree hash excludes VCS,
+  cache, and build-output directories (`zig-out`, `.araba-cache`, …) and
+  `araba.lock` itself.
 
-Since OLA-1729 this applies to *every* path package, including one outside the
-workspace root and including a nested package inside a fetched checkout. The
-only packages still outside the lock are the root, a declared workspace member,
-and the compiler-provided toolchain packages — and each of those is excluded by
-an explicit fact about it, not by a guess about where it lives. The nested
-package of a git dependency is additionally covered transitively: the parent
-checkout's tree digest covers every byte of it.
+Since OLA-1729 this applies to *every* locked path package, including one
+outside the workspace root and including a nested package inside a fetched
+checkout. The only packages still outside the lock are the root, a declared
+workspace member, and the compiler-provided toolchain packages — and each
+of those is excluded by an explicit fact about it, not by a guess about
+where it lives. The nested package of a git dependency is additionally
+covered transitively: the parent checkout's tree digest covers every byte
+of it.
 
-CI that must pin workspace members byte-for-byte should commit those members at a
-Git revision and depend on them as Git or registry sources; `--frozen` alone does
-not turn local paths into immutable content.
+Workspace members are excluded from the lock by design (they are the
+workspace itself, not dependencies), so iterating on a declared member
+still needs no re-resolve; pin members byte-for-byte via a committed Git
+revision or check them in with the lock.
 
 ## Client behavior under failure
 

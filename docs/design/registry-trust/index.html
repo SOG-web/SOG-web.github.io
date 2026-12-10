@@ -276,28 +276,36 @@ an explicit <code>--allow-unsafe-build</code>) to be contained — <code>--froze
 not sandbox <code>build.ara</code>.</li>
 </ul>
 <h3 id="path-dependency-content-policy"><a class="blume-heading-anchor" href="#path-dependency-content-policy">Path-dependency content policy</a></h3>
-<p>Path dependencies record only the <code>sha256</code> of their <code>araba.aon</code> in
-<code>araba.lock</code>, not the bytes of their source tree. The decision is deliberate:</p>
+<p>Every locked package — path dependencies included — records a full
+source-tree <code>content_sha256</code> in <code>araba.lock</code> (schema v2, OLA-2775; this
+reverses the OLA-811 manifest-only policy, under which a path package
+recorded only the digest of its <code>araba.aon</code>):</p>
 <ul>
-<li>Editing a path dependency’s <strong>source</strong> is local development. A locked or frozen
-build still verifies, so iterating on a workspace member does not force a
-re-resolve. <code>--frozen</code> bounds resolution and the network, not local source
-bytes.</li>
-<li>Editing a path dependency’s <strong>manifest</strong> changes the recorded digest and is
-drift: locked/frozen fail with <code>lock_stale</code> until <code>araba pkg resolve</code> runs.</li>
-<li>Immutable sources (Git, registry) hash their full tree, so their bytes are
-always covered.</li>
+<li>Editing a path dependency’s <strong>source</strong> changes its tree digest. Locked,
+frozen, and default builds fail with <code>lock_integrity</code> (<code>A5021</code>) until
+<code>araba pkg resolve</code> records the edited tree. Resolve/update are the
+intentional-edit path: in mutating modes a path package’s new content is
+recorded rather than rejected, while immutable sources (Git, registry)
+remain strict in every mode — a re-resolve never legitimizes tampered
+fetched bytes.</li>
+<li>Editing a path dependency’s <strong>manifest</strong> to a new version is resolution
+drift and still fails with <code>lock_stale</code> until <code>araba pkg resolve</code> runs.</li>
+<li>Build products never churn the digest: the tree hash excludes VCS,
+cache, and build-output directories (<code>zig-out</code>, <code>.araba-cache</code>, …) and
+<code>araba.lock</code> itself.</li>
 </ul>
-<p>Since OLA-1729 this applies to <em>every</em> path package, including one outside the
-workspace root and including a nested package inside a fetched checkout. The
-only packages still outside the lock are the root, a declared workspace member,
-and the compiler-provided toolchain packages — and each of those is excluded by
-an explicit fact about it, not by a guess about where it lives. The nested
-package of a git dependency is additionally covered transitively: the parent
-checkout’s tree digest covers every byte of it.</p>
-<p>CI that must pin workspace members byte-for-byte should commit those members at a
-Git revision and depend on them as Git or registry sources; <code>--frozen</code> alone does
-not turn local paths into immutable content.</p>
+<p>Since OLA-1729 this applies to <em>every</em> locked path package, including one
+outside the workspace root and including a nested package inside a fetched
+checkout. The only packages still outside the lock are the root, a declared
+workspace member, and the compiler-provided toolchain packages — and each
+of those is excluded by an explicit fact about it, not by a guess about
+where it lives. The nested package of a git dependency is additionally
+covered transitively: the parent checkout’s tree digest covers every byte
+of it.</p>
+<p>Workspace members are excluded from the lock by design (they are the
+workspace itself, not dependencies), so iterating on a declared member
+still needs no re-resolve; pin members byte-for-byte via a committed Git
+revision or check them in with the lock.</p>
 <h2 id="client-behavior-under-failure"><a class="blume-heading-anchor" href="#client-behavior-under-failure">Client behavior under failure</a></h2>
 <ul>
 <li>Integrity failure is <strong>fatal</strong> for the build; it is never downgraded to a

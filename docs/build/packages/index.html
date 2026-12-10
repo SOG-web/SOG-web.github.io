@@ -204,6 +204,11 @@ the <code>codec</code> package moved from <code>0.1.0</code> to <code>0.2.0</cod
 <span class="line"><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">araba</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A"> build</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A"> --offline</span></span></code></pre>
 <p>A build that would need to change the resolution fails instead of editing the
 lock. That is what keeps CI and your laptop on the same versions.</p>
+<p>The same holds for the bytes themselves: every locked package — path
+dependencies included — records a content hash of its source tree. Editing a
+path dependency’s source after resolving makes <code>--locked</code>/<code>--frozen</code> fail
+with a content-mismatch error (<code>A5021</code>); run <code>araba pkg resolve</code> to record
+the edited tree in the lock.</p>
 <h2 id="group-packages-in-a-workspace"><a class="blume-heading-anchor" href="#group-packages-in-a-workspace">Group packages in a workspace</a></h2>
 <p>A workspace root holds several packages. Its manifest lists the member
 directories. <code>araba pkg init --workspace</code> creates one for you:</p>

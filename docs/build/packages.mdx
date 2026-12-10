@@ -225,6 +225,12 @@ araba build --offline
 A build that would need to change the resolution fails instead of editing the
 lock. That is what keeps CI and your laptop on the same versions.
 
+The same holds for the bytes themselves: every locked package — path
+dependencies included — records a content hash of its source tree. Editing a
+path dependency's source after resolving makes `--locked`/`--frozen` fail
+with a content-mismatch error (`A5021`); run `araba pkg resolve` to record
+the edited tree in the lock.
+
 ## Group packages in a workspace
 
 A workspace root holds several packages. Its manifest lists the member
