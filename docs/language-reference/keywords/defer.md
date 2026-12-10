@@ -12,8 +12,10 @@ sidebar:
 ```ara
 defer expression;
 defer { statements };
+defer drop value;
 errdefer expression;
 errdefer { statements };
+errdefer drop value;
 ```
 
 ## Rules
@@ -25,6 +27,7 @@ errdefer { statements };
   <Rule n="R4">The expression is evaluated when the cleanup runs, not when it is registered. It sees the current values of the variables it names.</Rule>
   <Rule n="R5">A loop body is its own scope, so a `defer` inside a loop runs at the end of every iteration.</Rule>
   <Rule n="R6">A bare assignment is not a cleanup expression. Wrap it in a block, `defer { x = 0; };`, or the compiler reports **A2714**.</Rule>
+  <Rule n="R7">`defer drop value;` and `errdefer drop value;` are shorthand for the block forms `defer { drop value; };` and `errdefer { drop value; };`: the value's cleanup runs exactly once at scope exit (or on the error path), never immediately. `araba fmt` canonicalizes the shorthand to the block form.</Rule>
 </Rules>
 
 ## Example: error path vs normal path

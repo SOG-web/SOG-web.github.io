@@ -350,6 +350,9 @@ cleanup next to the acquisition and you cannot forget it. The full rules are on 
 
 - `defer expression` runs on every exit from its scope, in reverse order of registration.
 - `errdefer expression` runs only when the scope exits through an error return.
+- `defer drop value;` (or `errdefer drop value;`) schedules the value's cleanup
+  for scope exit instead of running it now; it is shorthand for the block form
+  `defer { drop value; };`.
 
 An assignment is not a cleanup expression. Wrap it in a block and end the
 statement with `;`: `errdefer { x = 1; };` or `defer { x = 0; };`.
