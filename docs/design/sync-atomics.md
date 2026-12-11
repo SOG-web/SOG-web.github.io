@@ -113,6 +113,25 @@ pointer-width paths.
 
 ---
 
+## `std.sync.hazard`
+
+Hazard-pointer reclamation (`@import("std.sync.hazard")`), the bounded-memory
+counterpart to epochs: `protect(&cell)` (or `protectTagged` for
+`Value(TaggedPtr(T))` heads) publishes the loaded pointer in a per-thread
+hazard slot, fences, reloads, and returns a `Guard(T)` holding the checked
+view (a `trust fn` claim inside std; guards are affine `!Send`/`!Sync` and
+release on drop). `retire(ptr, destroyFn)` queues unlinked nodes;
+whenever the retired list reaches `RETIRE_THRESHOLD` (and on explicit
+`reclaim()`), a scan destroys every entry no slot references — a parked
+reader blocks only the node it protects, never unrelated reclamation.
+Slots live in one global table (256 thread rows × 4 slots, claimed lazily
+through a thread-local row cache; a guard records its absolute slot index,
+so release is correct even if the task migrated threads). Retired nodes
+must be real allocator blocks; destroy functions run outside the retire
+lock and must not call `retire`.
+
+---
+
 ## `std.sync`
 
 Library types protecting their own invariants. Hosted backends: pthread mutex/rwlock/cond on POSIX; CRITICAL_SECTION / SRWLock / CONDITION_VARIABLE on Windows.

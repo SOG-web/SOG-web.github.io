@@ -423,4 +423,5 @@ form. The OS mutex remains `std.sync.sync.Mutex` (no type argument).
 - [`std.sync.cell`](/docs/api/generated/std/sync/cell)
 - [`std.sync.closure`](/docs/api/generated/std/sync/closure)
 - [`std.sync.concurrency`](/docs/api/generated/std/sync/concurrency)
+- [`std.sync.hazard`](/docs/api/generated/std/sync/hazard)
 

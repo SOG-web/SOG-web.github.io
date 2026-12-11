@@ -188,6 +188,7 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/sync/cell</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/sync/closure</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/sync/concurrency</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/sync/hazard</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/sync</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/testing/bench</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/testing</loc></url>
