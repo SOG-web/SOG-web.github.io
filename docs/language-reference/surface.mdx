@@ -157,7 +157,8 @@ runtime object — so `reflect.len`/`reflect.elem_type` are the tuple counterpar
 `comptime for (0..reflect.len(T))`.
 The accepted `@builtin` inventory is documented in `compiler/builtins.md`
 (`@prefetch`, the cache hint of RFC 0024 §4, is specified in
-[builtins/prefetch](/docs/language-reference/builtins/prefetch)).
+[builtins/prefetch](/docs/language-reference/builtins/prefetch); `@branchHint`,
+RFC 0024 §5, in [builtins/branchhint](/docs/language-reference/builtins/branchhint)).
 
 ## Keywords
 

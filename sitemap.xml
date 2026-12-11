@@ -337,6 +337,7 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/attributes/secret</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/attributes/stable-address</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/atomicrmw</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/builtins/branchhint</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/clz</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/compileerror</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/forget</loc></url>

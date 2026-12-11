@@ -47,6 +47,8 @@ A single statement can omit the braces — `if (t2 > t1) elapsed = t2 - t1;` —
 
 The reference page is [`if`](/docs/language-reference/keywords/if).
 
+When one path is known to be rare — the empty-order error branch, say — say so with `@branchHint(.cold)` as the first statement of that branch. `.likely`, `.unlikely`, `.cold`, and `.unpredictable` are also accepted at the head of switch arms and loop bodies, and `.cold` at the head of a function body marks the whole function cold. Hints change only code layout and branch weights, never what the program computes; a hint anywhere else is an error. See [`@branchHint`](/docs/language-reference/builtins/branchhint).
+
 ## Repeating with `while`
 
 `while (condition) { ... }` runs its body again and again for as long as the condition holds.

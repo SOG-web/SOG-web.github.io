@@ -42,6 +42,12 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `baseline_backend_unavailable` | `A5009` |
 | `baseline_unsupported_construct` | `A5010` |
 
+## brxxx band
+
+| Code | Variant |
+| --- | --- |
+| `branch_hint_placement` | `A3077` |
+
 ## c_xxx band
 
 | Code | Variant |

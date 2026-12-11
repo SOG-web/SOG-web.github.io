@@ -410,6 +410,7 @@
 - [@(secret)](https://sog-web.github.io/docs/language-reference/attributes/secret): Mark a type or a field so it prints as [redacted] in formatting, logs, and panics.
 - [@(stable_address)](https://sog-web.github.io/docs/language-reference/attributes/stable-address): Declare that a type's storage keeps its address when the owner moves.
 - [@atomicRmw / @atomicLoad / @atomicStore / @cmpxchgStrong / @cmpxchgWeak / @fence](https://sog-web.github.io/docs/language-reference/builtins/atomicrmw): Raw atomic memory operations with an explicit memory ordering.
+- [@branchHint](https://sog-web.github.io/docs/language-reference/builtins/branchhint): Mark a function or branch path as likely, unlikely, cold, or unpredictable.
 - [@clz / @ctz / @popCount / @bitReverse / @byteSwap](https://sog-web.github.io/docs/language-reference/builtins/clz): Count and rearrange the bits of an integer.
 - [@compileError / @compileLog / @embedFile](https://sog-web.github.io/docs/language-reference/builtins/compileerror): Fail the build with your own message, print values at compile time, or embed a file's bytes.
 - [@forget / @init](https://sog-web.github.io/docs/language-reference/builtins/forget): Take a value out of cleanup tracking, and store into memory that holds no live value.
