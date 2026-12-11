@@ -8473,7 +8473,7 @@ Import as `const mman = @import("posix.mman");`. Provides anonymous and
 file-backed mapping, protection changes, syncing, and page locking. Platform
 scope: Linux and macOS.
 
-C boundary: `mmap`, `munmap`, `mprotect`, `msync`, `mlock`, and `munlock` run
+C boundary: `mmap`, `munmap`, `mprotect`, `msync`, `mlock`, `munlock`, and `madvise` run
 through `...` and convert the raw `MAP_FAILED`/nonzero returns into
 the typed `MmanError` set. Addresses are exposed as `*anyopaque`, never `[*c]`;
 recover a typed view with
@@ -8550,6 +8550,23 @@ Changes are private (copy-on-write).
 Anonymous mapping (not backed by a file; pass `fd = -1`).
 
 
+### `fn MAP_HUGETLB(``)`
+
+Back the mapping with huge pages (Linux `MAP_HUGETLB`). The length must
+be a multiple of the huge-page size and the system must have huge pages
+reserved, or `mmap` fails. On hosts without the macro this returns 0
+(no flag), so combined flags simply lack huge backing there.
+
+
+### `fn MADV_HUGEPAGE(``)`
+
+Ask the kernel to back the range with transparent huge pages
+(`MADV_HUGEPAGE`, Linux). This is a hint, not a grant: the kernel may
+still serve base pages. On hosts without the macro this returns -1,
+which `madvise` rejects; callers that treat the hint as best-effort can
+ignore the resulting error.
+
+
 ### `fn mmap(`addr, length, prot, flags, fd, offset`)`
 
 Map `length` bytes at (or near) `addr`, returning the mapping address as
@@ -8597,6 +8614,13 @@ Fails with `error.LockFailed` on a nonzero return; reverse with `munlock`.
 
 Unlock a region previously locked with `mlock`. By value. Fails with
 `error.UnlockFailed` on a nonzero return.
+
+
+### `fn madvise(`addr, length, advice`)`
+
+Advise the kernel how to treat the range at `addr` (`MADV_*` advice such
+as `MADV_HUGEPAGE()`). All by value. Fails with `error.AdviseFailed` on
+a nonzero return.
 
 ---
 
@@ -32792,6 +32816,22 @@ mutable fields). The size-class heap adds its own lock on top.
   The `Allocator` interface view of this page allocator.
 
 
+### `const HugeRegion = struct`
+
+A reserved region that may be backed by huge pages.
+
+`ptr`/`length` describe the mapping to hand to `releaseHuge` (length is
+the mapped, rounded-up length). `huge` is true only when the kernel
+granted huge backing (`MAP_HUGETLB` on Linux); the transparent-huge-page
+advice on the fallback path is a hint, not a grant, and reports false.
+
+
+**Fields:**
+
+- `ptr`
+- `length`
+- `huge`
+
 ## Functions
 
 ### `fn defaultBackend(``)`
@@ -32847,6 +32887,35 @@ a concurrent first call writes the same value.
 
 
 ### `fn singletonSlot(``)`
+
+### `fn reserveHuge(`length`)`
+
+Reserve `length` bytes, requesting huge-page backing where available.
+
+On Linux this first tries `MAP_HUGETLB` at the 2 MiB huge-page size
+(`huge = true` on success); if the system has no huge pages reserved it
+falls back to a normal reservation of the page-rounded length plus a
+best-effort `MADV_HUGEPAGE` hint (`huge = false` — a hint is not a
+grant). Other hosts always take the normal path with `huge = false`.
+Returns `null` only when the OS refuses the underlying reservation
+(or `length` is 0). Release with `releaseHuge`.
+
+
+### `fn releaseHuge(`region`)`
+
+Release a region from `reserveHuge` (length must match the region's).
+
+
+### `fn prefault(`pointer, length`)`
+
+Fault in every base page of `[pointer, pointer + length)` now, one byte
+per page, so first-touch costs move off the hot path.
+
+Each touched byte is loaded and stored back through relaxed atomics
+(the same value), which the optimizer cannot elide; on huge-page-backed
+regions the first touch of each huge page faults the whole huge page,
+and the remaining touches are already resident. `pointer` must describe
+a live, writable range of `length` bytes.
 
 ---
 
@@ -32930,6 +32999,26 @@ Revoke access to `[pointer, pointer + length)` with `PROT_NONE`.
 Returns `true` on success and `false` when the kernel rejects the range.
 Any later touch of the range traps until `commit` restores the protection.
 This is the shrink path used by `PageAllocator.rawResize`.
+
+
+### `fn reserveHuge(`length`)`
+
+Reserve `length` bytes backed by huge pages (`MAP_HUGETLB`).
+
+`length` must already be rounded up to `HUGE_PAGE_SIZE` by the caller
+(the kernel refuses shorter huge mappings). Returns `null` when the
+system has no huge pages available or refuses the mapping; callers fall
+back to a normal reservation. Linux only in effect: elsewhere
+`MAP_HUGETLB()` is 0 and this degenerates to a normal mapping, so
+callers gate on the grant themselves rather than calling this off-Linux.
+
+
+### `fn adviseHugePage(`pointer, length`)`
+
+Advise the kernel to back `[pointer, pointer + length)` with transparent
+huge pages. This is a hint — success does not guarantee huge backing —
+so callers must not report it as a grant. Returns `false` when the
+kernel rejects the advice (unsupported range or host).
 
 
 ### `fn release(`pointer, length`)`
@@ -70516,6 +70605,14 @@ fails on purpose or counts leaks.
 
 Every allocator can be passed around as `*const dyn alloc.Allocator`, so a
 function that needs memory does not care which one it gets.
+
+For large, hot mappings, `std.mem.page` also offers `reserveHuge(length)`:
+on Linux it requests huge-page backing (`MAP_HUGETLB`, falling back to a
+normal reserve plus a `MADV_HUGEPAGE` hint) and reports truthfully in
+`HugeRegion.huge` whether huge pages were actually granted — other hosts
+always return a normal region with `huge = false`. `prefault(ptr, length)`
+touches one byte per page up front so first-touch faults happen at setup
+time, not on the hot path. Release huge regions with `releaseHuge`.
 
 ## Allocate, use, free
 

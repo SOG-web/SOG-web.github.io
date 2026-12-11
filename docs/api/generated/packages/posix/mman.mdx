@@ -19,7 +19,7 @@ Import as `const mman = @import("posix.mman");`. Provides anonymous and
 file-backed mapping, protection changes, syncing, and page locking. Platform
 scope: Linux and macOS.
 
-C boundary: `mmap`, `munmap`, `mprotect`, `msync`, `mlock`, and `munlock` run
+C boundary: `mmap`, `munmap`, `mprotect`, `msync`, `mlock`, `munlock`, and `madvise` run
 through `...` and convert the raw `MAP_FAILED`/nonzero returns into
 the typed `MmanError` set. Addresses are exposed as `*anyopaque`, never `[*c]`;
 recover a typed view with
@@ -96,6 +96,23 @@ Changes are private (copy-on-write).
 Anonymous mapping (not backed by a file; pass `fd = -1`).
 
 
+### `fn MAP_HUGETLB(``)`
+
+Back the mapping with huge pages (Linux `MAP_HUGETLB`). The length must
+be a multiple of the huge-page size and the system must have huge pages
+reserved, or `mmap` fails. On hosts without the macro this returns 0
+(no flag), so combined flags simply lack huge backing there.
+
+
+### `fn MADV_HUGEPAGE(``)`
+
+Ask the kernel to back the range with transparent huge pages
+(`MADV_HUGEPAGE`, Linux). This is a hint, not a grant: the kernel may
+still serve base pages. On hosts without the macro this returns -1,
+which `madvise` rejects; callers that treat the hint as best-effort can
+ignore the resulting error.
+
+
 ### `fn mmap(`addr, length, prot, flags, fd, offset`)`
 
 Map `length` bytes at (or near) `addr`, returning the mapping address as
@@ -143,5 +160,12 @@ Fails with `error.LockFailed` on a nonzero return; reverse with `munlock`.
 
 Unlock a region previously locked with `mlock`. By value. Fails with
 `error.UnlockFailed` on a nonzero return.
+
+
+### `fn madvise(`addr, length, advice`)`
+
+Advise the kernel how to treat the range at `addr` (`MADV_*` advice such
+as `MADV_HUGEPAGE()`). All by value. Fails with `error.AdviseFailed` on
+a nonzero return.
 
 

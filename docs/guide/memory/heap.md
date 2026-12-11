@@ -38,6 +38,14 @@ fails on purpose or counts leaks.
 Every allocator can be passed around as `*const dyn alloc.Allocator`, so a
 function that needs memory does not care which one it gets.
 
+For large, hot mappings, `std.mem.page` also offers `reserveHuge(length)`:
+on Linux it requests huge-page backing (`MAP_HUGETLB`, falling back to a
+normal reserve plus a `MADV_HUGEPAGE` hint) and reports truthfully in
+`HugeRegion.huge` whether huge pages were actually granted — other hosts
+always return a normal region with `huge = false`. `prefault(ptr, length)`
+touches one byte per page up front so first-touch faults happen at setup
+time, not on the hot path. Release huge regions with `releaseHuge`.
+
 ## Allocate, use, free
 
 <Trace

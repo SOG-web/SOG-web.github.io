@@ -84,6 +84,26 @@ Any later touch of the range traps until `commit` restores the protection.
 This is the shrink path used by `PageAllocator.rawResize`.
 
 
+### `fn reserveHuge(`length`)`
+
+Reserve `length` bytes backed by huge pages (`MAP_HUGETLB`).
+
+`length` must already be rounded up to `HUGE_PAGE_SIZE` by the caller
+(the kernel refuses shorter huge mappings). Returns `null` when the
+system has no huge pages available or refuses the mapping; callers fall
+back to a normal reservation. Linux only in effect: elsewhere
+`MAP_HUGETLB()` is 0 and this degenerates to a normal mapping, so
+callers gate on the grant themselves rather than calling this off-Linux.
+
+
+### `fn adviseHugePage(`pointer, length`)`
+
+Advise the kernel to back `[pointer, pointer + length)` with transparent
+huge pages. This is a hint — success does not guarantee huge backing —
+so callers must not report it as a grant. Returns `false` when the
+kernel rejects the advice (unsupported range or host).
+
+
 ### `fn release(`pointer, length`)`
 
 Release a mapping obtained from `reserve`.

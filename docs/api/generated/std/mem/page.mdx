@@ -191,6 +191,22 @@ mutable fields). The size-class heap adds its own lock on top.
   The `Allocator` interface view of this page allocator.
 
 
+### `const HugeRegion = struct`
+
+A reserved region that may be backed by huge pages.
+
+`ptr`/`length` describe the mapping to hand to `releaseHuge` (length is
+the mapped, rounded-up length). `huge` is true only when the kernel
+granted huge backing (`MAP_HUGETLB` on Linux); the transparent-huge-page
+advice on the fallback path is a hint, not a grant, and reports false.
+
+
+**Fields:**
+
+- `ptr`
+- `length`
+- `huge`
+
 ## Functions
 
 ### `fn defaultBackend(``)`
@@ -246,4 +262,34 @@ a concurrent first call writes the same value.
 
 
 ### `fn singletonSlot(``)`
+
+### `fn reserveHuge(`length`)`
+
+Reserve `length` bytes, requesting huge-page backing where available.
+
+On Linux this first tries `MAP_HUGETLB` at the 2 MiB huge-page size
+(`huge = true` on success); if the system has no huge pages reserved it
+falls back to a normal reservation of the page-rounded length plus a
+best-effort `MADV_HUGEPAGE` hint (`huge = false` — a hint is not a
+grant). Other hosts always take the normal path with `huge = false`.
+Returns `null` only when the OS refuses the underlying reservation
+(or `length` is 0). Release with `releaseHuge`.
+
+
+### `fn releaseHuge(`region`)`
+
+Release a region from `reserveHuge` (length must match the region's).
+
+
+### `fn prefault(`pointer, length`)`
+
+Fault in every base page of `[pointer, pointer + length)` now, one byte
+per page, so first-touch costs move off the hot path.
+
+Each touched byte is loaded and stored back through relaxed atomics
+(the same value), which the optimizer cannot elide; on huge-page-backed
+regions the first touch of each huge page faults the whole huge page,
+and the remaining touches are already resident. `pointer` must describe
+a live, writable range of `length` bytes.
+
 
