@@ -80,9 +80,10 @@ fn main() u8 {
   note="reset_and_get resets the counter to 0 and returns 0. The default method is_default reads Self.DEFAULT. The value was 9 before reset, so before is 0."
 />
 
-A default method can read an associated constant through `Self.DEFAULT`, as `is_default` does. Inside an `impl` body, neither `Self.DEFAULT` nor a bare `DEFAULT` resolves in this build. The impl below writes the value out instead:
+A default method can read an associated constant through `Self.DEFAULT`, as `is_default` does. Inside an `impl` body the same spellings resolve: `Self.DEFAULT`, the type-qualified `Counter.DEFAULT`, or the bare `DEFAULT`:
 
-<CompilerSays
+<Program
+  file="reset-default.ara"
   code={`const Resettable = trait {
     const Value: type;
     const DEFAULT: Self.Value;
@@ -108,14 +109,14 @@ impl Resettable for Counter {
     }
 }
 
-fn main() u8 {
-    return 0;
+pub fn main() u8 {
+    var c: Counter = .{ .value = 9 };
+    c.reset();
+    return c.get();
 }`}
-  mark={18}
-  error="A3006"
-  message="unknown identifier"
-  help="declare the name in this scope or correct its spelling"
-  at="main.ara:18:22"
+  command="araba reset-default.ara reset-default"
+  output=""
+  exit={0}
 />
 
 ## Inferred bounds and constraint values

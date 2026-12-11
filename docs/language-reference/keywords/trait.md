@@ -34,7 +34,7 @@ fn show(item: *const T: Resettable) u8 { ... }   // static bound
   <Rule n="R4">A type satisfies a trait through an `impl Trait for Type { ... }` declaration. See [`impl`](/docs/language-reference/keywords/impl).</Rule>
   <Rule n="R5">A bound is written on a parameter: `T: Trait`. Several bounds join with `+`, not commas. A reusable set is a constraint value, `type<A, B>`.</Rule>
   <Rule n="R6">A bound never erases a type. Erasure is always spelled `dyn`, and only an `interface` can be erased.</Rule>
-  <Rule n="R7">A default method reads an associated constant as `Self.DEFAULT`. In the current compiler, neither `Self.DEFAULT` nor a bare `DEFAULT` resolves inside an `impl` body (**A3006**).</Rule>
+  <Rule n="R7">An associated constant is read by its impl's qualified name (`Counter.DEFAULT`), as `Self.DEFAULT`, or by its bare name inside an `impl` or `extend` body for that type. A trait default method reads it as `Self.DEFAULT`. Associated constants are ordinary compile-time constants: any constant expression works (integers, `bool`, floats, strings, enum cases, references to other constants).</Rule>
 </Rules>
 
 ## Example: a trait with a default method
@@ -122,7 +122,7 @@ pub fn main() u8 {
 | Code | Meaning | Fix |
 | --- | --- | --- |
 | [`A3009`](/docs/language-reference/diagnostics) | An impl is missing a required method, associated type, or constant; or a type does not satisfy a bound | Supply the missing member, or add the `impl` |
-| [`A3006`](/docs/language-reference/diagnostics) | Unknown identifier, such as `Self.DEFAULT` inside an `impl` body | Write the value out in the impl |
+| [`A3006`](/docs/language-reference/diagnostics) | Unknown identifier | Check the spelling, or declare the name in this scope |
 | [`A3062`](/docs/language-reference/diagnostics) | The same type binder introduced twice in one declaration | Introduce `T` once and refer to it by name |
 
 <CompilerSays
@@ -144,7 +144,7 @@ impl Resettable for Counter {
     const DEFAULT: u8 = 0;
 
     fn reset(self: *Counter) void {
-        self.value = Self.DEFAULT;
+        self.value = MISSING_VALUE;
     }
 
     fn get(self: *const Counter) u8 {
