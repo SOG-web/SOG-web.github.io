@@ -113,6 +113,25 @@ pointer-width paths.
 
 ---
 
+## `std.sync.epoch`
+
+Epoch-based reclamation (`@import("std.sync.epoch")`), the low-overhead
+default: `pin()` announces the current epoch in a per-thread slot and
+returns an affine `!Send`/`!Sync` guard; `guard.claim(T, raw)` adopts a
+raw pointer as a checked view while the pin is live (a `trust fn` claim
+inside std; a released guard yields null). `retire(ptr, destroyFn)` queues
+the node on the current epoch's retire bag; the global epoch advances
+(attempted on every retire, release, and `reclaim()`) only when no slot
+announces an older epoch, and each advance destroys the bag retired two
+epochs ago — so a node lives until every thread has passed two epochs
+since its retirement. The cost is one stalled reader stalling all
+reclamation, traded for an O(1) read path with no scans. Slots mirror
+hazard's table (256 thread rows × 4 slots through a thread-local row
+cache; guards record absolute slot indices, so release is correct after
+task migration). Claimed views are plain checked pointers and must not
+be used after `release` — the loan checker cannot yet tie them to the
+guard (OLA-2799).
+
 ## `std.sync.hazard`
 
 Hazard-pointer reclamation (`@import("std.sync.hazard")`), the bounded-memory

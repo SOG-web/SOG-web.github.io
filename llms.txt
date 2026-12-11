@@ -374,6 +374,7 @@
 - [std.sync.cell](https://sog-web.github.io/docs/api/generated/std/sync/cell): Generated API reference for std.sync.cell.
 - [std.sync.closure](https://sog-web.github.io/docs/api/generated/std/sync/closure): Generated API reference for std.sync.closure.
 - [std.sync.concurrency](https://sog-web.github.io/docs/api/generated/std/sync/concurrency): Generated API reference for std.sync.concurrency.
+- [std.sync.epoch](https://sog-web.github.io/docs/api/generated/std/sync/epoch): Generated API reference for std.sync.epoch.
 - [std.sync.hazard](https://sog-web.github.io/docs/api/generated/std/sync/hazard): Generated API reference for std.sync.hazard.
 - [std.testing](https://sog-web.github.io/docs/api/generated/std/testing): Generated API reference for std.testing.
 - [std.testing.bench](https://sog-web.github.io/docs/api/generated/std/testing/bench): Generated API reference for std.testing.bench.
