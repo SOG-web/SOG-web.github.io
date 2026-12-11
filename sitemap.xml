@@ -139,6 +139,7 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/counting</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/cstr</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/endian</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/handle_pool</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/heap</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/large_cache</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/page</loc></url>

@@ -740,6 +740,7 @@ Collect `tokenizeScalar` tokens into a freshly allocated view array.
 - [`std.mem.counting`](/docs/api/generated/std/mem/counting)
 - [`std.mem.cstr`](/docs/api/generated/std/mem/cstr)
 - [`std.mem.endian`](/docs/api/generated/std/mem/endian)
+- [`std.mem.handle_pool`](/docs/api/generated/std/mem/handle_pool)
 - [`std.mem.heap`](/docs/api/generated/std/mem/heap)
 - [`std.mem.large_cache`](/docs/api/generated/std/mem/large_cache)
 - [`std.mem.page`](/docs/api/generated/std/mem/page)

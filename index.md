@@ -325,6 +325,7 @@
 - [std.mem.counting](https://sog-web.github.io/docs/api/generated/std/mem/counting): Generated API reference for std.mem.counting.
 - [std.mem.cstr](https://sog-web.github.io/docs/api/generated/std/mem/cstr): Generated API reference for std.mem.cstr.
 - [std.mem.endian](https://sog-web.github.io/docs/api/generated/std/mem/endian): Generated API reference for std.mem.endian.
+- [std.mem.handle_pool](https://sog-web.github.io/docs/api/generated/std/mem/handle_pool): Generated API reference for std.mem.handle_pool.
 - [std.mem.heap](https://sog-web.github.io/docs/api/generated/std/mem/heap): Generated API reference for std.mem.heap.
 - [std.mem.large_cache](https://sog-web.github.io/docs/api/generated/std/mem/large_cache): Generated API reference for std.mem.large_cache.
 - [std.mem.page](https://sog-web.github.io/docs/api/generated/std/mem/page): Generated API reference for std.mem.page.
