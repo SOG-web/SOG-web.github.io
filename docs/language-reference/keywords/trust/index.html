@@ -23,8 +23,8 @@
 <tbody>
 <tr>
 <td><a href="/docs/language-reference/diagnostics"><code>A3028</code></a></td>
-<td>A <code>trust fn</code> called without <code>trust</code>, <code>forget</code> outside <code>trust</code>, or a pointer builtin wrapped in <code>trust</code></td>
-<td>Wrap the call in <code>trust { ... }</code>, or drop the <code>trust</code> around the builtin and spell a raw target type</td>
+<td>A <code>trust fn</code> called without <code>trust</code>, <code>forget</code> or inline <code>asm</code> outside <code>trust</code>, or a pointer builtin wrapped in <code>trust</code></td>
+<td>Wrap the call or asm in <code>trust { ... }</code>, or drop the <code>trust</code> around the builtin and spell a raw target type</td>
 </tr>
 <tr>
 <td><a href="/docs/language-reference/diagnostics"><code>A3022</code></a></td>

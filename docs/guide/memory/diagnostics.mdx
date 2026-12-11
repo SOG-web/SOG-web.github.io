@@ -81,7 +81,7 @@ The compiler's help for these is short and literal, for example A3034:
 
 | Code | Title | In plain words | Usual fix |
 | --- | --- | --- | --- |
-| **A3028** | Operation requires trust | You called a `trust fn` or used `forget` outside `trust`, or wrapped an ordinary pointer builtin in `trust`. | Add `trust { ... }` around the claim, or remove it from the pointer builtin. |
+| **A3028** | Operation requires trust | You called a `trust fn`, used `forget`, or wrote inline `asm` outside `trust`, or wrapped an ordinary pointer builtin in `trust`. | Add `trust { ... }` around the claim or asm, or remove it from the pointer builtin. |
 | **A3036** | Raw cannot substitute for checked | A raw pointer was used where a checked one is required. | Adopt it through a `trust fn`, or keep the raw type. |
 
 See [trust and raw pointers](/docs/guide/memory/trust-and-raw).

@@ -81,7 +81,7 @@ because the raw target type is where the claim belongs:
   <Rule n="R2">Going from raw to checked is never silent. A raw pointer passed where a checked one is expected is **A3036**.</Rule>
   <Rule n="R3">The only way back is a `trust fn` that takes the raw pointer and returns the checked one. Its body is your written claim that the pointer is valid.</Rule>
   <Rule n="R4">Calling a `trust fn` needs a `trust { ... }` block or expression at the call site (**A3028**), so every place that relies on the claim is visible.</Rule>
-  <Rule n="R5">`forget(x)`, which skips a value's cleanup, needs `trust` (**A3028**). Inline `asm` is meant to need it too.</Rule>
+  <Rule n="R5">`forget(x)`, which skips a value's cleanup, needs `trust` (**A3028**). Inline `asm` needs it too: arbitrary machine code has no type spelling to mark it.</Rule>
 </Rules>
 
 R2 in action:

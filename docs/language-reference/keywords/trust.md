@@ -65,7 +65,7 @@ pub fn main() u8 {
 
 | Code | Meaning | Fix |
 | --- | --- | --- |
-| [`A3028`](/docs/language-reference/diagnostics) | A `trust fn` called without `trust`, `forget` outside `trust`, or a pointer builtin wrapped in `trust` | Wrap the call in `trust { ... }`, or drop the `trust` around the builtin and spell a raw target type |
+| [`A3028`](/docs/language-reference/diagnostics) | A `trust fn` called without `trust`, `forget` or inline `asm` outside `trust`, or a pointer builtin wrapped in `trust` | Wrap the call or asm in `trust { ... }`, or drop the `trust` around the builtin and spell a raw target type |
 | [`A3022`](/docs/language-reference/diagnostics) | A resource value copied inside `trust` | Use `move` |
 | [`A5002`](/docs/language-reference/diagnostics) | A build with `require_unchecked` found a pointer type that is not spelled `unchecked` | Spell the type `unchecked *T` |
 

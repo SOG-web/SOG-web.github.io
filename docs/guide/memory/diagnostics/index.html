@@ -197,8 +197,8 @@ the exact hint the compiler prints.</p>
 <tr>
 <td><strong>A3028</strong></td>
 <td>Operation requires trust</td>
-<td>You called a <code>trust fn</code> or used <code>forget</code> outside <code>trust</code>, or wrapped an ordinary pointer builtin in <code>trust</code>.</td>
-<td>Add <code>trust { ... }</code> around the claim, or remove it from the pointer builtin.</td>
+<td>You called a <code>trust fn</code>, used <code>forget</code>, or wrote inline <code>asm</code> outside <code>trust</code>, or wrapped an ordinary pointer builtin in <code>trust</code>.</td>
+<td>Add <code>trust { ... }</code> around the claim or asm, or remove it from the pointer builtin.</td>
 </tr>
 <tr>
 <td><strong>A3036</strong></td>
