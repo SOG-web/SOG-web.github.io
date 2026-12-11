@@ -343,6 +343,7 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/import</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/intcast</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/memset</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/builtins/prefetch</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/ptradd</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/ptrcast</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/returnaddress</loc></url>

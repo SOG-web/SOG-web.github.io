@@ -416,6 +416,7 @@
 - [@import](https://sog-web.github.io/docs/language-reference/builtins/import): Bring a module or a C header into scope by a literal name.
 - [@intCast / @truncate / @saturate / @bitCast / @as](https://sog-web.github.io/docs/language-reference/builtins/intcast): Convert between number types, naming what happens to a value that does not fit.
 - [@memset / @memcpy / @memmove](https://sog-web.github.io/docs/language-reference/builtins/memset): Fill or copy bytes in bulk, over slices or over a pointer and a length.
+- [@prefetch](https://sog-web.github.io/docs/language-reference/builtins/prefetch): Cache prefetch hint — ask the hardware to bring a cache line in early, without dereferencing it.
 - [@ptrAdd / @ptrSlice](https://sog-web.github.io/docs/language-reference/builtins/ptradd): Move a raw pointer by elements, or view raw memory as a slice.
 - [@ptrCast / @ptrFromInt / @intFromPtr / @alignCast](https://sog-web.github.io/docs/language-reference/builtins/ptrcast): Reinterpret a pointer, turn it into an address and back, or assert its alignment.
 - [@returnAddress / @frameAddress / @wasmMemoryGrow](https://sog-web.github.io/docs/language-reference/builtins/returnaddress): Platform primitives for stack inspection and WebAssembly memory.

@@ -155,7 +155,9 @@ descriptors — an element type is a comptime-only value and the descriptor slic
 runtime object — so `reflect.len`/`reflect.elem_type` are the tuple counterparts of
 `reflect.field_count`/`reflect.fields`, and both fold inside `comptime if` and
 `comptime for (0..reflect.len(T))`.
-The accepted `@builtin` inventory is documented in `compiler/builtins.md`.
+The accepted `@builtin` inventory is documented in `compiler/builtins.md`
+(`@prefetch`, the cache hint of RFC 0024 §4, is specified in
+[builtins/prefetch](/docs/language-reference/builtins/prefetch)).
 
 ## Keywords
 

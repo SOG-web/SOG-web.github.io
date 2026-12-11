@@ -44,7 +44,10 @@ normal reserve plus a `MADV_HUGEPAGE` hint) and reports truthfully in
 `HugeRegion.huge` whether huge pages were actually granted — other hosts
 always return a normal region with `huge = false`. `prefault(ptr, length)`
 touches one byte per page up front so first-touch faults happen at setup
-time, not on the hot path. Release huge regions with `releaseHuge`.
+time, not on the hot path. Release huge regions with `releaseHuge`. For
+individual cache lines on a hot path, `@prefetch(ptr, .{ .rw = .read, .locality = 3, .cache = .data })`
+asks the hardware to fetch the line early — a hint only: it never faults,
+never dereferences, and needs no `trust` on any pointer kind.
 
 ## Allocate, use, free
 

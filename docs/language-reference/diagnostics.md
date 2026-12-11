@@ -308,6 +308,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `unknown_function` | `A3012` |
 | `unknown_identifier` | `A3006` |
 | `unknown_module_member` | `A4005` |
+| `unknown_option` | `A3076` |
 | `unsafe_git_source` | `A5029` |
 | `unsupported_c_aggregate_abi` | `A5008` |
 | `unsupported_cxx_import` | `A4015` |
