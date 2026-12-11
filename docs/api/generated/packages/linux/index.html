@@ -208,10 +208,10 @@ it to an error-union type before <code>catch</code>.</p>
 <h3 id="fn-syscall0number"><a class="blume-heading-anchor" href="#fn-syscall0number"><code>fn syscall0(</code>number<code>)</code></a></h3>
 <p>x86_64 Linux <code>syscall</code> with no arguments. <code>number</code> is the syscall NR in
 <code>rax</code>; the raw kernel return value (<code>rax</code>) is returned (negative error
-codes are not translated). Runs under <code>asm(...)</code>.</p>
+codes are not translated). Runs under <code>trust { asm(...) }</code>.</p>
 <h3 id="fn-syscall1number-arg0"><a class="blume-heading-anchor" href="#fn-syscall1number-arg0"><code>fn syscall1(</code>number, arg0<code>)</code></a></h3>
 <p><code>syscall</code> with one argument (<code>number</code> in <code>rax</code>, <code>arg0</code> in <code>rdi</code>). Returns
-the raw <code>rax</code>. Runs under <code>asm(...)</code>.</p>
+the raw <code>rax</code>. Runs under <code>trust { asm(...) }</code>.</p>
 <h3 id="fn-syscall2number-arg0-arg1"><a class="blume-heading-anchor" href="#fn-syscall2number-arg0-arg1"><code>fn syscall2(</code>number, arg0, arg1<code>)</code></a></h3>
 <p><code>syscall</code> with two arguments (plus <code>rdi</code>, <code>rsi</code>). Returns the raw <code>rax</code>.</p>
 <h3 id="fn-syscall3number-arg0-arg1-arg2"><a class="blume-heading-anchor" href="#fn-syscall3number-arg0-arg1-arg2"><code>fn syscall3(</code>number, arg0, arg1, arg2<code>)</code></a></h3>

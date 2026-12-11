@@ -275,13 +275,13 @@ it to an error-union type before `catch`.
 
 x86_64 Linux `syscall` with no arguments. `number` is the syscall NR in
 `rax`; the raw kernel return value (`rax`) is returned (negative error
-codes are not translated). Runs under `asm(...)`.
+codes are not translated). Runs under `trust { asm(...) }`.
 
 
 ### `fn syscall1(`number, arg0`)`
 
 `syscall` with one argument (`number` in `rax`, `arg0` in `rdi`). Returns
-the raw `rax`. Runs under `asm(...)`.
+the raw `rax`. Runs under `trust { asm(...) }`.
 
 
 ### `fn syscall2(`number, arg0, arg1`)`

@@ -4496,13 +4496,13 @@ it to an error-union type before `catch`.
 
 x86_64 Linux `syscall` with no arguments. `number` is the syscall NR in
 `rax`; the raw kernel return value (`rax`) is returned (negative error
-codes are not translated). Runs under `asm(...)`.
+codes are not translated). Runs under `trust { asm(...) }`.
 
 
 ### `fn syscall1(`number, arg0`)`
 
 `syscall` with one argument (`number` in `rax`, `arg0` in `rdi`). Returns
-the raw `rax`. Runs under `asm(...)`.
+the raw `rax`. Runs under `trust { asm(...) }`.
 
 
 ### `fn syscall2(`number, arg0, arg1`)`
@@ -29684,6 +29684,7 @@ if (!mem.eql(u8, mem.trim("  hi  "), "hi")) return 3;
 return 0;
 }
 ```
+Zero-allocation generic slice and buffer algorithms.
 
 ---
 
@@ -43346,6 +43347,64 @@ Emits a hardware/compiler memory fence with `order`.
 
 ## Generic Templates
 
+### `const TaggedPtr = struct`
+
+**Generics:** `T`
+
+ABA-safe tagged pointer: a raw pointer plus a generation counter in one
+16-byte word, updated atomically with 128-bit CAS.
+
+`TaggedPtr(T)` is the payload of `Value(TaggedPtr(T))`: every successful
+CAS through `cmpxchgTagged`/`cmpxchgWeakTagged` installs the new pointer
+with `tag + 1`, so a node that was popped, recycled, and pushed again
+reads as a different value than a stale snapshot — the ABA problem cannot
+corrupt a CAS retry loop. The word starts with the pointer at offset 0
+and the tag in the high 8 bytes; the layout is part of the contract.
+
+Available only where 16-byte CAS is inline (x86_64 and aarch64 with
+64-bit pointers); instantiating it anywhere else is a compile-time error.
+The pointer field is `raw *T` (the zero bit pattern is the null tagged
+pointer) because a checked `*T` cannot be published across threads and
+an optional `?raw *T` would widen the word past 16 bytes; use
+`pointer()` to read it back as `?raw *T`.
+Returns the tagged-pointer type for payloads of type `T`.
+
+
+| Field | Type |
+| --- | --- |
+| `ptr` | `raw *T` |
+| `tag` | `u64` |
+
+#### `fn init(ptr: raw *T) Self`
+
+Creates a tagged pointer with generation 0.
+
+
+#### `fn empty() Self`
+
+The null tagged pointer (generation 0).
+
+
+#### `fn pointer(self: Self) raw *T`
+
+The pointer payload, or null for the null tagged pointer.
+
+
+#### `fn withPtr(self: Self, ptr: raw *T) Self`
+
+This tagged pointer with `ptr` installed and the generation kept.
+
+
+#### `fn withTag(self: Self, tag: u64) Self`
+
+This tagged pointer with `tag` installed and the pointer kept.
+
+
+#### `fn bumped(self: Self) Self`
+
+This tagged pointer with the generation bumped by one (wrapping).
+
+
 ### `const Value = struct`
 
 **Generics:** `T`
@@ -43425,6 +43484,27 @@ Atomically stores the maximum of the cell and `value` (signed or unsigned accord
 #### `fn fetchMin(self: Self, value: T, order: MemoryOrder) T`
 
 Atomically stores the minimum of the cell and `value` (signed or unsigned according to `T`) and returns the previous value.
+
+
+### `fn cmpxchgTagged(cell: Value(TaggedPtr(T)), expected: TaggedPtr(T), desired_ptr: raw *T, success_order: MemoryOrder, failure_order: MemoryOrder) bool`
+
+**Generics:** `T`
+
+Atomically compare-and-exchange a `TaggedPtr` cell to `desired_ptr`.
+
+On success the cell holds `desired_ptr` with the tag bumped by one from
+the observed generation, so every successful CAS produces a value that
+differs from any snapshot taken before it — ABA-safe by construction.
+On failure `expected` is updated to the observed cell value (pointer and
+tag), ready for the next retry. Returns `true` if exchanged.
+
+
+### `fn cmpxchgWeakTagged(cell: Value(TaggedPtr(T)), expected: TaggedPtr(T), desired_ptr: raw *T, success_order: MemoryOrder, failure_order: MemoryOrder) bool`
+
+**Generics:** `T`
+
+Weak variant of `cmpxchgTagged`: may fail spuriously, so retry loops must
+re-read `expected` and try again. Prefer it inside CAS retry loops.
 
 
 ### `fn loadTyped(ptr: T, order: MemoryOrder) T`
@@ -62049,9 +62129,20 @@ Typed atomic cells (`Value(T)`, importable via either `@import("std.atomic")` or
   (interior mutability) so tasks can share `&counter` cleanly under `ThreadedIo`:
   - Supported `T`: integers `u8`…`u64` / `i8`…`i64` / `usize` / `isize` (plus
     16-byte `u128`/`i128` on targets with inline 16-byte CAS: `x86_64`, `aarch64`),
-    `bool`, `enum`, `raw *U` / `raw *const U`, and `?*anyopaque` (represented
-    as a single-word atomic pointer slot, `null` ↔ `0`). Checked pointers
+    `bool`, `enum`, `raw *U` / `raw *const U`, `?*anyopaque` (represented
+    as a single-word atomic pointer slot, `null` ↔ `0`), and `TaggedPtr(U)`
+    (below). Checked pointers
     (`*U`, `*const U`) and unsupported widths are rejected at compile time.
+- **Tagged pointer (`TaggedPtr(T)`)** — `{ ptr: raw *T, tag: u64 }` in one
+  16-byte word (pointer at offset 0, tag in the high half), usable as
+  `Value(TaggedPtr(T))`. `cmpxchgTagged`/`cmpxchgWeakTagged` install a new
+  pointer with the observed tag bumped by one, so every successful CAS
+  produces a value no stale snapshot can match again (ABA-safe). Only
+  available where 16-byte CAS is inline; instantiating it elsewhere is a
+  compile-time error. The payload is `raw *T`: a checked pointer must not be
+  published across threads, and `?raw *T` would widen the word past 16 bytes
+  (the null tagged pointer is the zero raw pointer; read it back with
+  `pointer()`).
   - Methods on every `Value(T)`: `init`, `load`, `store`, `swap`, `cmpxchgStrong`,
     `cmpxchgWeak`.
   - Integer-only methods (`Value(T)` where `T` is an integer): `fetchAdd`,

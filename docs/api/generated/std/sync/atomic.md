@@ -361,6 +361,64 @@ Emits a hardware/compiler memory fence with `order`.
 
 ## Generic Templates
 
+### `const TaggedPtr = struct`
+
+**Generics:** `T`
+
+ABA-safe tagged pointer: a raw pointer plus a generation counter in one
+16-byte word, updated atomically with 128-bit CAS.
+
+`TaggedPtr(T)` is the payload of `Value(TaggedPtr(T))`: every successful
+CAS through `cmpxchgTagged`/`cmpxchgWeakTagged` installs the new pointer
+with `tag + 1`, so a node that was popped, recycled, and pushed again
+reads as a different value than a stale snapshot — the ABA problem cannot
+corrupt a CAS retry loop. The word starts with the pointer at offset 0
+and the tag in the high 8 bytes; the layout is part of the contract.
+
+Available only where 16-byte CAS is inline (x86_64 and aarch64 with
+64-bit pointers); instantiating it anywhere else is a compile-time error.
+The pointer field is `raw *T` (the zero bit pattern is the null tagged
+pointer) because a checked `*T` cannot be published across threads and
+an optional `?raw *T` would widen the word past 16 bytes; use
+`pointer()` to read it back as `?raw *T`.
+Returns the tagged-pointer type for payloads of type `T`.
+
+
+| Field | Type |
+| --- | --- |
+| `ptr` | `raw *T` |
+| `tag` | `u64` |
+
+#### `fn init(ptr: raw *T) Self`
+
+Creates a tagged pointer with generation 0.
+
+
+#### `fn empty() Self`
+
+The null tagged pointer (generation 0).
+
+
+#### `fn pointer(self: Self) raw *T`
+
+The pointer payload, or null for the null tagged pointer.
+
+
+#### `fn withPtr(self: Self, ptr: raw *T) Self`
+
+This tagged pointer with `ptr` installed and the generation kept.
+
+
+#### `fn withTag(self: Self, tag: u64) Self`
+
+This tagged pointer with `tag` installed and the pointer kept.
+
+
+#### `fn bumped(self: Self) Self`
+
+This tagged pointer with the generation bumped by one (wrapping).
+
+
 ### `const Value = struct`
 
 **Generics:** `T`
@@ -440,6 +498,27 @@ Atomically stores the maximum of the cell and `value` (signed or unsigned accord
 #### `fn fetchMin(self: Self, value: T, order: MemoryOrder) T`
 
 Atomically stores the minimum of the cell and `value` (signed or unsigned according to `T`) and returns the previous value.
+
+
+### `fn cmpxchgTagged(cell: Value(TaggedPtr(T)), expected: TaggedPtr(T), desired_ptr: raw *T, success_order: MemoryOrder, failure_order: MemoryOrder) bool`
+
+**Generics:** `T`
+
+Atomically compare-and-exchange a `TaggedPtr` cell to `desired_ptr`.
+
+On success the cell holds `desired_ptr` with the tag bumped by one from
+the observed generation, so every successful CAS produces a value that
+differs from any snapshot taken before it — ABA-safe by construction.
+On failure `expected` is updated to the observed cell value (pointer and
+tag), ready for the next retry. Returns `true` if exchanged.
+
+
+### `fn cmpxchgWeakTagged(cell: Value(TaggedPtr(T)), expected: TaggedPtr(T), desired_ptr: raw *T, success_order: MemoryOrder, failure_order: MemoryOrder) bool`
+
+**Generics:** `T`
+
+Weak variant of `cmpxchgTagged`: may fail spuriously, so retry loops must
+re-read `expected` and try again. Prefer it inside CAS retry loops.
 
 
 ### `fn loadTyped(ptr: T, order: MemoryOrder) T`

@@ -52,9 +52,20 @@ Typed atomic cells (`Value(T)`, importable via either `@import("std.atomic")` or
   (interior mutability) so tasks can share `&counter` cleanly under `ThreadedIo`:
   - Supported `T`: integers `u8`…`u64` / `i8`…`i64` / `usize` / `isize` (plus
     16-byte `u128`/`i128` on targets with inline 16-byte CAS: `x86_64`, `aarch64`),
-    `bool`, `enum`, `raw *U` / `raw *const U`, and `?*anyopaque` (represented
-    as a single-word atomic pointer slot, `null` ↔ `0`). Checked pointers
+    `bool`, `enum`, `raw *U` / `raw *const U`, `?*anyopaque` (represented
+    as a single-word atomic pointer slot, `null` ↔ `0`), and `TaggedPtr(U)`
+    (below). Checked pointers
     (`*U`, `*const U`) and unsupported widths are rejected at compile time.
+- **Tagged pointer (`TaggedPtr(T)`)** — `{ ptr: raw *T, tag: u64 }` in one
+  16-byte word (pointer at offset 0, tag in the high half), usable as
+  `Value(TaggedPtr(T))`. `cmpxchgTagged`/`cmpxchgWeakTagged` install a new
+  pointer with the observed tag bumped by one, so every successful CAS
+  produces a value no stale snapshot can match again (ABA-safe). Only
+  available where 16-byte CAS is inline; instantiating it elsewhere is a
+  compile-time error. The payload is `raw *T`: a checked pointer must not be
+  published across threads, and `?raw *T` would widen the word past 16 bytes
+  (the null tagged pointer is the zero raw pointer; read it back with
+  `pointer()`).
   - Methods on every `Value(T)`: `init`, `load`, `store`, `swap`, `cmpxchgStrong`,
     `cmpxchgWeak`.
   - Integer-only methods (`Value(T)` where `T` is an integer): `fetchAdd`,

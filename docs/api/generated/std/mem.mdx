@@ -67,6 +67,7 @@ if (!mem.eql(u8, mem.trim("  hi  "), "hi")) return 3;
 return 0;
 }
 ```
+Zero-allocation generic slice and buffer algorithms.
 
 ---
 
