@@ -306,7 +306,12 @@ error, but a consuming method can, and the caller has to deal with it.
 | a method that takes `self: move Self` | `try tx.commit();` |
 | passing it to any `move` parameter | `finish(move tx);` |
 | returning it | `return move tx;` |
+| destructuring it by move | `const { fd } = move sock;` |
 | an explicit steal | `trust { @forget(tx) };` |
+
+Destructuring a fresh result (`const { fd } = open();`) consumes it the same
+way. Discarding a linear field inside a destructure (`..` or `_`) does not
+consume that field, so the build still stops with A3047.
 
 Reading a field (`tx.pending`), taking its address (`&tx`), or passing it to an
 unmarked or `mut` parameter only *borrows*. None of those consume it.

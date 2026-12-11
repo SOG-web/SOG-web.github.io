@@ -133,11 +133,18 @@ error, but a consuming method can, and the caller has to deal with it.</p>
 <td><code>return move tx;</code></td>
 </tr>
 <tr>
+<td>destructuring it by move</td>
+<td><code>const { fd } = move sock;</code></td>
+</tr>
+<tr>
 <td>an explicit steal</td>
 <td><code>trust { @forget(tx) };</code></td>
 </tr>
 </tbody>
 </table></div>
+<p>Destructuring a fresh result (<code>const { fd } = open();</code>) consumes it the same
+way. Discarding a linear field inside a destructure (<code>..</code> or <code>_</code>) does not
+consume that field, so the build still stops with A3047.</p>
 <p>Reading a field (<code>tx.pending</code>), taking its address (<code>&amp;tx</code>), or passing it to an
 unmarked or <code>mut</code> parameter only <em>borrows</em>. None of those consume it.</p>
 <h3 id="what-the-compiler-checks"><a class="blume-heading-anchor" href="#what-the-compiler-checks">What the compiler checks</a></h3>
