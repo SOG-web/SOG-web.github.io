@@ -434,6 +434,7 @@
 - [@TypeOf / @field](https://sog-web.github.io/docs/language-reference/builtins/typeof): Get the type of an expression, and read a struct field by a compile-time name.
 - [@vaStart / @vaArg / @vaCopy / @vaEnd](https://sog-web.github.io/docs/language-reference/builtins/vaarg): Read the extra arguments of a C variadic function.
 - [@validateTemplate / @renderStaticTemplate / @captureTemplate / @formatPlan](https://sog-web.github.io/docs/language-reference/builtins/validatetemplate): Check and prepare format templates at compile time.
+- [@volatileLoad / @volatileStore](https://sog-web.github.io/docs/language-reference/builtins/volatile): Volatile memory access for MMIO and device registers — never elided, never reordered with other volatile accesses.
 - [and / or](https://sog-web.github.io/docs/language-reference/keywords/and): Combine two bool conditions, evaluating the right side only when it is needed.
 - [as](https://sog-web.github.io/docs/language-reference/keywords/as): Convert a value to another type when nothing can be lost.
 - [asm](https://sog-web.github.io/docs/language-reference/keywords/asm): Embed machine instructions in a function, inside a trust block.

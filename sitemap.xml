@@ -361,6 +361,7 @@
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/typeof</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/vaarg</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/builtins/validatetemplate</loc></url>
+  <url><loc>https://sog-web.github.io/docs/language-reference/builtins/volatile</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/concurrency-safety</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/contracts-and-refinements</loc></url>
   <url><loc>https://sog-web.github.io/docs/language-reference/diagnostics</loc></url>
