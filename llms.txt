@@ -485,7 +485,7 @@
 - [E!T error unions](https://sog-web.github.io/docs/language-reference/types/error-unions): A value that is either a result of type T or an error from a named error set.
 - [Floats](https://sog-web.github.io/docs/language-reference/types/floats): IEEE floating-point types f16, f32, f64, and f128, and how their literals and operators behave.
 - [Function types](https://sog-web.github.io/docs/language-reference/types/functions): The type of a function value, including parameter passing modes.
-- [Integers](https://sog-web.github.io/docs/language-reference/types/integers): Fixed-width signed and unsigned whole-number types, their literals, overflow rules, and conversions.
+- [Integers](https://sog-web.github.io/docs/language-reference/types/integers): Signed and unsigned whole-number types at any bit width, their literals, overflow rules, and conversions.
 - [?T optionals](https://sog-web.github.io/docs/language-reference/types/optionals): A value that is either present or null, and the forms that unwrap it.
 - [Pointers](https://sog-web.github.io/docs/language-reference/types/pointers): Checked single-item pointers, raw many-item pointers, C pointers, and the opaque pointer.
 - [Slices](https://sog-web.github.io/docs/language-reference/types/slices): A pointer plus a length, including sentinel slices, and how to take a slice of an array.
