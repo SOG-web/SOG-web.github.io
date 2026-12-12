@@ -18,6 +18,7 @@ you get when a value is not known early enough.
   <li>write a type factory that returns a struct</li>
   <li>choose code with `comptime if` and repeat code with `comptime for`</li>
   <li>read a type's fields with `reflect`</li>
+  <li>raise a compile-time evaluation's budget with `@comptimeBudget`</li>
 </Objectives>
 
 ## A comptime parameter
@@ -215,8 +216,40 @@ express directly:
   hint="Ask whether the compiler can build a different copy of the function for each value that the program only learns at run time."
 />
 
+## When compile time runs out of budget
+
+Compile-time evaluation is bounded so a runaway `comptime` computation cannot
+hang the build: by default it may execute 1M instructions, recurse 1000 frames
+deep, make 100k calls, and allocate 16 MiB — a breach is `A3041`. Real
+metaprogramming (a generated table, a comptime parser, a recursive type
+factory) can legitimately need more. `@comptimeBudget` raises the budgets of
+the evaluation it appears in — raise-only, up to compiler hard ceilings — and
+emits nothing at runtime.
+
+<Program
+  file="nest_budget.ara"
+  code={`fn nest(n: usize) usize {
+    @comptimeBudget(.{ .depth = 4096 });
+    if (n == 0) return 0;
+    return 1 + nest(n - 1);
+}
+
+fn main() u8 {
+    comptime const v = nest(200);
+    return @truncate(u8, v);
+}`}
+  exit={200}
+  note="2000 frames would breach the default 1000-frame budget with A3041; the budget statement inside nest raises this evaluation's depth limit (4096 is the hard ceiling) before the recursion descends."
+/>
+
+Place the statement inside the function being evaluated, before the expensive
+work — or at a call site, where it widens the `comptime` folds that follow in
+the same function. The full field list, ceilings, and diagnostics are in the
+[`@comptimeBudget` reference](/docs/language-reference/builtins/comptimebudget).
+
 <Recap>
 - A `comptime` parameter needs a value known at build time.
+- `@comptimeBudget(.{ ... })` raises one evaluation's budgets (raise-only, hard ceilings apply); `A3041` help text names it.
 - A type factory `fn Name(comptime T: type) type` builds one struct per argument.
 - `comptime if` removes the untaken branch before its names are checked.
 - `comptime for` unrolls a loop, and its body can still use run-time values.

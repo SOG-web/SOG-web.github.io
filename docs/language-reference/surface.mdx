@@ -160,7 +160,10 @@ The accepted `@builtin` inventory is documented in `compiler/builtins.md`
 [builtins/prefetch](/docs/language-reference/builtins/prefetch); `@branchHint`,
 RFC 0024 §5, in [builtins/branchhint](/docs/language-reference/builtins/branchhint);
 `@volatileLoad`/`@volatileStore`, RFC 0024 §6, in
-[builtins/volatile](/docs/language-reference/builtins/volatile)).
+[builtins/volatile](/docs/language-reference/builtins/volatile);
+`@comptimeBudget(.{ ... })`, the per-evaluation budget raise of the
+RFC 0007 OLA-1744 amendment, in
+[builtins/comptimebudget](/docs/language-reference/builtins/comptimebudget)).
 
 ## Keywords
 

@@ -419,6 +419,7 @@
 - [@branchHint](https://sog-web.github.io/docs/language-reference/builtins/branchhint): Mark a function or branch path as likely, unlikely, cold, or unpredictable.
 - [@clz / @ctz / @popCount / @bitReverse / @byteSwap](https://sog-web.github.io/docs/language-reference/builtins/clz): Count and rearrange the bits of an integer.
 - [@compileError / @compileLog / @embedFile](https://sog-web.github.io/docs/language-reference/builtins/compileerror): Fail the build with your own message, print values at compile time, or embed a file's bytes.
+- [@comptimeBudget](https://sog-web.github.io/docs/language-reference/builtins/comptimebudget): Raise the resource budgets of one compile-time evaluation — more instructions, deeper recursion, more calls — without editing the compiler.
 - [@forget / @init](https://sog-web.github.io/docs/language-reference/builtins/forget): Take a value out of cleanup tracking, and store into memory that holds no live value.
 - [@import](https://sog-web.github.io/docs/language-reference/builtins/import): Bring a module or a C header into scope by a literal name.
 - [@intCast / @truncate / @saturate / @bitCast / @as](https://sog-web.github.io/docs/language-reference/builtins/intcast): Convert between number types, naming what happens to a value that does not fit.

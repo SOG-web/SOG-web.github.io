@@ -66774,6 +66774,7 @@ you get when a value is not known early enough.
   <li>write a type factory that returns a struct</li>
   <li>choose code with `comptime if` and repeat code with `comptime for`</li>
   <li>read a type's fields with `reflect`</li>
+  <li>raise a compile-time evaluation's budget with `@comptimeBudget`</li>
 </Objectives>
 
 ## A comptime parameter
@@ -66971,8 +66972,40 @@ express directly:
   hint="Ask whether the compiler can build a different copy of the function for each value that the program only learns at run time."
 />
 
+## When compile time runs out of budget
+
+Compile-time evaluation is bounded so a runaway `comptime` computation cannot
+hang the build: by default it may execute 1M instructions, recurse 1000 frames
+deep, make 100k calls, and allocate 16 MiB — a breach is `A3041`. Real
+metaprogramming (a generated table, a comptime parser, a recursive type
+factory) can legitimately need more. `@comptimeBudget` raises the budgets of
+the evaluation it appears in — raise-only, up to compiler hard ceilings — and
+emits nothing at runtime.
+
+<Program
+  file="nest_budget.ara"
+  code={`fn nest(n: usize) usize {
+    @comptimeBudget(.{ .depth = 4096 });
+    if (n == 0) return 0;
+    return 1 + nest(n - 1);
+}
+
+fn main() u8 {
+    comptime const v = nest(200);
+    return @truncate(u8, v);
+}`}
+  exit={200}
+  note="2000 frames would breach the default 1000-frame budget with A3041; the budget statement inside nest raises this evaluation's depth limit (4096 is the hard ceiling) before the recursion descends."
+/>
+
+Place the statement inside the function being evaluated, before the expensive
+work — or at a call site, where it widens the `comptime` folds that follow in
+the same function. The full field list, ceilings, and diagnostics are in the
+[`@comptimeBudget` reference](/docs/language-reference/builtins/comptimebudget).
+
 <Recap>
 - A `comptime` parameter needs a value known at build time.
+- `@comptimeBudget(.{ ... })` raises one evaluation's budgets (raise-only, hard ceilings apply); `A3041` help text names it.
 - A type factory `fn Name(comptime T: type) type` builds one struct per argument.
 - `comptime if` removes the untaken branch before its names are checked.
 - `comptime for` unrolls a loop, and its body can still use run-time values.
@@ -77463,6 +77496,82 @@ The file `data/sample.txt` holds the text `hello-embed` and a newline.
 
 ---
 
+# @comptimeBudget
+Source: https://sog-web.github.io/docs/language-reference/builtins/comptimebudget
+
+<RefHeader kind="Builtin · Compile time" status="language.compile-time" />
+
+`@comptimeBudget(.{ ... })` (RFC 0007, OLA-1744 amendment) raises the budgets of
+the enclosing compile-time evaluation: the instruction count, call depth, total
+calls, and cumulative allocation bytes/objects the interpreter may spend before
+it reports `A3041`. Table generators, comptime parsers, and recursive type
+factories that outgrow a default budget raise it where the work happens instead
+of editing `compiler/comptime/limits.zig`.
+
+## Syntax
+
+```ara
+@comptimeBudget(.{ .instructions = 50000000, .depth = 4096, .calls = 1000000 });
+```
+
+## Rules
+
+<Rules>
+  <Rule n="R1">The argument is one compile-time anonymous struct literal. Fields are optional: `.instructions`, `.depth`, `.calls`, `.bytes`, `.objects`. An unknown field is error `A3076`; repeating a field is error `A3007`.</Rule>
+  <Rule n="R2">Every field value must be a compile-time integer. A value computed at runtime is error `A3042`. An omitted field — or an explicit `0` — leaves that budget unchanged.</Rule>
+  <Rule n="R3">The raise is monotone and capped. A field can only widen its budget, and only up to the compiler's hard ceiling: 100M instructions, 4096 frames of call depth, 10M calls, 512 MiB of cumulative allocation, 50M cumulative objects. Asking above a ceiling is error `A3003` naming the ceiling — never a silent clamp.</Rule>
+  <Rule n="R4">Placement decides scope. Inside the function being evaluated at compile time, the raise applies from that statement to the end of the evaluation, including nested calls. At a call site, it widens the compile-time folds that follow in the same function analysis. It never leaks into other functions or compilations.</Rule>
+  <Rule n="R5">At runtime the builtin emits nothing: a function carrying it runs identically whether or not it is also evaluated at compile time. The default budgets are 1M instructions, 1000 frames, 100k calls, 16 MiB, and 1M objects; breaches are `A3041`, and effective limits stay part of the comptime cache key, so a raised evaluation never reuses a result cached under narrower limits.</Rule>
+</Rules>
+
+## Example
+
+<Program
+  file="budget.ara"
+  code={`fn nest(n: usize) usize {
+    @comptimeBudget(.{ .depth = 4096 });
+    if (n == 0) return 0;
+    return 1 + nest(n - 1);
+}
+
+pub fn main() u8 {
+    comptime const v = nest(2000);
+    if (v != 2000) return 1;
+    return 0;
+}`}
+  output=""
+  exit={0}
+/>
+
+## Diagnostics
+
+| Code | Meaning | Fix |
+| --- | --- | --- |
+| [`A3003`](/docs/language-reference/diagnostics) | A field asks above the hard ceiling for that budget | Lower the request to the ceiling the message names |
+| [`A3007`](/docs/language-reference/diagnostics) | A field is repeated in the options struct | Keep one initializer per field |
+| [`A3042`](/docs/language-reference/diagnostics) | The argument is not a compile-time struct literal, or a field value is not compile-time known | Write the options inline as `.{ ... }` with constant values |
+| [`A3076`](/docs/language-reference/diagnostics) | Unknown option field | Use only `.instructions`, `.depth`, `.calls`, `.bytes`, `.objects` |
+| [`A3041`](/docs/language-reference/diagnostics) | The evaluation still exceeded a (possibly raised) budget | Raise the named budget further, up to its hard ceiling, or reduce the compile-time work |
+
+<CompilerSays
+  file="bad.ara"
+  code={`fn main() u8 {
+    @comptimeBudget(.{ .depth = 99999 });
+    return 0;
+}`}
+  mark={2}
+  error="A3003"
+  message="@comptimeBudget `.depth` option must be at most 4096 (the hard ceiling for compile-time budgets)"
+  at="bad.ara:2:33"
+/>
+
+<Related>
+  <RelatedLink kind="Builtin" href="/docs/language-reference/builtins/sizeof">@sizeOf / @alignOf / @offsetOf</RelatedLink>
+  <RelatedLink kind="Learn" href="/docs/guide/comptime">Compile time</RelatedLink>
+</Related>
+
+---
+
 # @forget / @init
 Source: https://sog-web.github.io/docs/language-reference/builtins/forget
 
@@ -84083,7 +84192,10 @@ The accepted `@builtin` inventory is documented in `compiler/builtins.md`
 [builtins/prefetch](/docs/language-reference/builtins/prefetch); `@branchHint`,
 RFC 0024 §5, in [builtins/branchhint](/docs/language-reference/builtins/branchhint);
 `@volatileLoad`/`@volatileStore`, RFC 0024 §6, in
-[builtins/volatile](/docs/language-reference/builtins/volatile)).
+[builtins/volatile](/docs/language-reference/builtins/volatile);
+`@comptimeBudget(.{ ... })`, the per-evaluation budget raise of the
+RFC 0007 OLA-1744 amendment, in
+[builtins/comptimebudget](/docs/language-reference/builtins/comptimebudget)).
 
 ## Keywords
 
