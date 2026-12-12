@@ -44852,10 +44852,7 @@ justified by the epoch invariant: while the guard's slot announces an
 epoch, no node retired at or after that epoch can be destroyed, and
 nodes retired earlier were already unreachable to a reader that pinned
 before unlinking — so any node a pinned reader can reach stays alive
-until it unpins. User code writes no `trust`. (Using a claimed view
-after `release` is a documented contract violation, not a compile
-error: views are plain checked pointers whose provenance the loan
-checker cannot tie to the guard — see OLA-2799.)
+until it unpins. User code writes no `trust`.
 
 Retired nodes must come from a real allocator
 (`std.mem.SmpAllocator`/`PageAllocator`): `destroy` receives the raw
@@ -44894,6 +44891,7 @@ unpins it.
 
 - `slot`
 - `epoch`
+- `claimed`
 - `active`
 
 **Methods:**
@@ -44910,8 +44908,10 @@ unpins it.
 
   Adopts `ptr` as a checked view, valid only while this guard stays
   pinned. A released guard yields null, and a null raw pointer
-  yields null. Views are plain checked pointers: do not use one
-  after `release` (the epoch may pass and the node be destroyed).
+  yields null. The claimed pointer is recorded in the guard first
+  and the view is derived from that field load, so the view is
+  loaned from the guard: `release` (or a second claim) while a
+  view is still live is a compile error.
 
 - `fn release(...)`
 
@@ -44929,13 +44929,18 @@ came from `@intFromPtr` on the exact destroy function at retire time, so
 the round-trip is exact; the claim is this module's, at this one site.
 
 
-### `fn claimView(`ptr`)`
+### `fn claimView(`g`)`
 
 Adopts a raw pointer as a checked view. The claim is justified by the
 caller (`Guard.claim`) holding a live pin for the current epoch: no
 node reachable while pinned can be destroyed until two advances past
 the pin's epoch, and this guard's slot still announces an epoch at or
 before the node's retirement epoch only while the pin is live.
+Adopts the guard's claimed raw pointer as a checked view. Taking
+the guard (a checked receiver) rather than the raw pointer itself
+is what ties the returned view's provenance to the guard: raw
+parameters carry no provenance, so a raw-in/checked-out claim
+would always summarize as owned.
 
 
 ### `fn lockBag(`index`)`
