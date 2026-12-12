@@ -25,7 +25,7 @@ sidebar:
   <Rule n="R3">`@alignOf(T)` is the ABI alignment of `T` in bytes. A struct is aligned to its most aligned field.</Rule>
   <Rule n="R4">`@typeName(T)` and `@typeInfo(T)` are compile-time queries. For field lists, enum cases, and kinds, the `reflect` helpers (`reflect.fields`, `reflect.kind`, `reflect.name`) are the documented route.</Rule>
   <Rule n="R5">Sizes follow the target. A pointer is 8 bytes on a 64-bit target. Do not hardcode a size that depends on one.</Rule>
-  <Rule n="R6">`@offsetOf(T, "field")` is the byte offset of `field` from the start of `T`, as a compile-time `usize`. `T` is a struct or an imported C union (every union member is at offset 0). A dotted path such as `"inner.y"` adds the offsets of nested fields. Imported C records use Clang's own offsets, and a field of a C11 anonymous member is reached by its own name, as in C. An unknown field is error `A3064`.</Rule>
+  <Rule n="R6">`@offsetOf(T, "field")` is the byte offset of `field` from the start of `T`, as a compile-time `usize`. `T` may be a `struct`, an `open struct`, an `extern struct`, or an imported C union (every union member is at offset 0). A dotted path such as `"inner.y"` adds the offsets of nested fields, and a field inherited from an `open struct` base (`struct(Base, ...)`) is found through the base embed at its derived-layout offset. Imported C records use Clang's own offsets (matching C `offsetof`), and a field of a C11 anonymous member is reached by its own name, as in C. An unknown field, a non-compile-time field name, and a `packed` type — whose fields are bit-addressed, pending a future bit-offset builtin — are error `A3064`.</Rule>
 </Rules>
 
 ## Example: size and alignment
