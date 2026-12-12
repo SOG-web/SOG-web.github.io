@@ -83,9 +83,11 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/compress</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/console</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/curve25519</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/ecdsa</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/hash</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/random</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/uuid</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/x509</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/debug</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/debug_dwarf</loc></url>

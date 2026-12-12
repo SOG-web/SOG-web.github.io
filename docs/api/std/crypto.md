@@ -32,7 +32,8 @@ const uuid = @import("std.crypto.uuid");
 
 The other leaves are `std.crypto.random` (a fast, seedable, **non-cryptographic**
 generator), `std.crypto.hash` (compatibility aliases for the non-cryptographic
-hashes), and `std.crypto.curve25519`.
+hashes), `std.crypto.curve25519`, `std.crypto.ecdsa` (ECDSA P-256 sign/verify),
+and `std.crypto.x509` (PEM/DER/X.509 certificate parsing and chain checks).
 
 ## A first example
 
@@ -73,11 +74,15 @@ anyone can verify but only the key holder can produce.
 
 | Family | Functions | Can it fail | Allocates / owner |
 | --- | --- | --- | --- |
-| Hashing | `sha256`, `sha384`, `sha512`, `sha1`, `md5`, `sha3_256`, `blake2b`, ...: `(out, input)` | `CryptoError` | no; you supply `out` |
+| Hashing | `sha256`, `sha384`, `sha512`, `sha1`, `md5`, `sha3_256`, `blake2b`, `blake2s`, `blake3`, ...: `(out, input)` | `CryptoError` | no; you supply `out` |
+| XOF | `shake128`, `shake256`: `(out, input)` with any output length; streaming `Shake` | no | no |
+| Password hashing | `argon2` (Argon2d/i/id), `scrypt`, `bcryptHash`/`bcryptVerify` | `CryptoError` | no; you supply scratch workspace |
+| Signatures (ECDSA) | `std.crypto.ecdsa`: `ecdsaP256PublicKey`, `ecdsaP256Sign` (RFC 6979), `ecdsaP256Verify`, DER encode/decode | `InvalidKey` on bad keys | no |
+| Certificates | `std.crypto.x509`: `pemDecode`, `parseCertificate`, `certSignedBy`, `certValidAt`, SAN iteration | `X509Error` | no; fields borrow your DER buffer |
 | Streaming hashing | `Sha256.init()`, `update(bytes)`, `finalize(out)`, `deinit()` (also `Sha512`, ...) | `finalize`: `CryptoError` | no; value state, call `deinit` |
 | MAC | `hmacSha256`, `hmacSha512`: `(out, key, message)` | `CryptoError` | no |
 | Key derivation | `pbkdf2Sha256`, `hkdfSha256` (and `...Sha512`) | `CryptoError` | no |
-| Authenticated encryption | `chacha20Poly1305Encrypt`/`Decrypt`, `aesGcmEncrypt`/`Decrypt` | `AuthFailed` on tamper | no |
+| Authenticated encryption | `chacha20Poly1305Encrypt`/`Decrypt`, `xchacha20Poly1305Encrypt`/`Decrypt`, `aesGcmEncrypt`/`Decrypt` | `AuthFailed` on tamper | no |
 | Signatures | `ed25519PublicKey`, `ed25519Sign`, `ed25519Verify` | `InvalidKey`, `AuthFailed` | no |
 | Key exchange | `x25519PublicKey`, `x25519` | `CryptoError` | no |
 | OS entropy | `fill(buffer)` | `Unavailable` | no |
@@ -179,6 +184,12 @@ fn main() u8 {
     return 0;
 }
 ```
+
+For password storage, use a memory-hard hash (`argon2` with mode `.id`, or
+`scrypt`/`bcryptHash`) with a fresh random salt from `fill`, and verify with a
+constant-time comparison (`bcryptVerify` already does). Unlike the fixed-size
+hashes above, `scrypt` and `argon2` take a caller-owned `scratch` buffer sized
+for the cost parameters; nothing here allocates it for you.
 
 For a long stream of secure random bytes, use `CryptoRandom` (an HMAC-DRBG seeded
 from the operating system, and reseeded from it regularly). Do not copy a

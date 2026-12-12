@@ -17,10 +17,15 @@ Cryptographic primitives: hashes, MACs, ciphers, signatures, key exchange,
 and a CSPRNG — all pure Ara except OS entropy (`fill` via direct OS APIs).
 
 Pure Ara: hashing (`Sha256`, `Sha512`, `Sha384`, `Sha1`, `Md5`, `Sha3`,
-`Blake2b` and their one-shot forms), `hmacSha256`, `hmacSha512`,
-`pbkdf2Sha256`, `pbkdf2Sha512`, `hkdfSha256`, `hkdfSha512`, `Poly1305`,
-`Aes` (ECB/CBC/CTR), `aesGcm*`, `chacha20Poly1305*`, Ed25519, X25519,
-HMAC-DRBG-SHA256 (`CryptoRandom`), `secureZero`/`wipe`, `timingSafeEqual`.
+`Shake` (SHAKE128/256 XOF), `Blake2b`, `Blake2s`, `Blake3` and their
+one-shot forms), `hmacSha256`, `hmacSha512`,
+`pbkdf2Sha256`, `pbkdf2Sha512`, `hkdfSha256`, `hkdfSha512`, `scrypt`,
+`argon2` (Argon2d/i/id), `bcryptHash`/`bcryptVerify`, `Poly1305`,
+`Aes` (ECB/CBC/CTR), `aesGcm*`, `chacha20Poly1305*`,
+`xchacha20Poly1305*`, Ed25519, X25519, ECDSA P-256 (`std.crypto.ecdsa`,
+RFC 6979 deterministic signatures), X.509/PEM/DER parsing
+(`std.crypto.x509`), HMAC-DRBG-SHA256 (`CryptoRandom`), `secureZero`/`wipe`,
+`timingSafeEqual`.
 `fill` is the OS-entropy source.
 
 Every function writes into a caller-owned destination whose required length
@@ -162,7 +167,8 @@ Streaming SHA-3 hasher for the FIPS 202 fixed-size variants (pure Ara).
 Pick the digest size in bits at construction: `Sha3.init(512)`. The output
 buffer passed to `finalize` must be at least `bits / 8` bytes. SHAKE128 and
 SHAKE256 (the extendable-output functions) use the same permutation with a
-different domain byte and are not exposed here.
+different domain suffix and are exposed separately as `Shake`,
+`shake128`, and `shake256`.
 
 State is the 1600-bit sponge as 25 `u64` lanes plus a rate-sized staging
 buffer: the pure-Ara rewrite replaced the `[26]u64` opaque mbedTLS context,
@@ -194,6 +200,35 @@ struct layout is migration-visible even though the API is unchanged.
   Zero the sponge state and staging buffer.
 
 
+### `const Shake = struct`
+
+Streaming SHAKE extendable-output function (FIPS 202): same sponge as
+SHA-3 with the 0x1F domain suffix and arbitrary-length squeezing.
+`init128()` uses rate 168 (capacity 256); `init256()` uses rate 136
+(capacity 512). `finalize` may be called once; the output length is
+whatever the caller's buffer asks for.
+
+
+**Fields:**
+
+- `state`
+- `buf`
+- `buf_len`
+- `rate`
+
+**Methods:**
+
+- `fn init128(...)`
+- `fn init256(...)`
+- `fn absorbBlock(...)`
+- `fn update(...)`
+- `fn finalize(...)`
+
+  Pad with the SHAKE domain suffix (0x1F) and squeeze `out.len`
+  bytes. Consumes the context (state is wiped by `deinit`).
+
+- `fn deinit(...)`
+
 ### `const Blake2b = struct`
 
 Streaming BLAKE2b hasher (pure Ara, RFC 7693).
@@ -201,7 +236,8 @@ Streaming BLAKE2b hasher (pure Ara, RFC 7693).
 `init(out_len)` selects the digest size in bytes (1..64) — the
 "BLAKE2b-NNN" family, where 64 is BLAKE2b-512 and 32 is BLAKE2b-256.
 `initKeyed` additionally absorbs a 1..64-byte key (the keyed
-instantiation used for MACs and KDFs). BLAKE2s is not implemented.
+instantiation used for MACs and KDFs). The 32-byte-word variant BLAKE2s
+is provided separately as `Blake2s`.
 
 State is the eight chaining words, the 128-byte counter-carry buffer and
 the `u128` byte counter: the pure-Ara rewrite replaced the `[28]u64` opaque
@@ -241,6 +277,97 @@ unchanged.
   Zero the chaining state and staging buffer (key material lives in the
   first block for the keyed form).
 
+
+### `const Blake2s = struct`
+
+Streaming BLAKE2s hasher (pure Ara, RFC 7693): the 32-bit sibling of
+`Blake2b`. `init(out_len)` selects 1..32-byte digests (32 is
+BLAKE2s-256); `initKeyed` absorbs a 1..32-byte key.
+
+
+**Fields:**
+
+- `h`
+- `buf`
+- `buf_len`
+- `t`
+- `out_len`
+
+**Methods:**
+
+- `fn newWithKeyLen(...)`
+- `fn init(...)`
+- `fn initKeyed(...)`
+- `fn update(...)`
+- `fn finalize(...)`
+- `fn deinit(...)`
+
+### `const Blake3Output = struct`
+
+**Fields:**
+
+- `input_cv`
+- `block_words`
+- `counter`
+- `block_len`
+- `flags`
+
+**Methods:**
+
+- `fn chainingValue(...)`
+
+### `const Blake3Chunk = struct`
+
+**Fields:**
+
+- `cv`
+- `chunk_counter`
+- `buf`
+- `buf_len`
+- `blocks_compressed`
+- `flags`
+
+**Methods:**
+
+- `fn totalLen(...)`
+- `fn startFlag(...)`
+- `fn update(...)`
+- `fn output(...)`
+
+### `const Blake3 = struct`
+
+Streaming BLAKE3 hasher (pure Ara): unkeyed by default, keyed with a
+32-byte key via `initKeyed`, or derive-key mode via `initDeriveKey`
+(the context string is hashed once into the key). `finalize` squeezes
+arbitrarily many output bytes from the root node.
+
+
+**Fields:**
+
+- `key`
+- `flags`
+- `chunk`
+- `cv_stack`
+- `cv_stack_len`
+
+**Methods:**
+
+- `fn init(...)`
+- `fn initKeyed(...)`
+
+  Keyed hashing with a 32-byte key.
+
+- `fn initDeriveKey(...)`
+
+  Derive-key mode: hash `context` (a hardcoded, globally unique string
+  such as `"BLAKE3 2019-01-27 16:35:03 +0000 example context"`) into
+  the key, then hash input with `DERIVE_KEY_MATERIAL`.
+
+- `fn pushCv(...)`
+- `fn update(...)`
+- `fn rootOutput(...)`
+- `fn finalize(...)`
+- `fn deinit(...)`
 
 ### `const Aes = struct`
 
@@ -333,6 +460,32 @@ microarchitectural leak.
 
   Zero the key schedules.
 
+
+### `const Argon2Params = struct`
+
+Argon2 cost parameters. `memory_kib` is the memory usage in kibibytes
+(rounded down to a multiple of `4 * parallelism` blocks, minimum
+`8 * parallelism` blocks, per RFC 9106 §3.2).
+
+
+**Fields:**
+
+- `iterations`
+- `memory_kib`
+- `parallelism`
+- `mode`
+
+### `const BlowfishState = struct`
+
+Blowfish block cipher state (Schneier 1993): P-array plus four S-boxes,
+initialised from the pi hex-digit constants above (see
+`tools/gen_blowfish_constants.py`).
+
+
+**Fields:**
+
+- `p`
+- `s`
 
 ### `const Poly1305 = struct`
 
@@ -512,9 +665,22 @@ SHA-384 digest into a 48-byte `out` buffer.
 SHA-1 digest into a 20-byte `out` buffer.
 
 
+### `fn hmacSha256Parts(`out, key, first, second`)`
+
+HMAC-SHA256 over the concatenation of two message parts, streamed into
+the inner hash so callers never copy a long salt to append a suffix
+(PBKDF2's `salt || INT32BE(block)` form).
+
+
 ### `fn hmacSha256(`out, key, message`)`
 
 HMAC-SHA256 authentication code into a 32-byte `out` buffer.
+
+
+### `fn hmacSha512Parts(`out, key, first, second`)`
+
+HMAC-SHA512 over the concatenation of two message parts (see
+`hmacSha256Parts`).
 
 
 ### `fn hmacSha512(`out, key, message`)`
@@ -582,6 +748,12 @@ MD5 digest into a 16-byte `out` buffer (legacy/integrity use only).
 The Keccak-f[1600] permutation: 24 rounds of theta, rho+pi, chi, iota.
 
 
+### `fn keccakP1600(`a, first_round, round_count`)`
+
+Keccak-p[1600] permutation with `round_count` rounds starting at
+`first_round` (KangarooTwelve uses rounds 12..24).
+
+
 ### `fn sha3With(`digest_bits, out, input`)`
 
 ### `fn sha3_224(`out, input`)`
@@ -604,6 +776,16 @@ SHA3-384 digest into a 48-byte `out` buffer.
 SHA3-512 digest into a 64-byte `out` buffer.
 
 
+### `fn shake128(`out, input`)`
+
+SHAKE128 extendable output: squeeze `out.len` bytes from `input`.
+
+
+### `fn shake256(`out, input`)`
+
+SHAKE256 extendable output: squeeze `out.len` bytes from `input`.
+
+
 ### `fn blake2bMix(`v, a, b, c, d, x, y`)`
 
 The BLAKE2b `G` mixing function over work-register indices.
@@ -622,6 +804,54 @@ BLAKE2b digest where `out.len` (1..64) is the digest size.
 ### `fn blake2bKeyed(`out, key, input`)`
 
 Keyed BLAKE2b digest where `out.len` (1..64) is the digest size.
+
+
+### `fn blake2sMix(`v, a, b, c, d, x, y`)`
+
+The BLAKE2s `G` mixing function (RFC 7693 §3.2, rotations 16/12/8/7).
+
+
+### `fn blake2sCompress(`h, block, t, last`)`
+
+Compress one 64-byte BLAKE2s block (RFC 7693 Algorithm 1, 10 rounds over
+the shared BLAKE2 sigma schedule).
+
+
+### `fn blake2s(`out, input`)`
+
+BLAKE2s digest where `out.len` (1..32) is the digest size.
+
+
+### `fn blake2sKeyed(`out, key, input`)`
+
+Keyed BLAKE2s digest where `out.len` (1..32) is the digest size.
+
+
+### `fn blake3G(`v, a, b, c, d, x, y`)`
+
+### `fn blake3Compress(`cv, block_words, counter, block_len, flags, out`)`
+
+BLAKE3 compression over one 64-byte block (7 rounds over the permuted
+message schedule), producing all sixteen output words.
+
+
+### `fn blake3BlockWords(`block`)`
+
+### `fn blake3ParentOutput(`left_cv, right_cv, key, flags`)`
+
+### `fn blake3(`out, input`)`
+
+BLAKE3 digest with `out.len` output bytes (extendable output).
+
+
+### `fn blake3Keyed(`out, key, input`)`
+
+Keyed BLAKE3 (32-byte key) with `out.len` output bytes.
+
+
+### `fn blake3DeriveKey(`out, ctx, input`)`
+
+BLAKE3 derive-key mode: `context` is hashed into the key first.
 
 
 ### `fn ctEqMaskU8(`a, b`)`
@@ -753,6 +983,113 @@ PBKDF2 key derivation using HMAC-SHA512 (RFC 2898 / PKCS #5).
 fixed block-index scratch buffer (same limit as `pbkdf2Sha256`).
 
 
+### `fn salsa20_8(`block`)`
+
+Salsa20/8 core (RFC 7914 §8): eight rounds (four double rounds) over the
+sixteen words of one 64-byte block, with the feed-forward addition.
+
+
+### `fn scryptBlockMix(`input, output, r, tmp`)`
+
+scrypt BlockMix (RFC 7914 §4): `input`/`output` are `128 * r` bytes;
+`tmp` holds the running 64-byte block. Output ordering is the even
+blocks followed by the odd blocks.
+
+
+### `fn scryptRomix(`x, v, y, tmp, n, r`)`
+
+scrypt ROMix (RFC 7914 §5) over one `128 * r` block in place; `v` is
+`n` blocks of `128 * r` bytes of history, `y` one scratch block.
+
+
+### `fn scrypt(`out, password, salt, n, r, p, scratch`)`
+
+scrypt password-based key derivation (RFC 7914). `n` must be a power of
+two greater than 1; `r`/`p` follow the RFC bounds. `scratch` is
+caller-owned zero-heap work space and must hold at least
+`128 * r * (p + n + 1) + 64` bytes (`B`, the `V` history array, one
+BlockMix block, and the Salsa block); it is wiped before returning.
+
+
+### `fn argon2Blamka(`a, b`)`
+
+### `fn argon2G(`v, a, b, c, d`)`
+
+### `fn argon2Round(`v`)`
+
+One modified Blake2 round (the Argon2 permutation P) over sixteen words.
+
+
+### `fn argon2Compress(`x, y, out`)`
+
+Argon2 compression G (RFC 9106 §3.2.1): `R = X xor Y`, rows then columns
+of the 8x8 register matrix through P, output `Q xor R`.
+
+
+### `fn argon2Long(`out, input`)`
+
+Blake2b long-output function H' (RFC 9106 §3.2): variable-length output
+by chaining 64-byte Blake2b hashes of 32-byte prefixes.
+
+
+### `fn argon2LoadBlock(`bytes, words`)`
+
+### `fn argon2StoreBlock(`bytes, words`)`
+
+### `fn argon2(`out, password, salt, params, scratch`)`
+
+Argon2 password hashing (RFC 9106, version 0x13) into a caller-owned
+tag buffer. `scratch` holds the memory blocks (`1024` bytes each,
+rounded per the RFC) and is wiped before returning; it must be at
+least `memory_blocks * 1024` bytes for the rounded block count.
+Secret-key and associated-data inputs are empty (the common
+password-hashing form); `salt` should be at least 8 bytes.
+
+
+### `fn blowfishF(`state, x`)`
+
+### `fn blowfishEncryptBlock(`state, lr`)`
+
+### `fn blowfishInitState(``)`
+
+### `fn blowfishNextWord(`stream, nul_terminated, pos`)`
+
+Next 32-bit word from a cyclic byte stream (big-endian), used for both
+key-schedule key bytes and salt words. When `nul_terminated` is set the
+stream is the password plus its trailing NUL byte (bcrypt's key form).
+
+
+### `fn blowfishExpandKey(`state, salt, key_stream, key_nul`)`
+
+EksBlowfish key expansion (Provos-Mazières): XOR the P-array with key
+words, then encrypt the running block (XORing both words with cyclic
+salt words when `salt` is present, per OpenBSD `Blowfish_expandstate`)
+across all P/S entries. `key_stream`/`salt` are byte streams cycled as
+written; `key_nul` appends the trailing NUL byte to password key
+material (the `$2b$` key form).
+
+
+### `fn bcryptBase64Encode(`out, input`)`
+
+### `fn bcryptBase64Value(`c`)`
+
+### `fn bcryptBase64Decode(`out, input, want`)`
+
+### `fn bcryptHash(`out, password, salt, cost`)`
+
+bcrypt password hashing (Provos-Mazières EksBlowfish, `$2b$` format).
+`out` receives the 60-byte encoded string
+`$2b$CC$<22-char salt><31-char hash>`; `salt` is 16 bytes; `cost` is
+the log2 iteration count (4..31). The key stream is the password plus
+a trailing NUL byte, per the OpenBSD construction. Zero heap: the
+cipher state lives in stack storage.
+
+
+### `fn bcryptVerify(`password, encoded`)`
+
+Verify a password against a `$2b$` encoded hash in constant time.
+
+
 ### `fn poly1305(`mac, key, message`)`
 
 Poly1305 authentication tag into a 16-byte `mac` buffer.
@@ -796,6 +1133,26 @@ reduction already documented on `Poly1305`; tag compare on decrypt uses
 RFC 8439 ChaCha20-Poly1305 decrypt + authenticate.
 
 
+### `fn hchacha20(`out, key, nonce16`)`
+
+HChaCha20 subkey derivation (draft-arciszewski-xchacha-03 §2.2): run the
+ChaCha quarter-round network over constants||key||nonce[0..16] without
+the final addition, and emit state words 0-3 and 12-15 as the subkey.
+
+
+### `fn xchacha20Poly1305Encrypt(`ciphertext, tag, key, nonce, aad, plaintext`)`
+
+XChaCha20-Poly1305 (draft-arciszewski-xchacha-03): HChaCha20 derives a
+subkey from the 32-byte key and the first 16 nonce bytes; the remaining
+8 nonce bytes form a 12-byte ChaCha20-Poly1305 nonce with a zero prefix.
+`key` is 32 bytes, `nonce` is 24 bytes, `tag` is 16 bytes.
+
+
+### `fn xchacha20Poly1305Decrypt(`plaintext, key, nonce, aad, ciphertext, tag`)`
+
+XChaCha20-Poly1305 decrypt + authenticate (see `xchacha20Poly1305Encrypt`).
+
+
 ### `fn secureZero(`bytes`)`
 
 Overwrite `bytes` with zeros through seq_cst atomic stores plus a fence so
@@ -819,10 +1176,20 @@ nonempty seed material), runs the 0x00 and 0x01 halves. When false
 
 ### `fn hmacDrbgUpdateHalf(`rng, data, sep`)`
 
+## Enums
+
+### `const Argon2Mode = enum`
+
+- `.d`
+- `.i`
+- `.id`
+
 ## Submodules
 
 - [`std.crypto.curve25519`](/docs/api/generated/std/crypto/curve25519)
+- [`std.crypto.ecdsa`](/docs/api/generated/std/crypto/ecdsa)
 - [`std.crypto.hash`](/docs/api/generated/std/crypto/hash)
 - [`std.crypto.random`](/docs/api/generated/std/crypto/random)
 - [`std.crypto.uuid`](/docs/api/generated/std/crypto/uuid)
+- [`std.crypto.x509`](/docs/api/generated/std/crypto/x509)
 

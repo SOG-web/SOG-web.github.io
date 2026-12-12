@@ -36,7 +36,8 @@ authentication, encryption, signatures, session tokens.</p>
 <span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">const</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> uuid = @</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">import</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(</span><span style="--shiki-light:#3F7A2C;--shiki-dark:#9FD48A">&quot;std.crypto.uuid&quot;</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">);</span></span></code></pre>
 <p>The other leaves are <code>std.crypto.random</code> (a fast, seedable, <strong>non-cryptographic</strong>
 generator), <code>std.crypto.hash</code> (compatibility aliases for the non-cryptographic
-hashes), and <code>std.crypto.curve25519</code>.</p>
+hashes), <code>std.crypto.curve25519</code>, <code>std.crypto.ecdsa</code> (ECDSA P-256 sign/verify),
+and <code>std.crypto.x509</code> (PEM/DER/X.509 certificate parsing and chain checks).</p>
 <h2 id="a-first-example"><a class="blume-heading-anchor" href="#a-first-example">A first example</a></h2>
 <p>This program computes a SHA-256 digest and an HMAC, draws operating-system
 entropy, and compares two buffers in constant time. It exits with <code>0</code>.</p>
@@ -78,9 +79,33 @@ anyone can verify but only the key holder can produce.</p>
 <tbody>
 <tr>
 <td>Hashing</td>
-<td><code>sha256</code>, <code>sha384</code>, <code>sha512</code>, <code>sha1</code>, <code>md5</code>, <code>sha3_256</code>, <code>blake2b</code>, …: <code>(out, input)</code></td>
+<td><code>sha256</code>, <code>sha384</code>, <code>sha512</code>, <code>sha1</code>, <code>md5</code>, <code>sha3_256</code>, <code>blake2b</code>, <code>blake2s</code>, <code>blake3</code>, …: <code>(out, input)</code></td>
 <td><code>CryptoError</code></td>
 <td>no; you supply <code>out</code></td>
+</tr>
+<tr>
+<td>XOF</td>
+<td><code>shake128</code>, <code>shake256</code>: <code>(out, input)</code> with any output length; streaming <code>Shake</code></td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Password hashing</td>
+<td><code>argon2</code> (Argon2d/i/id), <code>scrypt</code>, <code>bcryptHash</code>/<code>bcryptVerify</code></td>
+<td><code>CryptoError</code></td>
+<td>no; you supply scratch workspace</td>
+</tr>
+<tr>
+<td>Signatures (ECDSA)</td>
+<td><code>std.crypto.ecdsa</code>: <code>ecdsaP256PublicKey</code>, <code>ecdsaP256Sign</code> (RFC 6979), <code>ecdsaP256Verify</code>, DER encode/decode</td>
+<td><code>InvalidKey</code> on bad keys</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Certificates</td>
+<td><code>std.crypto.x509</code>: <code>pemDecode</code>, <code>parseCertificate</code>, <code>certSignedBy</code>, <code>certValidAt</code>, SAN iteration</td>
+<td><code>X509Error</code></td>
+<td>no; fields borrow your DER buffer</td>
 </tr>
 <tr>
 <td>Streaming hashing</td>
@@ -102,7 +127,7 @@ anyone can verify but only the key holder can produce.</p>
 </tr>
 <tr>
 <td>Authenticated encryption</td>
-<td><code>chacha20Poly1305Encrypt</code>/<code>Decrypt</code>, <code>aesGcmEncrypt</code>/<code>Decrypt</code></td>
+<td><code>chacha20Poly1305Encrypt</code>/<code>Decrypt</code>, <code>xchacha20Poly1305Encrypt</code>/<code>Decrypt</code>, <code>aesGcmEncrypt</code>/<code>Decrypt</code></td>
 <td><code>AuthFailed</code> on tamper</td>
 <td>no</td>
 </tr>
@@ -221,6 +246,11 @@ seeded generator. <code>format</code> writes the 36-character form into your buf
 <span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">    if</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5"> (!uuid.</span><span style="--shiki-light:#0E6B73;--shiki-dark:#6FD6D0">eql</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">(&amp;id, &amp;again)) </span><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">return</span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518"> 6</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">;</span></span>
 <span class="line"><span style="--shiki-light:#6A1BC9;--shiki-dark:#C49BFF">    return</span><span style="--shiki-light:#A1620A;--shiki-dark:#F5C518"> 0</span><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">;</span></span>
 <span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">}</span></span></code></pre>
+<p>For password storage, use a memory-hard hash (<code>argon2</code> with mode <code>.id</code>, or
+<code>scrypt</code>/<code>bcryptHash</code>) with a fresh random salt from <code>fill</code>, and verify with a
+constant-time comparison (<code>bcryptVerify</code> already does). Unlike the fixed-size
+hashes above, <code>scrypt</code> and <code>argon2</code> take a caller-owned <code>scratch</code> buffer sized
+for the cost parameters; nothing here allocates it for you.</p>
 <p>For a long stream of secure random bytes, use <code>CryptoRandom</code> (an HMAC-DRBG seeded
 from the operating system, and reseeded from it regularly). Do not copy a
 <code>CryptoRandom</code> after seeding, because the copy produces the same stream, and do not

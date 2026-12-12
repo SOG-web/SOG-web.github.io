@@ -269,9 +269,11 @@
 - [std.console](https://sog-web.github.io/docs/api/generated/std/console): Generated API reference for std.console.
 - [std.crypto](https://sog-web.github.io/docs/api/generated/std/crypto): Generated API reference for std.crypto.
 - [std.crypto.curve25519](https://sog-web.github.io/docs/api/generated/std/crypto/curve25519): Generated API reference for std.crypto.curve25519.
+- [std.crypto.ecdsa](https://sog-web.github.io/docs/api/generated/std/crypto/ecdsa): Generated API reference for std.crypto.ecdsa.
 - [std.crypto.hash](https://sog-web.github.io/docs/api/generated/std/crypto/hash): Generated API reference for std.crypto.hash.
 - [std.crypto.random](https://sog-web.github.io/docs/api/generated/std/crypto/random): Generated API reference for std.crypto.random.
 - [std.crypto.uuid](https://sog-web.github.io/docs/api/generated/std/crypto/uuid): Generated API reference for std.crypto.uuid.
+- [std.crypto.x509](https://sog-web.github.io/docs/api/generated/std/crypto/x509): Generated API reference for std.crypto.x509.
 - [std.debug](https://sog-web.github.io/docs/api/generated/std/debug): Generated API reference for std.debug.
 - [std.debug_dwarf](https://sog-web.github.io/docs/api/generated/std/debug_dwarf): Generated API reference for std.debug_dwarf.
 - [std.encoding](https://sog-web.github.io/docs/api/generated/std/encoding): Generated API reference for std.encoding.
