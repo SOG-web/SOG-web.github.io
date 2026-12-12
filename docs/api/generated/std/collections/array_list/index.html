@@ -84,20 +84,6 @@ in which case stored resources are dropped by <code>clear</code>/<code>deinit</c
 <p><strong>Methods:</strong></p>
 <ul>
 <li>
-<p><code>fn claimElem(...)</code></p>
-<p>Element addresses are manufactured as <code>raw *T</code> (the backing store is
-a <code>[*]T</code>, and the offset arithmetic is done on the address). Raw
-never silently becomes checked, so a manufactured address that is
-handed back as a checked pointer goes through this claim — the
-OLA-932 shape. The adoption is true by construction: the list owns
-the allocation, and every caller of these accessors has already
-range-checked <code>index</code> against <code>self.length</code>.</p>
-</li>
-<li>
-<p><code>fn claimConstElem(...)</code></p>
-<p>Const counterpart of <code>claimElem</code>.</p>
-</li>
-<li>
 <p><code>fn new(...)</code></p>
 <p>Create an empty list using <code>allocator</code> for backing storage.</p>
 </li>
@@ -150,6 +136,9 @@ caller (not dropped here).</p>
 <li>
 <p><code>fn getPtr(...)</code></p>
 <p>Borrow a stored element without copying it. Use this for resource values.</p>
+<p>The view is place-derived (<code>&amp;self.items[index]</code>, no
+manufactured address), so its provenance is an element view
+of the list: holding it across <code>append</code> is A3037.</p>
 </li>
 <li>
 <p><code>fn getPtrMut(...)</code></p>

@@ -79,14 +79,6 @@ transfers ownership of a resource value.
 - `fn setState(...)`
 - `fn indexAt(...)`
 - `fn setIndex(...)`
-- `fn claimEntry(...)`
-
-  Adopt a manufactured entry address as a checked pointer. The address
-  is `entries + index * @sizeOf(Entry(V))` over one `rawAlloc` block
-  the map owns, so the adoption is true by construction; raw never
-  silently becomes checked, hence the claim.
-
-- `fn claimEntryMut(...)`
 - `fn entryPtrAt(...)`
 - `fn entryMutAt(...)`
 - `fn findSlot(...)`
@@ -137,6 +129,10 @@ transfers ownership of a resource value.
 
   Borrow the value stored for `key`, if any.
 
+  Place-derived (`&self.entries[index].value`) so the view is
+  an element view of the map: holding it across a reallocating
+  `put` is A3037.
+
 - `fn contains(...)`
 - `fn removeEntrySwap(...)`
 - `fn removeEntryOrdered(...)`
@@ -185,7 +181,6 @@ Insertion-order iterator over an `ArrayHashMap`; yields `*const Entry(V)`.
 
 **Methods:**
 
-- `fn claimEntry(...)`
 - `fn next(...)`
 
 ## Enums

@@ -72,16 +72,6 @@ transfers ownership of a resource value.</p>
 <p><code>fn setIndex(...)</code></p>
 </li>
 <li>
-<p><code>fn claimEntry(...)</code></p>
-<p>Adopt a manufactured entry address as a checked pointer. The address
-is <code>entries + index * @sizeOf(Entry(V))</code> over one <code>rawAlloc</code> block
-the map owns, so the adoption is true by construction; raw never
-silently becomes checked, hence the claim.</p>
-</li>
-<li>
-<p><code>fn claimEntryMut(...)</code></p>
-</li>
-<li>
 <p><code>fn entryPtrAt(...)</code></p>
 </li>
 <li>
@@ -137,6 +127,9 @@ value, so it works for any <code>V</code>.</p>
 <li>
 <p><code>fn getPtr(...)</code></p>
 <p>Borrow the value stored for <code>key</code>, if any.</p>
+<p>Place-derived (<code>&amp;self.entries[index].value</code>) so the view is
+an element view of the map: holding it across a reallocating
+<code>put</code> is A3037.</p>
 </li>
 <li>
 <p><code>fn contains(...)</code></p>
@@ -189,7 +182,6 @@ pointers, so resource values are never copied.</p>
 </ul>
 <p><strong>Methods:</strong></p>
 <ul>
-<li><code>fn claimEntry(...)</code></li>
 <li><code>fn next(...)</code></li>
 </ul>
 <h2 id="enums"><a class="blume-heading-anchor" href="#enums">Enums</a></h2>

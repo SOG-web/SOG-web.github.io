@@ -37,19 +37,6 @@ buffer.</p>
 <p><strong>Methods:</strong></p>
 <ul>
 <li>
-<p><code>fn claimSlot(...)</code></p>
-<p>Slot addresses are manufactured as <code>raw *T</code> (the backing store is a
-<code>[*]T</code> and the ring index is folded into the offset). Raw never
-silently becomes checked, so a manufactured address handed back as a
-checked pointer goes through this claim — the OLA-932 shape. The
-adoption is true by construction: the buffer owns the ring, and both
-accessors have already checked <code>self.count != 0</code>.</p>
-</li>
-<li>
-<p><code>fn claimConstSlot(...)</code></p>
-<p>Const counterpart of <code>claimSlot</code>.</p>
-</li>
-<li>
 <p><code>fn init(...)</code></p>
 <p>Create a ring buffer holding at most <code>capacity</code> elements, allocating the
 backing store from <code>allocator</code> (borrowed; must outlive the buffer).

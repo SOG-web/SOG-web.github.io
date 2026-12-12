@@ -193,14 +193,6 @@ cursor stops at the end of the input.
 
 ### `fn emptySlice(``)`
 
-### `fn claimValue(`pointer`)`
-
-Claim the element pointers this module manufactures by address arithmetic
-into its own owned buffers, so callers can use them as ordinary borrows.
-
-
-### `fn claimPair(`pointer`)`
-
 ### `fn valuePtr(`items, index`)`
 
 ### `fn pairPtr(`entries, index`)`

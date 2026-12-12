@@ -85,8 +85,6 @@ Open-addressing hash map with owned byte-string keys.
 
 **Methods:**
 
-- `fn claimPtr(...)`
-- `fn claimConstPtr(...)`
 - `fn new(...)`
 
   Create an empty map using `allocator` for backing storage.
@@ -262,7 +260,6 @@ Slot-order iterator over the stored keys of a `HashMapKV`; yields `*K`.
 
 **Methods:**
 
-- `fn claimPtrK(...)`
 - `fn stateAt(...)`
 - `fn next(...)`
 
@@ -280,7 +277,6 @@ Slot-order iterator over the stored values of a `HashMapKV`; yields `*V`.
 
 **Methods:**
 
-- `fn claimPtr(...)`
 - `fn stateAt(...)`
 - `fn next(...)`
 
@@ -309,9 +305,6 @@ the substitute for integers, bools, and packed structs without padding.
 
 **Methods:**
 
-- `fn claimPtrK(...)`
-- `fn claimPtr(...)`
-- `fn claimConstPtr(...)`
 - `fn new(...)`
 - `fn len(...)`
 - `fn isEmpty(...)`

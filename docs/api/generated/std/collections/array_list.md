@@ -111,20 +111,6 @@ in which case stored resources are dropped by `clear`/`deinit`.
 
 **Methods:**
 
-- `fn claimElem(...)`
-
-  Element addresses are manufactured as `raw *T` (the backing store is
-  a `[*]T`, and the offset arithmetic is done on the address). Raw
-  never silently becomes checked, so a manufactured address that is
-  handed back as a checked pointer goes through this claim — the
-  OLA-932 shape. The adoption is true by construction: the list owns
-  the allocation, and every caller of these accessors has already
-  range-checked `index` against `self.length`.
-
-- `fn claimConstElem(...)`
-
-  Const counterpart of `claimElem`.
-
 - `fn new(...)`
 
   Create an empty list using `allocator` for backing storage.
@@ -180,6 +166,10 @@ in which case stored resources are dropped by `clear`/`deinit`.
 - `fn getPtr(...)`
 
   Borrow a stored element without copying it. Use this for resource values.
+
+  The view is place-derived (`&self.items[index]`, no
+  manufactured address), so its provenance is an element view
+  of the list: holding it across `append` is A3037.
 
 - `fn getPtrMut(...)`
 

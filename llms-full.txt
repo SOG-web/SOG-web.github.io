@@ -15827,14 +15827,6 @@ transfers ownership of a resource value.
 - `fn setState(...)`
 - `fn indexAt(...)`
 - `fn setIndex(...)`
-- `fn claimEntry(...)`
-
-  Adopt a manufactured entry address as a checked pointer. The address
-  is `entries + index * @sizeOf(Entry(V))` over one `rawAlloc` block
-  the map owns, so the adoption is true by construction; raw never
-  silently becomes checked, hence the claim.
-
-- `fn claimEntryMut(...)`
 - `fn entryPtrAt(...)`
 - `fn entryMutAt(...)`
 - `fn findSlot(...)`
@@ -15885,6 +15877,10 @@ transfers ownership of a resource value.
 
   Borrow the value stored for `key`, if any.
 
+  Place-derived (`&self.entries[index].value`) so the view is
+  an element view of the map: holding it across a reallocating
+  `put` is A3037.
+
 - `fn contains(...)`
 - `fn removeEntrySwap(...)`
 - `fn removeEntryOrdered(...)`
@@ -15933,7 +15929,6 @@ Insertion-order iterator over an `ArrayHashMap`; yields `*const Entry(V)`.
 
 **Methods:**
 
-- `fn claimEntry(...)`
 - `fn next(...)`
 
 ## Enums
@@ -16055,20 +16050,6 @@ in which case stored resources are dropped by `clear`/`deinit`.
 
 **Methods:**
 
-- `fn claimElem(...)`
-
-  Element addresses are manufactured as `raw *T` (the backing store is
-  a `[*]T`, and the offset arithmetic is done on the address). Raw
-  never silently becomes checked, so a manufactured address that is
-  handed back as a checked pointer goes through this claim — the
-  OLA-932 shape. The adoption is true by construction: the list owns
-  the allocation, and every caller of these accessors has already
-  range-checked `index` against `self.length`.
-
-- `fn claimConstElem(...)`
-
-  Const counterpart of `claimElem`.
-
 - `fn new(...)`
 
   Create an empty list using `allocator` for backing storage.
@@ -16124,6 +16105,10 @@ in which case stored resources are dropped by `clear`/`deinit`.
 - `fn getPtr(...)`
 
   Borrow a stored element without copying it. Use this for resource values.
+
+  The view is place-derived (`&self.items[index]`, no
+  manufactured address), so its provenance is an element view
+  of the list: holding it across `append` is A3037.
 
 - `fn getPtrMut(...)`
 
@@ -17120,20 +17105,6 @@ Provides O(1) push and pop at both ends.
 
 **Methods:**
 
-- `fn claimSlot(...)`
-
-  Slot addresses are manufactured as `raw *T` (the backing store is a
-  `[*]T` and the ring index is folded into the offset). Raw never
-  silently becomes checked, so a manufactured address handed back as a
-  checked pointer goes through this claim — the OLA-932 shape. The
-  adoption is true by construction: the deque owns the ring, and each
-  accessor has already range-checked against `self.length` /
-  `self.count`.
-
-- `fn claimConstSlot(...)`
-
-  Const counterpart of `claimSlot`.
-
 - `fn new(...)`
 
   Create an empty deque that will allocate from `allocator` (borrowed; must
@@ -17422,8 +17393,6 @@ Open-addressing hash map with owned byte-string keys.
 
 **Methods:**
 
-- `fn claimPtr(...)`
-- `fn claimConstPtr(...)`
 - `fn new(...)`
 
   Create an empty map using `allocator` for backing storage.
@@ -17599,7 +17568,6 @@ Slot-order iterator over the stored keys of a `HashMapKV`; yields `*K`.
 
 **Methods:**
 
-- `fn claimPtrK(...)`
 - `fn stateAt(...)`
 - `fn next(...)`
 
@@ -17617,7 +17585,6 @@ Slot-order iterator over the stored values of a `HashMapKV`; yields `*V`.
 
 **Methods:**
 
-- `fn claimPtr(...)`
 - `fn stateAt(...)`
 - `fn next(...)`
 
@@ -17646,9 +17613,6 @@ the substitute for integers, bools, and packed structs without padding.
 
 **Methods:**
 
-- `fn claimPtrK(...)`
-- `fn claimPtr(...)`
-- `fn claimConstPtr(...)`
 - `fn new(...)`
 - `fn len(...)`
 - `fn isEmpty(...)`
@@ -19272,19 +19236,6 @@ Fixed-capacity circular FIFO ring buffer.
 - `allocator`
 
 **Methods:**
-
-- `fn claimSlot(...)`
-
-  Slot addresses are manufactured as `raw *T` (the backing store is a
-  `[*]T` and the ring index is folded into the offset). Raw never
-  silently becomes checked, so a manufactured address handed back as a
-  checked pointer goes through this claim — the OLA-932 shape. The
-  adoption is true by construction: the buffer owns the ring, and both
-  accessors have already checked `self.count != 0`.
-
-- `fn claimConstSlot(...)`
-
-  Const counterpart of `claimSlot`.
 
 - `fn init(...)`
 
@@ -23234,14 +23185,6 @@ cursor stops at the end of the input.
 ### `fn emptyPairs(``)`
 
 ### `fn emptySlice(``)`
-
-### `fn claimValue(`pointer`)`
-
-Claim the element pointers this module manufactures by address arithmetic
-into its own owned buffers, so callers can use them as ordinary borrows.
-
-
-### `fn claimPair(`pointer`)`
 
 ### `fn valuePtr(`items, index`)`
 

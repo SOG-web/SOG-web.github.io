@@ -56,20 +56,6 @@ Provides O(1) push and pop at both ends.
 
 **Methods:**
 
-- `fn claimSlot(...)`
-
-  Slot addresses are manufactured as `raw *T` (the backing store is a
-  `[*]T` and the ring index is folded into the offset). Raw never
-  silently becomes checked, so a manufactured address handed back as a
-  checked pointer goes through this claim — the OLA-932 shape. The
-  adoption is true by construction: the deque owns the ring, and each
-  accessor has already range-checked against `self.length` /
-  `self.count`.
-
-- `fn claimConstSlot(...)`
-
-  Const counterpart of `claimSlot`.
-
 - `fn new(...)`
 
   Create an empty deque that will allocate from `allocator` (borrowed; must

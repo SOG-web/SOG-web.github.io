@@ -56,19 +56,6 @@ Fixed-capacity circular FIFO ring buffer.
 
 **Methods:**
 
-- `fn claimSlot(...)`
-
-  Slot addresses are manufactured as `raw *T` (the backing store is a
-  `[*]T` and the ring index is folded into the offset). Raw never
-  silently becomes checked, so a manufactured address handed back as a
-  checked pointer goes through this claim — the OLA-932 shape. The
-  adoption is true by construction: the buffer owns the ring, and both
-  accessors have already checked `self.count != 0`.
-
-- `fn claimConstSlot(...)`
-
-  Const counterpart of `claimSlot`.
-
 - `fn init(...)`
 
   Create a ring buffer holding at most `capacity` elements, allocating the
