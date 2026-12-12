@@ -287,10 +287,15 @@ and strings, numbers, enums, optionals, and structs all print. See
 </table></div>
 <p><code>std.time.Instant</code> is monotonic and fit for deadlines. <code>DateTime</code> is UTC wall time for
 display and storage. <code>OffsetDateTime</code> carries a fixed offset, and RFC 3339 and
-strftime-style patterns parse and format with offsets. There is no IANA timezone database,
-so an offset is a snapshot, not a zone. For servers, <code>std.os.poller</code> waits on many
+strftime-style patterns parse and format with offsets. <code>std.time.tzdata</code> adds real
+zones: it parses TZif files (system zoneinfo via <code>load</code>, or <code>parse</code> over bytes),
+resolves DST transitions, and evaluates the POSIX footer rule past the last recorded
+transition. <code>std.time.ratelimit.RateLimiter</code> is a token bucket over an injectable
+<code>Clock</code> for throttling retries and outbound calls. For servers, <code>std.os.poller</code> waits on many
 sockets at once, and <code>std.net.socket</code> has non-blocking <code>tryAccept</code>, <code>readSome</code>, and
-<code>writeSome</code>.</p>
+<code>writeSome</code>. The HTTP client can reuse keep-alive sockets through
+<code>std.net.http.ConnectionPool</code> (<code>requestPooled</code>), and <code>std.net.multipart</code> /
+<code>std.net.sse</code> cover form uploads and server-sent events.</p>
 <h2 id="encodings"><a class="blume-heading-anchor" href="#encodings">Encodings</a></h2>
 <p>Each encoding is an independent module with no catch-all facade.</p>
 <div class="blume-table-scroll" tabindex="0"><table>

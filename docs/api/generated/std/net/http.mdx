@@ -332,6 +332,50 @@ read, and write use `Client.timeout`, wired through the socket options.
   the caller's reused buffers.
 
 
+### `const ConnectionPool = struct`
+
+A small pool of idle keep-alive `Connection`s keyed by origin
+(host + port), reusing sockets across requests to the same origin
+instead of dialing per request. Plain `http://` origins only
+(`Connection.open` is plain-only; HTTPS/proxy dials still go
+through `acquire`'s open path and fail `UnsupportedScheme` there —
+use `request`/`requestFull` for those). Idle connections whose
+peer closed meanwhile are pruned on `acquire`. There is no idle
+timeout eviction: `max_idle` bounds the pool, and `deinit` closes
+everything.
+
+
+**Fields:**
+
+- `idle`
+- `max_idle`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Creates an empty pool. `max_idle == 0` selects the default (16).
+
+- `fn deinit(...)`
+
+  Closes every idle connection and frees pool storage.
+
+- `fn idleCount(...)`
+
+  Number of idle connections currently pooled.
+
+- `fn acquire(...)`
+
+  Returns a reusable connection for `url_text`'s origin (host +
+  port), opening a new one when none is idle. Non-reusable idle
+  entries are pruned as a side effect.
+
+- `fn release(...)`
+
+  Returns `conn` to the pool when it is still reusable and the
+  pool is below `max_idle`; otherwise closes it.
+
+
 ### `const ConnReader = struct`
 
 Streaming body reader over a live connection: consumes the bytes already
@@ -577,6 +621,14 @@ a head that does not fit is an error.
 Write a fixed HTTP/1.1 response on an accepted stream (route-less server case).
 
 
+### `fn writeResponseOn(`stream, status, content_type, body, keep_alive`)`
+
+Like `writeResponse`, with an explicit connection disposition:
+`keep_alive=false` sends `Connection: close`; `true` sends
+`Connection: keep-alive` so the client may reuse the stream for the
+next request (the pair a pooled exchange needs).
+
+
 ### `fn readRequest(`stream, buffer`)`
 
 Drain one HTTP request's headers from `stream` into `buffer`.
@@ -679,6 +731,15 @@ caller-owned body and head storage.
 
 Copy `src` into `buf` at `used` and return the staged view, or null when
 the chain buffer is full.
+
+
+### `fn requestPooled(`pool, client, method, url_text, content_type, body, body_out, header_buf`)`
+
+One pooled exchange: acquire a connection for `url_text`'s origin,
+send one request, return the connection to the pool, and report
+status/body/headers. Single exchange only (no redirect following —
+use `requestFull` for redirect chains). `headers` entries borrow
+`header_buf` as in `requestFull`.
 
 
 ### `fn readSomeResult(`stream, dest`)`

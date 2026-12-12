@@ -36118,9 +36118,11 @@ per task. Values are closed explicitly (they are not drop-managed).
 - [`std.net.http2`](/docs/api/generated/std/net/http2)
 - [`std.net.ip`](/docs/api/generated/std/net/ip)
 - [`std.net.jsonrpc`](/docs/api/generated/std/net/jsonrpc)
+- [`std.net.multipart`](/docs/api/generated/std/net/multipart)
 - [`std.net.smtp`](/docs/api/generated/std/net/smtp)
 - [`std.net.socket`](/docs/api/generated/std/net/socket)
 - [`std.net.socks`](/docs/api/generated/std/net/socks)
+- [`std.net.sse`](/docs/api/generated/std/net/sse)
 - [`std.net.tls`](/docs/api/generated/std/net/tls)
 - [`std.net.url`](/docs/api/generated/std/net/url)
 - [`std.net.websocket`](/docs/api/generated/std/net/websocket)
@@ -37154,6 +37156,50 @@ read, and write use `Client.timeout`, wired through the socket options.
   the caller's reused buffers.
 
 
+### `const ConnectionPool = struct`
+
+A small pool of idle keep-alive `Connection`s keyed by origin
+(host + port), reusing sockets across requests to the same origin
+instead of dialing per request. Plain `http://` origins only
+(`Connection.open` is plain-only; HTTPS/proxy dials still go
+through `acquire`'s open path and fail `UnsupportedScheme` there —
+use `request`/`requestFull` for those). Idle connections whose
+peer closed meanwhile are pruned on `acquire`. There is no idle
+timeout eviction: `max_idle` bounds the pool, and `deinit` closes
+everything.
+
+
+**Fields:**
+
+- `idle`
+- `max_idle`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Creates an empty pool. `max_idle == 0` selects the default (16).
+
+- `fn deinit(...)`
+
+  Closes every idle connection and frees pool storage.
+
+- `fn idleCount(...)`
+
+  Number of idle connections currently pooled.
+
+- `fn acquire(...)`
+
+  Returns a reusable connection for `url_text`'s origin (host +
+  port), opening a new one when none is idle. Non-reusable idle
+  entries are pruned as a side effect.
+
+- `fn release(...)`
+
+  Returns `conn` to the pool when it is still reusable and the
+  pool is below `max_idle`; otherwise closes it.
+
+
 ### `const ConnReader = struct`
 
 Streaming body reader over a live connection: consumes the bytes already
@@ -37399,6 +37445,14 @@ a head that does not fit is an error.
 Write a fixed HTTP/1.1 response on an accepted stream (route-less server case).
 
 
+### `fn writeResponseOn(`stream, status, content_type, body, keep_alive`)`
+
+Like `writeResponse`, with an explicit connection disposition:
+`keep_alive=false` sends `Connection: close`; `true` sends
+`Connection: keep-alive` so the client may reuse the stream for the
+next request (the pair a pooled exchange needs).
+
+
 ### `fn readRequest(`stream, buffer`)`
 
 Drain one HTTP request's headers from `stream` into `buffer`.
@@ -37501,6 +37555,15 @@ caller-owned body and head storage.
 
 Copy `src` into `buf` at `used` and return the staged view, or null when
 the chain buffer is full.
+
+
+### `fn requestPooled(`pool, client, method, url_text, content_type, body, body_out, header_buf`)`
+
+One pooled exchange: acquire a connection for `url_text`'s origin,
+send one request, return the connection to the pool, and report
+status/body/headers. Single exchange only (no redirect following —
+use `requestFull` for redirect chains). `headers` entries borrow
+`header_buf` as in `requestFull`.
 
 
 ### `fn readSomeResult(`stream, dest`)`
@@ -38685,6 +38748,148 @@ One registered method handler. Public because `Server` exposes its fields.
 
 ---
 
+# std.net.multipart
+Source: https://sog-web.github.io/docs/api/generated/std/net/multipart
+
+# API Reference: `std.net.multipart`
+
+Source: `net/multipart.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+`multipart/form-data` parsing and building (RFC 7578, RFC 2046 §5.1).
+
+The parser borrows the caller's body buffer: every `Part` slice
+(`name`, `filename`, `content_type`, `body`, `headers`) points into
+it and stays valid while the body lives. The builder renders into a
+caller-supplied buffer. No allocation anywhere.
+
+---
+
+## Structs
+
+### `const Part = struct`
+
+One body part. All slices borrow the parsed body buffer.
+
+
+**Fields:**
+
+- `headers`
+- `name`
+- `filename`
+- `content_type`
+- `body`
+
+### `const Delim = struct`
+
+**Fields:**
+
+- `start`
+- `after_line`
+- `closing`
+- `crlf_before`
+
+### `const Iterator = struct`
+
+Sequential part iterator over one multipart body.
+
+
+**Fields:**
+
+- `body`
+- `boundary`
+- `pos`
+- `done`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Starts iteration. The boundary must be non-empty (<= 70 chars);
+  bodies are scanned lazily by `next`.
+
+- `fn next(...)`
+
+  The next part, or `null` at the closing delimiter / end of input.
+  `error.Malformed` on a truncated part (headers never terminated,
+  or no closing delimiter before EOF after at least one part).
+
+- `fn scanDelimiter(...)`
+
+  Finds the next `--boundary` delimiter line at or after `from`.
+  A delimiter must start a line: either at offset 0 (first
+  delimiter may omit the leading CRLF) or right after a CRLF
+  (which belongs to the delimiter, not the preceding part body).
+
+
+### `const OutPart = struct`
+
+One part to emit with `buildInto`.
+
+
+**Fields:**
+
+- `name`
+- `filename`
+- `content_type`
+- `body`
+
+## Functions
+
+### `fn boundaryFromContentType(`content_type`)`
+
+Extracts the `boundary` parameter from a `Content-Type` header value
+(`multipart/form-data; boundary=...`, quoted or token form). Returns
+`null` when absent or empty, and for boundaries outside the RFC 2046
+length limit (1..70 chars).
+
+
+### `fn indexOfByteFrom(`haystack, needle, from`)`
+
+### `fn indexOfByte(`haystack, needle`)`
+
+### `fn eqlIgnoreCaseAscii(`a, b`)`
+
+### `fn headerValue(`headers, wanted`)`
+
+Splits a header block into the returned params. `headers` is the raw
+block; lookup is case-insensitive over header names.
+
+
+### `fn findCrlf(`haystack, from`)`
+
+### `fn findParamSep(`text, from`)`
+
+Next `;` outside a quoted string at or after `from`.
+
+
+### `fn dispositionParam(`disposition, wanted`)`
+
+Extracts a `Content-Disposition` parameter (`name`/`filename`).
+Handles quoted (with `\"`/`\\` escapes) and token forms.
+
+
+### `fn findHeaderEnd(`body, from`)`
+
+### `fn appendBytes(`dest, pos, bytes`)`
+
+### `fn contentTypeHeader(`dest, boundary`)`
+
+Renders the `Content-Type` header value for `boundary` into `dest`
+(`multipart/form-data; boundary=...`). Returns bytes written.
+
+
+### `fn buildInto(`dest, boundary, parts`)`
+
+Renders a complete multipart body for `boundary` and `parts` into
+`dest`. Returns bytes written, or `null` when `dest` is too small
+or a boundary is invalid (empty or > 70 chars).
+
+---
+
 # std.net.smtp
 Source: https://sog-web.github.io/docs/api/generated/std/net/smtp
 
@@ -39427,6 +39632,114 @@ Dial a typed socket address through the proxy.
 
 ---
 
+# std.net.sse
+Source: https://sog-web.github.io/docs/api/generated/std/net/sse
+
+# API Reference: `std.net.sse`
+
+Source: `net/sse.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+Server-Sent Events (`text/event-stream`) formatting and parsing
+(WHATWG HTML Standard, server-sent events section).
+
+`formatEvent` renders one event into a caller buffer.
+`Parser` consumes a complete received stream (or any prefix of it)
+into caller-owned event/data buffers: event `data` lines are joined
+with `\n` into the data buffer, comments (`:` lines) and unknown
+fields are ignored, `retry` is parsed when numeric, and `id`
+persists across events (`lastEventId` semantics). No allocation.
+
+---
+
+## Structs
+
+### `const Event = struct`
+
+One dispatched event. `data` borrows the parser's data buffer.
+
+
+**Fields:**
+
+- `event`
+- `id`
+- `data`
+- `retry_ms`
+
+### `const Parser = struct`
+
+Incremental SSE parser over a complete (or prefix) stream.
+
+Feed the whole received buffer with `parse`, which fills
+`events_out` and copies joined `data:` payloads into `data_buf`.
+Returns the number of dispatched events. Incomplete trailing lines
+are ignored (call again with more input once the rest arrives);
+state that must survive across calls (current event buffers) lives
+in the parser slices, so re-feeding requires re-feeding from the
+last event boundary — the common case is one-shot parsing of a
+buffered response body.
+
+
+**Fields:**
+
+- `data_buf`
+- `data_pos`
+- `data_start`
+- `has_data`
+- `event_buf`
+- `event_pos`
+- `event_start`
+- `has_event`
+- `id_buf`
+- `id_pos`
+- `id_start`
+- `has_id`
+- `retry_ms`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Creates a parser writing joined data payloads into `data_buf`
+  and event-name/id bytes into `event_buf`/`id_buf`. Buffers are
+  append-only across `parse` calls: dispatched events slice their
+  own segment, so earlier events are never overwritten. Size them
+  for the whole stream.
+
+- `fn parse(...)`
+
+  Parses `input`, dispatching into `events_out`. Returns the event
+  count, or `null` when `events_out` or a scratch buffer is too small.
+
+- `fn dispatch(...)`
+
+## Functions
+
+### `fn indexOfByte(`haystack, needle`)`
+
+### `fn appendBytes(`dest, pos, bytes`)`
+
+### `fn formatEvent(`dest, event`)`
+
+Renders `event` into `dest` per the wire format: optional `id:` and
+`event:` lines, one `data:` line per line of `data` (split on `\n`),
+optional `retry:` line, then the blank dispatch line. Returns bytes
+written, or `null` when `dest` is too small.
+
+
+### `fn findLineEnd(`input, from`)`
+
+### `fn stripCr(`line`)`
+
+### `fn stripOneSpace(`value`)`
+
+### `fn parseU64(`text`)`
+
+---
+
 # std.net.tls
 Source: https://sog-web.github.io/docs/api/generated/std/net/tls
 
@@ -39760,6 +40073,34 @@ trips, per-component percent encode/decode (`Component`), a parsed
   Reassemble into `dest`, preserving which components were present.
 
 - `fn formatAlloc(...)`
+- `fn withScheme(...)`
+
+  Copy of this URL with the scheme replaced.
+
+- `fn withHost(...)`
+
+  Copy of this URL with the host replaced (kind reclassified).
+
+- `fn withPath(...)`
+
+  Copy of this URL with the path replaced.
+
+- `fn withQuery(...)`
+
+  Copy of this URL with the query replaced (present, possibly empty).
+
+- `fn withFragment(...)`
+
+  Copy of this URL with the fragment replaced (present, possibly empty).
+
+- `fn normalize(...)`
+
+  RFC 3986 normalization into `dest`: scheme and domain host
+  lowercased, default port dropped, dot segments removed from the
+  path, and percent-encoded unreserved characters decoded in path
+  and query. Returns `null` when a component exceeds the scratch
+  limits (paths/queries over 1024 bytes) or `dest` is too small.
+
 
 ### `const QueryPair = struct`
 
@@ -39820,6 +40161,18 @@ the `drop` hook do it).
 ### `fn hostKindName(`kind`)`
 
 Case name of `kind` (`domain`/`ipv4`/`ipv6`) for diagnostics.
+
+
+### `fn copyLowerAscii(`dest, src`)`
+
+### `fn isDefaultPort(`scheme, port`)`
+
+### `fn hexVal(`c`)`
+
+### `fn decodeUnreserved(`dest, src`)`
+
+Decodes `%XX` escapes for unreserved characters only (RFC 3986
+§6.2.2.2); other escapes pass through unchanged.
 
 
 ### `fn blankUrl(`s`)`
@@ -48485,8 +48838,10 @@ fields do not form a real date (31 February, hour 24, …).
 
 - [`std.time.clock`](/docs/api/generated/std/time/clock)
 - [`std.time.epoch`](/docs/api/generated/std/time/epoch)
+- [`std.time.ratelimit`](/docs/api/generated/std/time/ratelimit)
 - [`std.time.stopwatch`](/docs/api/generated/std/time/stopwatch)
 - [`std.time.timer`](/docs/api/generated/std/time/timer)
+- [`std.time.tzdata`](/docs/api/generated/std/time/tzdata)
 
 ---
 
@@ -48799,6 +49154,83 @@ Nanoseconds since the Unix epoch from `clock`'s wall time.
 
 ---
 
+# std.time.ratelimit
+Source: https://sog-web.github.io/docs/api/generated/std/time/ratelimit
+
+# API Reference: `std.time.ratelimit`
+
+Source: `time/ratelimit.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+Token-bucket rate limiter with an injectable clock.
+
+`RateLimiter` holds up to `capacity` tokens and refills at
+`refill_per_second` tokens per second (monotonic clock), capped at
+capacity. `tryAcquire` takes tokens without waiting; `acquire`
+sleeps (through the limiter's `Clock`) until enough tokens accrue.
+State is integer nano-tokens guarded by a spinlock, so one limiter
+can be shared across threads. With a `clock.FakeClock` the clock
+only moves when the test advances it: deterministic tests drive
+`tryAcquire` + `fakeClockAdvance` instead of sleeping.
+
+---
+
+## Structs
+
+### `const RateLimiter = struct`
+
+A token-bucket limiter. Thread-safe; share one instance by pointer.
+
+
+**Fields:**
+
+- `lock`
+- `capacity`
+- `refill_per_second`
+- `available_scaled`
+- `last_nanos`
+- `clock`
+
+**Methods:**
+
+- `fn new(...)`
+
+  Creates a limiter starting full. Non-positive capacity means
+  nothing is ever available; non-positive refill means the bucket
+  never refills after draining.
+
+- `fn lockAcquired(...)`
+- `fn unlock(...)`
+- `fn refillLocked(...)`
+- `fn available(...)`
+
+  Whole tokens currently available (after refill).
+
+- `fn tryAcquire(...)`
+
+  Takes `n` tokens if available now. `n <= 0` always succeeds and
+  consumes nothing. Never blocks.
+
+- `fn acquire(...)`
+
+  Blocks (via the limiter clock's `sleepNanos`) until `n` tokens
+  are available, then takes them. Returns `false` without waiting
+  when `n` can never be satisfied (above capacity, or the bucket
+  does not refill). With a `FakeClock`, sleep does not advance
+  time: drive the clock from elsewhere or use `tryAcquire`.
+
+
+## Functions
+
+### `fn saturatingMul(`a, b`)`
+
+### `fn saturatingAdd(`a, b`)`
+
+---
+
 # std.time.stopwatch
 Source: https://sog-web.github.io/docs/api/generated/std/time/stopwatch
 
@@ -48942,6 +49374,249 @@ clock is adjusted.
 ## Traits & Interfaces
 
 ### `const Timer = interface`
+
+---
+
+# std.time.tzdata
+Source: https://sog-web.github.io/docs/api/generated/std/time/tzdata
+
+# API Reference: `std.time.tzdata`
+
+Source: `time/tzdata.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+IANA timezone database support: TZif binary parsing (RFC 8536),
+named-zone loading from the system zoneinfo database, and DST
+transition resolution including the POSIX TZ footer rule for times
+past the last recorded transition.
+
+```ara
+var zone = try tzdata.load(allocator, "America/New_York");
+defer zone.deinit();
+const info = zone.infoAt(unix_secs);
+const local = zone.toOffsetDateTime(unix_secs);
+```
+
+`parse` copies everything it keeps (transitions, timetypes,
+abbreviations, footer) into allocator-owned storage released by
+`deinit`. `load` searches the usual zoneinfo directories
+(`/usr/share/zoneinfo`, `/usr/share/lib/zoneinfo`,
+`/etc/zoneinfo`) for a validated IANA name.
+
+---
+
+## Structs
+
+### `const Timetype = struct`
+
+One `local time type` record from a TZif block.
+
+
+**Fields:**
+
+- `offset_secs`
+- `is_dst`
+- `abbrev_index`
+
+### `const Transition = struct`
+
+One transition instant and the timetype it switches to.
+
+
+**Fields:**
+
+- `at`
+- `timetype_index`
+
+### `const ZoneInfo = struct`
+
+Resolved zone facts for one instant.
+
+
+**Fields:**
+
+- `offset_secs`
+- `is_dst`
+- `abbrev`
+
+### `const RuleDay = struct`
+
+**Fields:**
+
+- `kind`
+- `month`
+- `week`
+- `weekday`
+- `day`
+- `tod_secs`
+
+### `const PosixRule = struct`
+
+**Fields:**
+
+- `std_name`
+- `std_offset`
+- `dst_name`
+- `dst_offset`
+- `start`
+- `end`
+
+### `const Zone = struct`
+
+A parsed timezone database file.
+
+
+**Fields:**
+
+- `allocator`
+- `transitions`
+- `timetypes`
+- `abbrevs`
+- `footer`
+- `posix`
+
+**Methods:**
+
+- `fn deinit(...)`
+
+  Releases all storage owned by the zone.
+
+- `fn timetypeInfo(...)`
+- `fn infoAt(...)`
+
+  Zone facts in effect at `unix_secs`. Times before the first
+  transition use the first non-DST timetype (RFC 8536 section
+  3.2), or the first timetype when all are DST. Times at or after
+  the last transition use the POSIX footer rule when present.
+
+- `fn toOffsetDateTime(...)`
+
+  The instant as a wall-clock `OffsetDateTime` in this zone.
+
+- `fn fromLocal(...)`
+
+  Unix seconds for a wall-clock `DateTime` read in this zone.
+  During a fall-back fold the earlier (DST) occurrence wins;
+  during a spring-forward gap there is no answer (`null`).
+
+
+### `const Reader = struct`
+
+**Fields:**
+
+- `data`
+- `pos`
+
+**Methods:**
+
+- `fn remaining(...)`
+- `fn takeU8(...)`
+- `fn takeSlice(...)`
+- `fn takeU32(...)`
+- `fn takeI32(...)`
+- `fn takeI64(...)`
+- `fn skip(...)`
+
+### `const Counts = struct`
+
+**Fields:**
+
+- `isutcnt`
+- `isstdcnt`
+- `leapcnt`
+- `timecnt`
+- `typecnt`
+- `charcnt`
+
+### `const Header = struct`
+
+**Fields:**
+
+- `version`
+- `counts`
+
+## Functions
+
+### `fn considerOffset(`zone, civil_secs, offset, seen, count, best`)`
+
+### `fn abbrevAt(`abbrevs, index`)`
+
+### `fn readHeader(`reader`)`
+
+### `fn blockByteSize(`counts, legacy`)`
+
+### `fn parse(`allocator, data`)`
+
+Parses TZif data (any version) into an owned `Zone`.
+
+
+### `fn parseBlock(`allocator, reader, counts, legacy`)`
+
+### `fn isDigit(`c`)`
+
+### `fn parsePosixRule(`text`)`
+
+### `fn parseRuleName(`text, pos`)`
+
+### `fn parsePosixOffset(`text, pos`)`
+
+POSIX offset: `[+-]hh[:mm[:ss]]` as written (time added to local to
+get UTC), returned as that signed value in seconds.
+
+
+### `fn parseSmallNumber(`text, pos, max_value`)`
+
+### `fn parseRuleDay(`text, pos`)`
+
+### `fn parseUnsigned(`text, pos`)`
+
+### `fn parseRuleTime(`text, pos`)`
+
+### `fn floorMod(`a, b`)`
+
+### `fn floorDiv(`a, b`)`
+
+### `fn isLeap(`year`)`
+
+### `fn daysFromCivil(`year_in, month_in, day_in`)`
+
+### `fn civilYearOf(`days`)`
+
+### `fn monthLength(`year, month`)`
+
+### `fn ruleDayNumber(`year, rule`)`
+
+Wall-clock day number (days since epoch) of a rule day in `year`.
+
+
+### `fn posixInfoAt(`rule, unix_secs, zone`)`
+
+### `fn validZoneName(`name`)`
+
+### `fn load(`allocator, name`)`
+
+Loads a named IANA zone (e.g. `"America/New_York"`) from the system
+zoneinfo database. Names are validated (no absolute paths, no `.` or
+`..` components) before any file access.
+
+
+### `fn joinPath(`dest, dir, name`)`
+
+### `fn utc(`allocator`)`
+
+A fixed UTC zone.
+
+
+## Enums
+
+### `const RuleDayKind = enum`
+
+- `.julian_no_leap`
+- `.day_of_year`
+- `.month_week_weekday`
 
 ---
 
@@ -74086,10 +74761,15 @@ and strings, numbers, enums, optionals, and structs all print. See
 
 `std.time.Instant` is monotonic and fit for deadlines. `DateTime` is UTC wall time for
 display and storage. `OffsetDateTime` carries a fixed offset, and RFC 3339 and
-strftime-style patterns parse and format with offsets. There is no IANA timezone database,
-so an offset is a snapshot, not a zone. For servers, `std.os.poller` waits on many
+strftime-style patterns parse and format with offsets. `std.time.tzdata` adds real
+zones: it parses TZif files (system zoneinfo via `load`, or `parse` over bytes),
+resolves DST transitions, and evaluates the POSIX footer rule past the last recorded
+transition. `std.time.ratelimit.RateLimiter` is a token bucket over an injectable
+`Clock` for throttling retries and outbound calls. For servers, `std.os.poller` waits on many
 sockets at once, and `std.net.socket` has non-blocking `tryAccept`, `readSome`, and
-`writeSome`.
+`writeSome`. The HTTP client can reuse keep-alive sockets through
+`std.net.http.ConnectionPool` (`requestPooled`), and `std.net.multipart` /
+`std.net.sse` cover form uploads and server-sent events.
 
 ## Encodings
 

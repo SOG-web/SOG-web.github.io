@@ -165,9 +165,11 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/http</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/ip</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/jsonrpc</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/net/multipart</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/smtp</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/socket</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/socks</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/net/sse</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/tls</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/url</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/net/websocket</loc></url>
@@ -211,8 +213,10 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/text</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/time/clock</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/time/epoch</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/time/ratelimit</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/time/stopwatch</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/time/timer</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/time/tzdata</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/time</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated</loc></url>

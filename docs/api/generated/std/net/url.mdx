@@ -51,6 +51,34 @@ trips, per-component percent encode/decode (`Component`), a parsed
   Reassemble into `dest`, preserving which components were present.
 
 - `fn formatAlloc(...)`
+- `fn withScheme(...)`
+
+  Copy of this URL with the scheme replaced.
+
+- `fn withHost(...)`
+
+  Copy of this URL with the host replaced (kind reclassified).
+
+- `fn withPath(...)`
+
+  Copy of this URL with the path replaced.
+
+- `fn withQuery(...)`
+
+  Copy of this URL with the query replaced (present, possibly empty).
+
+- `fn withFragment(...)`
+
+  Copy of this URL with the fragment replaced (present, possibly empty).
+
+- `fn normalize(...)`
+
+  RFC 3986 normalization into `dest`: scheme and domain host
+  lowercased, default port dropped, dot segments removed from the
+  path, and percent-encoded unreserved characters decoded in path
+  and query. Returns `null` when a component exceeds the scratch
+  limits (paths/queries over 1024 bytes) or `dest` is too small.
+
 
 ### `const QueryPair = struct`
 
@@ -111,6 +139,18 @@ the `drop` hook do it).
 ### `fn hostKindName(`kind`)`
 
 Case name of `kind` (`domain`/`ipv4`/`ipv6`) for diagnostics.
+
+
+### `fn copyLowerAscii(`dest, src`)`
+
+### `fn isDefaultPort(`scheme, port`)`
+
+### `fn hexVal(`c`)`
+
+### `fn decodeUnreserved(`dest, src`)`
+
+Decodes `%XX` escapes for unreserved characters only (RFC 3986
+§6.2.2.2); other escapes pass through unchanged.
 
 
 ### `fn blankUrl(`s`)`

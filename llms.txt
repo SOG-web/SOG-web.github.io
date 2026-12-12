@@ -351,9 +351,11 @@
 - [std.net.http2](https://sog-web.github.io/docs/api/generated/std/net/http2): Generated API reference for std.net.http2.
 - [std.net.ip](https://sog-web.github.io/docs/api/generated/std/net/ip): Generated API reference for std.net.ip.
 - [std.net.jsonrpc](https://sog-web.github.io/docs/api/generated/std/net/jsonrpc): Generated API reference for std.net.jsonrpc.
+- [std.net.multipart](https://sog-web.github.io/docs/api/generated/std/net/multipart): Generated API reference for std.net.multipart.
 - [std.net.smtp](https://sog-web.github.io/docs/api/generated/std/net/smtp): Generated API reference for std.net.smtp.
 - [std.net.socket](https://sog-web.github.io/docs/api/generated/std/net/socket): Generated API reference for std.net.socket.
 - [std.net.socks](https://sog-web.github.io/docs/api/generated/std/net/socks): Generated API reference for std.net.socks.
+- [std.net.sse](https://sog-web.github.io/docs/api/generated/std/net/sse): Generated API reference for std.net.sse.
 - [std.net.tls](https://sog-web.github.io/docs/api/generated/std/net/tls): Generated API reference for std.net.tls.
 - [std.net.url](https://sog-web.github.io/docs/api/generated/std/net/url): Generated API reference for std.net.url.
 - [std.net.websocket](https://sog-web.github.io/docs/api/generated/std/net/websocket): Generated API reference for std.net.websocket.
@@ -397,8 +399,10 @@
 - [std.time](https://sog-web.github.io/docs/api/generated/std/time): Generated API reference for std.time.
 - [std.time.clock](https://sog-web.github.io/docs/api/generated/std/time/clock): Generated API reference for std.time.clock.
 - [std.time.epoch](https://sog-web.github.io/docs/api/generated/std/time/epoch): Generated API reference for std.time.epoch.
+- [std.time.ratelimit](https://sog-web.github.io/docs/api/generated/std/time/ratelimit): Generated API reference for std.time.ratelimit.
 - [std.time.stopwatch](https://sog-web.github.io/docs/api/generated/std/time/stopwatch): Generated API reference for std.time.stopwatch.
 - [std.time.timer](https://sog-web.github.io/docs/api/generated/std/time/timer): Generated API reference for std.time.timer.
+- [std.time.tzdata](https://sog-web.github.io/docs/api/generated/std/time/tzdata): Generated API reference for std.time.tzdata.
 - [Control flow](https://sog-web.github.io/docs/guide/basics-control-flow): Choose between paths with if, repeat work with while, loop, and for, and produce a value from a block with a label.
 - [Functions](https://sog-web.github.io/docs/guide/basics-functions): Declare and call functions, return a value on every path, use default arguments, and write small closures that capture what they need.
 - [Exporting to C](https://sog-web.github.io/docs/guide/c-interop-exporting): Make Ara functions callable from C with export(.c), take variable arguments, pass Ara functions to C as callbacks, and generate a C header.

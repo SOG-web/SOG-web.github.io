@@ -288,10 +288,15 @@ and strings, numbers, enums, optionals, and structs all print. See
 
 `std.time.Instant` is monotonic and fit for deadlines. `DateTime` is UTC wall time for
 display and storage. `OffsetDateTime` carries a fixed offset, and RFC 3339 and
-strftime-style patterns parse and format with offsets. There is no IANA timezone database,
-so an offset is a snapshot, not a zone. For servers, `std.os.poller` waits on many
+strftime-style patterns parse and format with offsets. `std.time.tzdata` adds real
+zones: it parses TZif files (system zoneinfo via `load`, or `parse` over bytes),
+resolves DST transitions, and evaluates the POSIX footer rule past the last recorded
+transition. `std.time.ratelimit.RateLimiter` is a token bucket over an injectable
+`Clock` for throttling retries and outbound calls. For servers, `std.os.poller` waits on many
 sockets at once, and `std.net.socket` has non-blocking `tryAccept`, `readSome`, and
-`writeSome`.
+`writeSome`. The HTTP client can reuse keep-alive sockets through
+`std.net.http.ConnectionPool` (`requestPooled`), and `std.net.multipart` /
+`std.net.sse` cover form uploads and server-sent events.
 
 ## Encodings
 

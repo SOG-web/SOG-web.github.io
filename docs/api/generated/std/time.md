@@ -659,6 +659,8 @@ fields do not form a real date (31 February, hour 24, …).
 
 - [`std.time.clock`](/docs/api/generated/std/time/clock)
 - [`std.time.epoch`](/docs/api/generated/std/time/epoch)
+- [`std.time.ratelimit`](/docs/api/generated/std/time/ratelimit)
 - [`std.time.stopwatch`](/docs/api/generated/std/time/stopwatch)
 - [`std.time.timer`](/docs/api/generated/std/time/timer)
+- [`std.time.tzdata`](/docs/api/generated/std/time/tzdata)
 
