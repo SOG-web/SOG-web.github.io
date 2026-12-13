@@ -1,6 +1,6 @@
 ---
 title: Debug & diagnostics
-description: std.debug — assertions, placeholders for unfinished code, and bounded stack capture with symbol names.
+description: std.debug — assertions, placeholders for unfinished code, bounded stack capture with symbol names, and read-only ELF/Mach-O/PE object readers.
 sidebar:
   label: Debug
   icon: bug
@@ -67,6 +67,9 @@ the check is compiled out and the division runs.
 | `resolveFrame(address)` | `?ResolvedFrame` with `{ name, offset }` | `null` when unresolved | borrowed name |
 | `formatFrame(address, out)` | `name+0xoffset`, or a full-width hex address; returns the length (`0` if no whole token fits) | no | writes into `out` |
 | `formatStackSymbolized(capture, out)` | One symbolized entry per frame, with the same hex fallback | no | writes into `out` |
+| `std.debug.elf` | `parse`, `sectionAt`, `sectionName`, `programAt`, `symbolAt` over an ELF buffer | `ObjError` | no; views into your buffer |
+| `std.debug.macho` | `parse`, `commands`, `segmentAt`, `sectionAt`, `symtab`, `symbolAt`, fat `fatArch` | `ObjError` | no; views into your buffer |
+| `std.debug.pe` | `parse`, `sectionAt`, `sectionData`, `symbolAt` over a PE/COFF buffer | `ObjError` | no; views into your buffer |
 
 Whether `assert` fires depends on `builtin.assertions`: on in Debug and
 ReleaseSafe, off in the modes that drop safety checks.
@@ -117,6 +120,16 @@ fn main() u8 {
 `todo` always aborts, in every build mode, so unfinished code cannot slip into a
 release quietly.
 
+### Introspect object files
+
+`std.debug.elf`, `std.debug.macho`, and `std.debug.pe` are read-only parsers
+for the three executable/object formats. Each `parse` validates the header and
+decodes it once; section, segment, program-header, and symbol accessors then
+decode on demand, bounds-checked, returning `null` instead of reading past
+your buffer. Names and section bytes are views into the buffer you passed in,
+so keep it alive while you use them. Extended ELF section numbering is not
+resolved, and PE `symbolCount` counts raw COFF records including auxiliaries.
+
 ## Pitfalls
 
 - **An assert may not run.** It is compiled out in assertion-disabled modes. Never
@@ -141,4 +154,7 @@ release quietly.
 ## Full API
 
 [std.debug](/docs/api/generated/std/debug) and
-[std.debug_dwarf](/docs/api/generated/std/debug_dwarf) list every declaration.
+[std.debug_dwarf](/docs/api/generated/std/debug_dwarf),
+[std.debug.elf](/docs/api/generated/std/debug/elf),
+[std.debug.macho](/docs/api/generated/std/debug/macho), and
+[std.debug.pe](/docs/api/generated/std/debug/pe) list every declaration.

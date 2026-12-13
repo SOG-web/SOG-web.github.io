@@ -1,6 +1,6 @@
 ---
 title: Encoding
-description: std.encoding — hex, base64, base32, base58, LEB128 and big-endian binary helpers, CSV, JSON, TOML, YAML, XML, HTML escaping, and CBOR.
+description: std.encoding — hex, base64, base32, base58, LEB128 and big-endian binary helpers, CSV, JSON, TOML, YAML, XML, HTML escaping, CBOR, AON, UTF-16/32, INI, Punycode, Ascii85, and Protobuf wire helpers.
 sidebar:
   label: Encoding
   icon: binary
@@ -39,8 +39,9 @@ const json = @import("std.encoding.json");
 const csv = @import("std.encoding.csv");
 ```
 
-The other leaves are `base32`, `base58`, `leb128`, `binary`, `toml`, `yaml`, `xml`,
-`html`, and `cbor`.
+The buffer-oriented leaves also include `base32`, `base58`, `leb128`, `binary`,
+`utf`, `punycode`, `ascii85`, and `protobuf`; the document formats also include
+`toml`, `yaml`, `xml`, `html`, `cbor`, `aon`, and `ini`.
 
 ## A first example
 
@@ -89,6 +90,27 @@ destination is too small. Ask the module how large the destination must be with
 | `toml` | `parse(table, src)` into a `Table`; `getString`, `getInt`, `getBool` | `ParseError` | the table owns its entries |
 | `html` | `escapeInto(dest, text)`, `escapeAlloc`, `unescapeAlloc`, `escapedLength` | `null` on a short buffer | `*Alloc` forms return memory you free |
 | `cbor` | `Value` constructors (`unsigned`, `text`, `array`, `map`, ...) and accessors | `CborError` | borrows the slices you give it |
+| `aon` | `parse(allocator, input)`, `format`/`formatAlloc`, `Value.get`/`at`/`asString`/`asInt` | `AonError` | `parse` returns an owning `Value`; `formatAlloc` returns bytes you free |
+| `utf` | `encodeUtf16`/`decodeUtf16`, `encodeUtf32`/`decodeUtf32`, `utf16Len`, `utf8LenFromUtf16`, ... | `UtfError` | no; strict surrogate/range checks |
+| `ini` | `parse(input)`, `get`, `format`, `Iterator` | `IniError` | no; entries are views into your input |
+| `punycode` | `encode`, `decode`, `toAsciiLabel`, `fromAsciiLabel` | `PunycodeError` | no |
+| `ascii85` | `encode`, `decode`, `encodedLen`, `decodedLen` | `Ascii85Error` | no |
+| `protobuf` | `Iterator` over fields, `putVarint`/`getVarint`, `putTag`, `zigzagEncode`/`zigzagDecode` | `ProtoError` | no; payloads borrow the message |
+
+For typed data, `json.Scanner` is a zero-copy token walker over a slice
+(`next`/`expect`/`skipValue`), and `json.TokenStream.skipValue` does the same
+over a streaming reader. `json.parseTyped(T, allocator, input)` decodes into a
+plain-data `T` (structs field-by-field, tagged unions via `{"tag": ..., "payload": ...}`,
+enums by name, slices/arrays elementwise, integers range-checked, byte-slice
+fields duplicated through the allocator), and `json.stringifyTyped(allocator, value)`
+writes a `T` back out. Both are comptime-reflected, so `T` must be a concrete
+data type in your module.
+
+AON (`std.encoding.aon`) is the parser/formatter for Araba's own literal-data
+notation — the same grammar as `araba.aon` and `version.aon`. `parse` builds an
+owning `Value` tree (`get`/`at`/`asString`/`asInt`/`asBool`/`asEnumLiteral`);
+`formatAlloc` renders it back. INI documents are the opposite trade: view-based,
+no allocation, values borrowed from your input buffer.
 
 JSON numbers keep their precision: an integer that fits `i64` is `Kind.Int`,
 a larger one is kept as its exact digits (`Kind.BigInt`), and a decimal is
@@ -230,5 +252,11 @@ fn main() u8 {
 [std.encoding](/docs/api/generated/std/encoding) lists every leaf, including
 [json](/docs/api/generated/std/encoding/json),
 [csv](/docs/api/generated/std/encoding/csv),
-[base64](/docs/api/generated/std/encoding/base64), and
+[base64](/docs/api/generated/std/encoding/base64),
+[aon](/docs/api/generated/std/encoding/aon),
+[utf](/docs/api/generated/std/encoding/utf),
+[ini](/docs/api/generated/std/encoding/ini),
+[punycode](/docs/api/generated/std/encoding/punycode),
+[ascii85](/docs/api/generated/std/encoding/ascii85),
+[protobuf](/docs/api/generated/std/encoding/protobuf), and
 [hex](/docs/api/generated/std/encoding/hex).

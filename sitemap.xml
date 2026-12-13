@@ -89,8 +89,13 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/uuid</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto/x509</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/crypto</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/debug/elf</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/debug/macho</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/debug/pe</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/debug</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/debug_dwarf</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/aon</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/ascii85</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/base32</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/base58</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/base64</loc></url>
@@ -99,10 +104,14 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/csv</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/hex</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/html</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/ini</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/json</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/leb128</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/protobuf</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/punycode</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/toml</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/toml_float</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/utf</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/xml</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding/yaml</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/encoding</loc></url>

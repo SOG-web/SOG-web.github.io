@@ -83,6 +83,46 @@ diagnostics, and tooling, not package configuration.
 - `end`
 - `has_escape`
 
+### `const Scanner = struct`
+
+Escape `src` as a JSON string (including quotes) into `dest`. Returns the
+number of bytes written, or `null` if `dest` is too small. All control
+bytes are escaped (`\b`, `\f`, `\n`, `\r`, `\t`, or `\u00XX`).
+Streaming token scanner over an in-memory slice (Zig `Scanner`
+shape): `next` yields tokens, `expect` demands a specific kind, and
+`skipValue` consumes one complete JSON value (scalar or balanced
+container) without materializing it — the building block for
+streaming consumers that only need selected subtrees. `TokenStream`
+below is the `io.Reader` sibling with the same `skipValue`.
+
+
+**Fields:**
+
+- `lexer`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a scanner over `input` (borrowed).
+
+- `fn next(...)`
+
+  Next token, or `null` at EOF.
+
+- `fn expect(...)`
+
+  Consume the next token and require it to be `kind`.
+
+- `fn skipValue(...)`
+
+  Consume one complete JSON value (any scalar, or a balanced
+  array/object including nested containers, depth-limited like the
+  DOM parser). Commas/colons inside containers are consumed as part
+  of the value; the terminating comma/colon of the *enclosing*
+  container is not consumed.
+
+
 ### `const Value = struct`
 
 **Fields:**
@@ -352,6 +392,12 @@ keyword prefixes are rejected.
 
   Next token, or `null` at end of input.
 
+- `fn skipValue(...)`
+
+  Consume one complete JSON value (scalar or balanced container,
+  depth-limited) without materializing it. Mirrors `Scanner.skipValue`
+  for the streaming reader.
+
 
 ### `const OwnedDocument = struct`
 
@@ -368,6 +414,13 @@ borrows `input` for zero-copy strings, so both are released by `deinit`
 **Methods:**
 
 - `fn deinit(...)`
+
+### `const JsonMagnitude = struct`
+
+**Fields:**
+
+- `magnitude`
+- `negative`
 
 ## Functions
 
@@ -436,11 +489,6 @@ Read exactly four hex digits starting at `start` (after the `u`).
 
 
 ### `fn writeString(`dest, src`)`
-
-Escape `src` as a JSON string (including quotes) into `dest`. Returns the
-number of bytes written, or `null` if `dest` is too small. All control
-bytes are escaped (`\b`, `\f`, `\n`, `\r`, `\t`, or `\u00XX`).
-
 
 ### `fn writeNumber(`dest, value`)`
 
@@ -580,6 +628,31 @@ and integers/bools/floats/byte-slices become JSON scalars.
 
 Round-trip helper: `stringifyTyped` then `parse`.
 
+
+### `fn parseTyped(`a, input`)`
+
+Parse JSON text directly into a typed Ara value by reflection (the
+decode half of `stringifyTyped`): structs from objects by field name
+(missing fields are `UnexpectedToken`), enums from their `@tagName`
+strings, optionals from `null`/payload, tagged unions from
+`{"tag": name, "payload": ...}` (void cases omit `payload`), arrays
+and slices elementwise, scalars with range checks. Byte-slice fields
+are duplicated through `a` (caller frees them); `str` fields borrow
+the input unless the string needed escape decoding. Target types
+should be plain data:
+construction starts from `undefined` storage, so resource fields with
+`drop fn` must not be decode targets.
+
+
+### `fn jsonIntMagnitude(`value`)`
+
+### `fn forceSomeTag(`p`)`
+
+### `fn readTypedSlice(`a, out, value`)`
+
+### `fn readTypedArray(`a, out, value`)`
+
+### `fn readTypedInto(`a, value, out`)`
 
 ## Enums
 

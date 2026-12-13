@@ -107,8 +107,8 @@
 - [Collections](https://sog-web.github.io/docs/api/std/collections): std.collections — growable lists, hash maps and sets, queues, heaps, bit sets, sorted sets, iterators, and slice algorithms.
 - [Printing with console.log](https://sog-web.github.io/docs/api/std/console): std.console — print any values with no format string, like console.log in JavaScript.
 - [Cryptography](https://sog-web.github.io/docs/api/std/crypto): std.crypto — hashes, HMAC and key derivation, authenticated encryption, signatures, key exchange, secure random numbers, and identifiers.
-- [Debug & diagnostics](https://sog-web.github.io/docs/api/std/debug): std.debug — assertions, placeholders for unfinished code, and bounded stack capture with symbol names.
-- [Encoding](https://sog-web.github.io/docs/api/std/encoding): std.encoding — hex, base64, base32, base58, LEB128 and big-endian binary helpers, CSV, JSON, TOML, YAML, XML, HTML escaping, and CBOR.
+- [Debug & diagnostics](https://sog-web.github.io/docs/api/std/debug): std.debug — assertions, placeholders for unfinished code, bounded stack capture with symbol names, and read-only ELF/Mach-O/PE object readers.
+- [Encoding](https://sog-web.github.io/docs/api/std/encoding): std.encoding — hex, base64, base32, base58, LEB128 and big-endian binary helpers, CSV, JSON, TOML, YAML, XML, HTML escaping, CBOR, AON, UTF-16/32, INI, Punycode, Ascii85, and Protobuf wire helpers.
 - [Filesystem](https://sog-web.github.io/docs/api/std/fs): std.fs — read and write files, work with directories, update files atomically, keep append-only logs, and manipulate paths.
 - [Hashes](https://sog-web.github.io/docs/api/std/hash): std.hash — fast non-cryptographic checksums and hashes (CRC, Adler-32, FNV, xxHash, Wyhash, Murmur3, SipHash) with streaming and one-shot forms.
 - [I/O](https://sog-web.github.io/docs/api/std/io): std.io — Reader and Writer interfaces for byte streams, buffered and in-memory adapters, the Console capability, and compile-time-checked formatted printing.
@@ -277,7 +277,12 @@
 - [std.crypto.x509](https://sog-web.github.io/docs/api/generated/std/crypto/x509): Generated API reference for std.crypto.x509.
 - [std.debug](https://sog-web.github.io/docs/api/generated/std/debug): Generated API reference for std.debug.
 - [std.debug_dwarf](https://sog-web.github.io/docs/api/generated/std/debug_dwarf): Generated API reference for std.debug_dwarf.
+- [std.debug.elf](https://sog-web.github.io/docs/api/generated/std/debug/elf): Generated API reference for std.debug.elf.
+- [std.debug.macho](https://sog-web.github.io/docs/api/generated/std/debug/macho): Generated API reference for std.debug.macho.
+- [std.debug.pe](https://sog-web.github.io/docs/api/generated/std/debug/pe): Generated API reference for std.debug.pe.
 - [std.encoding](https://sog-web.github.io/docs/api/generated/std/encoding): Generated API reference for std.encoding.
+- [std.encoding.aon](https://sog-web.github.io/docs/api/generated/std/encoding/aon): Generated API reference for std.encoding.aon.
+- [std.encoding.ascii85](https://sog-web.github.io/docs/api/generated/std/encoding/ascii85): Generated API reference for std.encoding.ascii85.
 - [std.encoding.base32](https://sog-web.github.io/docs/api/generated/std/encoding/base32): Generated API reference for std.encoding.base32.
 - [std.encoding.base58](https://sog-web.github.io/docs/api/generated/std/encoding/base58): Generated API reference for std.encoding.base58.
 - [std.encoding.base64](https://sog-web.github.io/docs/api/generated/std/encoding/base64): Generated API reference for std.encoding.base64.
@@ -286,10 +291,14 @@
 - [std.encoding.csv](https://sog-web.github.io/docs/api/generated/std/encoding/csv): Generated API reference for std.encoding.csv.
 - [std.encoding.hex](https://sog-web.github.io/docs/api/generated/std/encoding/hex): Generated API reference for std.encoding.hex.
 - [std.encoding.html](https://sog-web.github.io/docs/api/generated/std/encoding/html): Generated API reference for std.encoding.html.
+- [std.encoding.ini](https://sog-web.github.io/docs/api/generated/std/encoding/ini): Generated API reference for std.encoding.ini.
 - [std.encoding.json](https://sog-web.github.io/docs/api/generated/std/encoding/json): Generated API reference for std.encoding.json.
 - [std.encoding.leb128](https://sog-web.github.io/docs/api/generated/std/encoding/leb128): Generated API reference for std.encoding.leb128.
+- [std.encoding.protobuf](https://sog-web.github.io/docs/api/generated/std/encoding/protobuf): Generated API reference for std.encoding.protobuf.
+- [std.encoding.punycode](https://sog-web.github.io/docs/api/generated/std/encoding/punycode): Generated API reference for std.encoding.punycode.
 - [std.encoding.toml](https://sog-web.github.io/docs/api/generated/std/encoding/toml): Generated API reference for std.encoding.toml.
 - [std.encoding.toml_float](https://sog-web.github.io/docs/api/generated/std/encoding/toml_float): Generated API reference for std.encoding.toml_float.
+- [std.encoding.utf](https://sog-web.github.io/docs/api/generated/std/encoding/utf): Generated API reference for std.encoding.utf.
 - [std.encoding.xml](https://sog-web.github.io/docs/api/generated/std/encoding/xml): Generated API reference for std.encoding.xml.
 - [std.encoding.yaml](https://sog-web.github.io/docs/api/generated/std/encoding/yaml): Generated API reference for std.encoding.yaml.
 - [std.eventbus](https://sog-web.github.io/docs/api/generated/std/eventbus): Generated API reference for std.eventbus.

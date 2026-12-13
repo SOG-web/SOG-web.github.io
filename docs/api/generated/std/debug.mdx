@@ -170,3 +170,9 @@ Mark a path that must never execute. Always aborts.
 Convenience: abort with `"unimplemented"`.
 
 
+## Submodules
+
+- [`std.debug.elf`](/docs/api/generated/std/debug/elf)
+- [`std.debug.macho`](/docs/api/generated/std/debug/macho)
+- [`std.debug.pe`](/docs/api/generated/std/debug/pe)
+

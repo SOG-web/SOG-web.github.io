@@ -23553,6 +23553,13 @@ Mark a path that must never execute. Always aborts.
 
 Convenience: abort with `"unimplemented"`.
 
+
+## Submodules
+
+- [`std.debug.elf`](/docs/api/generated/std/debug/elf)
+- [`std.debug.macho`](/docs/api/generated/std/debug/macho)
+- [`std.debug.pe`](/docs/api/generated/std/debug/pe)
+
 ---
 
 # std.debug_dwarf
@@ -23674,6 +23681,651 @@ guard for one lookup, never allocates, and returns `false` on nested calls.
 
 ---
 
+# std.debug.elf
+Source: https://sog-web.github.io/docs/api/generated/std/debug/elf
+
+# API Reference: `std.debug.elf`
+
+Source: `debug/elf.ara`
+
+Reference generated from typed HIR by `araba doc`.
+
+---
+
+Read-only ELF (32/64-bit, either byte order) header/section/symbol parser.
+
+Everything is a view into the caller's buffer: `parse` validates and
+decodes the ELF header, and the `*At` accessors decode one section,
+program header, or symbol table entry on demand, returning `null` for
+out-of-range indexes or truncated data instead of reading past the end.
+Extended section numbering (`PN_XNUM` / `SHN_XINDEX`) is not resolved —
+objects needing it report their truncated counts as stored.
+
+---
+
+## Structs
+
+### `const Elf = struct`
+
+Decoded ELF header. `phnum`/`shnum` are the raw header counts.
+
+
+| Field | Type |
+| --- | --- |
+| `src` | `[]const u8` |
+| `is64` | `bool` |
+| `little` | `bool` |
+| `ty` | `u16` |
+| `machine` | `u16` |
+| `entry` | `u64` |
+| `phoff` | `u64` |
+| `shoff` | `u64` |
+| `flags` | `u32` |
+| `phentsize` | `u16` |
+| `phnum` | `u16` |
+| `shentsize` | `u16` |
+| `shnum` | `u16` |
+| `shstrndx` | `u16` |
+
+### `const Section = struct`
+
+One section header (32-bit fields widened to 64).
+
+
+| Field | Type |
+| --- | --- |
+| `name_off` | `u32` |
+| `ty` | `u32` |
+| `flags` | `u64` |
+| `addr` | `u64` |
+| `offset` | `u64` |
+| `size` | `u64` |
+| `link` | `u32` |
+| `info` | `u32` |
+| `addralign` | `u64` |
+| `entsize` | `u64` |
+
+### `const Program = struct`
+
+One program header.
+
+
+| Field | Type |
+| --- | --- |
+| `ty` | `u32` |
+| `flags` | `u32` |
+| `offset` | `u64` |
+| `vaddr` | `u64` |
+| `paddr` | `u64` |
+| `filesz` | `u64` |
+| `memsz` | `u64` |
+| `align` | `u64` |
+
+### `const Symbol = struct`
+
+One symbol-table entry with its name resolved from the linked string
+table (`name` borrows the file buffer).
+
+
+| Field | Type |
+| --- | --- |
+| `name` | `[]const u8` |
+| `info` | `u8` |
+| `other` | `u8` |
+| `shndx` | `u16` |
+| `value` | `u64` |
+| `size` | `u64` |
+
+## Functions
+
+### `fn u16At(src: []const u8, off: usize, little: bool) ?u16`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn u32At(src: []const u8, off: usize, little: bool) ?u32`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn u64At(src: []const u8, off: usize, little: bool) ?u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn cstrAt(src: []const u8, off: usize) ?[]const u8`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn parse(src: []const u8) ObjError!Elf`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Parses and validates the ELF header of `src`.
+
+
+### `fn sectionRaw(e: *const Elf, index: u16) ?Section`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn sectionAt(e: *const Elf, index: u16) ?Section`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Section header `index`, or `null` when out of range/truncated.
+
+
+### `fn sectionData(e: *const Elf, sec: Section) ?[]const u8`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+File bytes of a section (`SHT_NOBITS` sections have no bytes: `null`).
+
+
+### `fn sectionName(e: *const Elf, sec: Section) []const u8`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Name of a section from the section-header string table (`""` when the
+table or the offset is missing).
+
+
+### `fn programAt(e: *const Elf, index: u16) ?Program`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Program header `index`, or `null` when out of range/truncated.
+
+
+### `fn symtabSection(e: *const Elf) ?Section`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn symbolCount(e: *const Elf) usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Number of symbols in `.symtab` (0 when the file has none).
+
+
+### `fn symbolAt(e: *const Elf, index: usize) ?Symbol`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Symbol `index` from `.symtab`, name resolved via its linked string
+table; `null` when out of range.
+
+
+## Error Sets
+
+### `const ObjError = error`
+
+- `Invalid`
+- `Truncated`
+
+---
+
+# std.debug.macho
+Source: https://sog-web.github.io/docs/api/generated/std/debug/macho
+
+# API Reference: `std.debug.macho`
+
+Source: `debug/macho.ara`
+
+Reference generated from typed HIR by `araba doc`.
+
+---
+
+Read-only Mach-O (32/64-bit, either byte order, plus fat headers)
+header/load-command/section/symbol parser.
+
+`parse` validates a thin Mach-O header; `parseFat`/`fatArch` describe
+fat binaries. All results are views into the caller's buffer and every
+accessor bounds-checks, returning `null` instead of reading past the
+end. Load commands are walked with `commands` (raw command words) or
+decoded directly with `segmentAt`/`sectionAt`/`symtab`.
+
+---
+
+## Structs
+
+### `const MachO = struct`
+
+Decoded thin Mach-O header (32-bit `reserved` dropped).
+
+
+| Field | Type |
+| --- | --- |
+| `src` | `[]const u8` |
+| `is64` | `bool` |
+| `little` | `bool` |
+| `cputype` | `u32` |
+| `cpusubtype` | `u32` |
+| `filetype` | `u32` |
+| `ncmds` | `u32` |
+| `sizeofcmds` | `u32` |
+| `flags` | `u32` |
+
+### `const Command = struct`
+
+One raw load command header at `offset` in the file.
+
+
+| Field | Type |
+| --- | --- |
+| `cmd` | `u32` |
+| `cmdsize` | `u32` |
+| `offset` | `usize` |
+
+### `const Segment = struct`
+
+One `LC_SEGMENT` / `LC_SEGMENT_64` command (sections follow it inline;
+`cmd_offset` is the command's file offset, for `sectionAt`).
+
+
+| Field | Type |
+| --- | --- |
+| `name` | `[]const u8` |
+| `vmaddr` | `u64` |
+| `vmsize` | `u64` |
+| `fileoff` | `u64` |
+| `filesize` | `u64` |
+| `maxprot` | `i32` |
+| `initprot` | `i32` |
+| `nsects` | `u32` |
+| `flags` | `u32` |
+| `cmd_offset` | `usize` |
+
+### `const Section = struct`
+
+One section record inside a segment command.
+
+
+| Field | Type |
+| --- | --- |
+| `name` | `[]const u8` |
+| `segname` | `[]const u8` |
+| `addr` | `u64` |
+| `size` | `u64` |
+| `offset` | `u32` |
+| `align` | `u32` |
+| `reloff` | `u32` |
+| `nreloc` | `u32` |
+| `flags` | `u32` |
+
+### `const Symtab = struct`
+
+Decoded `LC_SYMTAB` payload (offsets are file offsets).
+
+
+| Field | Type |
+| --- | --- |
+| `symoff` | `u32` |
+| `nsyms` | `u32` |
+| `stroff` | `u32` |
+| `strsize` | `u32` |
+
+### `const Symbol = struct`
+
+One `nlist` symbol with its name resolved from the string table.
+
+
+| Field | Type |
+| --- | --- |
+| `name` | `[]const u8` |
+| `ty` | `u8` |
+| `sect` | `u8` |
+| `desc` | `u16` |
+| `value` | `u64` |
+
+### `const Arch = struct`
+
+One fat architecture entry.
+
+
+| Field | Type |
+| --- | --- |
+| `cputype` | `u32` |
+| `cpusubtype` | `u32` |
+| `offset` | `u32` |
+| `size` | `u32` |
+| `align` | `u32` |
+
+### `const Commands = struct`
+
+Walker over the load commands following the header. `next` is sticky at
+`null`/error once the command stream is exhausted or malformed.
+
+
+| Field | Type |
+| --- | --- |
+| `m` | `*const MachO` |
+| `offset` | `usize` |
+| `remaining` | `u32` |
+
+## Functions
+
+### `fn next(self: *Commands) ?Command`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn u16At(src: []const u8, off: usize, little: bool) ?u16`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn u32At(src: []const u8, off: usize, little: bool) ?u32`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn u64At(src: []const u8, off: usize, little: bool) ?u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn byteName(src: []const u8, off: usize, max: usize) []const u8`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn cstrAt(src: []const u8, off: usize) ?[]const u8`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn parse(src: []const u8) ObjError!MachO`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Parses a thin Mach-O header (rejects fat binaries — see `parseFat`).
+
+
+### `fn isFat(src: []const u8) bool`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+True when `src` starts with a fat (`FAT_MAGIC`/`FAT_CIGAM`) header.
+
+
+### `fn fatCount(src: []const u8) usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Number of architectures in a fat binary (0 when not fat/truncated).
+
+
+### `fn fatArch(src: []const u8, index: usize) ?Arch`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Fat architecture entry `index` (20-byte records after the 8-byte header).
+
+
+### `fn commands(m: *const MachO) Commands`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Load-command walker starting at `m.cmdsOffset()` (first command).
+
+
+### `fn segmentAt(m: *const MachO, index: usize) ?Segment`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+The `index`-th segment command (both `LC_SEGMENT` widths count), decoded.
+
+
+### `fn segmentCount(m: *const MachO) usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Number of segment commands.
+
+
+### `fn decodeSegment(m: *const MachO, command: Command) ?Segment`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn sectionAt(m: *const MachO, seg: Segment, index: usize) ?Section`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Section `index` within `seg` (records follow the segment command:
+80 bytes each for 64-bit, 68 for 32-bit).
+
+
+### `fn symtab(m: *const MachO) ?Symtab`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+The `LC_SYMTAB` payload, when present.
+
+
+### `fn symbolAt(m: *const MachO, tab: Symtab, index: usize) ?Symbol`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Symbol `index` from `LC_SYMTAB` (16-byte `nlist_64`, 12-byte `nlist`).
+
+
+## Error Sets
+
+### `const ObjError = error`
+
+- `Invalid`
+- `Truncated`
+
+---
+
+# std.debug.pe
+Source: https://sog-web.github.io/docs/api/generated/std/debug/pe
+
+# API Reference: `std.debug.pe`
+
+Source: `debug/pe.ara`
+
+Reference generated from typed HIR by `araba doc`.
+
+---
+
+Read-only PE/COFF (PE32 and PE32+) header/section/symbol parser.
+
+`parse` follows the DOS stub `e_lfanew` pointer to the PE signature and
+decodes the COFF and optional headers; section and symbol records are
+then decoded on demand (`sectionAt`, `symbolAt`), bounds-checked, as
+views into the caller's buffer. `symbolCount` is the raw COFF symbol
+count from the header — auxiliary entries are counted in it, so symbol
+indexes walk the raw table (an auxiliary record follows its symbol).
+
+---
+
+## Structs
+
+### `const Pe = struct`
+
+Decoded PE32/PE32+ headers.
+
+
+| Field | Type |
+| --- | --- |
+| `src` | `[]const u8` |
+| `is64` | `bool` |
+| `machine` | `u16` |
+| `nsections` | `u16` |
+| `timestamp` | `u32` |
+| `symoff` | `u32` |
+| `nsyms` | `u32` |
+| `optsize` | `u16` |
+| `characteristics` | `u16` |
+| `entry` | `u32` |
+| `imagebase` | `u64` |
+| `sectable_off` | `usize` |
+
+### `const Section = struct`
+
+One section-table record (`name` is the NUL-trimmed 8-byte field).
+
+
+| Field | Type |
+| --- | --- |
+| `name` | `[]const u8` |
+| `vsize` | `u32` |
+| `vaddr` | `u32` |
+| `rawsize` | `u32` |
+| `rawptr` | `u32` |
+| `chars` | `u32` |
+
+### `const Symbol = struct`
+
+One COFF symbol record (18 bytes) with its name resolved — inline
+8-byte name, or the string-table offset form (first 4 bytes zero).
+`section` is the (signed) section number/index plus one as stored.
+
+
+| Field | Type |
+| --- | --- |
+| `name` | `[]const u8` |
+| `value` | `u32` |
+| `section` | `i16` |
+| `ty` | `u16` |
+| `storage` | `u8` |
+| `aux` | `u8` |
+
+## Functions
+
+### `fn u16At(src: []const u8, off: usize) ?u16`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn u32At(src: []const u8, off: usize) ?u32`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn u64At(src: []const u8, off: usize) ?u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn cstrAt(src: []const u8, off: usize) ?[]const u8`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn parse(src: []const u8) ObjError!Pe`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Parses DOS + PE + COFF + optional headers from `src`.
+
+
+### `fn sectionAt(pe: *const Pe, index: usize) ?Section`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Section-table record `index`, or `null` when out of range/truncated.
+
+
+### `fn sectionData(pe: *const Pe, sec: Section) ?[]const u8`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Raw file bytes of a section (bounds-checked against the buffer).
+
+
+### `fn symbolCount(pe: *const Pe) usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Raw COFF symbol count from the header (auxiliary entries included).
+
+
+### `fn symbolAt(pe: *const Pe, index: usize) ?Symbol`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Symbol-table record `index` (18-byte records at `symoff`). Names in the
+string-table form (first four bytes zero) resolve through the table that
+follows the symbol records.
+
+
+## Error Sets
+
+### `const ObjError = error`
+
+- `Invalid`
+- `Truncated`
+
+---
+
 # std.encoding
 Source: https://sog-web.github.io/docs/api/generated/std/encoding
 
@@ -23688,8 +24340,9 @@ Declaration reference generated from SIR by `araba doc` (imports are not resolve
 Encoding and decoding of text and binary formats.
 
 Members: `base64`, `base32`, `base58`, `hex`, `binary` (endian/varint
-helpers), `leb128`, `csv`, `json`, `toml`, `xml`, `yaml`, `html`, and
-`cbor`. Most are buffer-oriented (write into a caller destination and return
+helpers), `leb128`, `csv`, `json`, `toml`, `xml`, `yaml`, `html`,
+`aon`, `utf` (UTF-16/32 transcoding), `ini`, `punycode`, `ascii85`,
+`protobuf`, and `cbor`. Most are buffer-oriented (write into a caller destination and return
 a byte count) or view-oriented (no allocation); DOM-style parsers
 (`json.parse`) own their result and expose a `deinit`.
 
@@ -23697,6 +24350,8 @@ a byte count) or view-oriented (no allocation); DOM-style parsers
 
 ## Submodules
 
+- [`std.encoding.aon`](/docs/api/generated/std/encoding/aon)
+- [`std.encoding.ascii85`](/docs/api/generated/std/encoding/ascii85)
 - [`std.encoding.base32`](/docs/api/generated/std/encoding/base32)
 - [`std.encoding.base58`](/docs/api/generated/std/encoding/base58)
 - [`std.encoding.base64`](/docs/api/generated/std/encoding/base64)
@@ -23705,12 +24360,196 @@ a byte count) or view-oriented (no allocation); DOM-style parsers
 - [`std.encoding.csv`](/docs/api/generated/std/encoding/csv)
 - [`std.encoding.hex`](/docs/api/generated/std/encoding/hex)
 - [`std.encoding.html`](/docs/api/generated/std/encoding/html)
+- [`std.encoding.ini`](/docs/api/generated/std/encoding/ini)
 - [`std.encoding.json`](/docs/api/generated/std/encoding/json)
 - [`std.encoding.leb128`](/docs/api/generated/std/encoding/leb128)
+- [`std.encoding.protobuf`](/docs/api/generated/std/encoding/protobuf)
+- [`std.encoding.punycode`](/docs/api/generated/std/encoding/punycode)
 - [`std.encoding.toml`](/docs/api/generated/std/encoding/toml)
 - [`std.encoding.toml_float`](/docs/api/generated/std/encoding/toml_float)
+- [`std.encoding.utf`](/docs/api/generated/std/encoding/utf)
 - [`std.encoding.xml`](/docs/api/generated/std/encoding/xml)
 - [`std.encoding.yaml`](/docs/api/generated/std/encoding/yaml)
+
+---
+
+# std.encoding.aon
+Source: https://sog-web.github.io/docs/api/generated/std/encoding/aon
+
+# API Reference: `std.encoding.aon`
+
+Source: `encoding/aon.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+AON literal-data parser and formatter (the `araba.aon` notation).
+
+AON is Araba's native data notation: exactly the restricted literal
+grammar the compiler accepts for manifests and `*.aon` files — strings
+(single-line, triple-quoted, and raw `r"..."`), unsigned integers
+(decimal/`0x`/`0o`/`0b`), booleans, enum literals (`.name`), arrays,
+and struct literals (`".{ .field = value, ... }"`), with `//` and
+`/* */` comments. There are no floats, negatives, identifiers, or
+expressions. `parse` builds an owned `Value` tree (free it with
+`deinit`); strings/fields are duplicated through the caller's
+allocator. `format` renders the canonical form the compiler's own
+literal-data formatter accepts, so formatted output re-parses.
+
+---
+
+## Structs
+
+### `const Field = struct`
+
+One `.name = value` member of a struct literal.
+
+
+**Fields:**
+
+- `name`
+- `value`
+
+### `const Parser = struct`
+
+**Fields:**
+
+- `a`
+- `input`
+- `pos`
+
+**Methods:**
+
+- `fn skipWs(...)`
+- `fn peek(...)`
+- `fn peekOr(...)`
+- `fn dupRange(...)`
+- `fn hexValue(...)`
+- `fn appendUtf8(...)`
+- `fn decodeContent(...)`
+- `fn parseString(...)`
+- `fn parseInteger(...)`
+- `fn isNameStart(...)`
+- `fn isNameChar(...)`
+- `fn parseName(...)`
+- `fn parseValue(...)`
+- `fn parseStruct(...)`
+- `fn parseArray(...)`
+
+## Functions
+
+### `fn emptyValues(``)`
+
+### `fn emptyFields(``)`
+
+### `fn freeValues(`a, items, count`)`
+
+### `fn freeFields(`a, fields, count`)`
+
+### `fn parse(`a, input`)`
+
+Parse one AON literal document. The root may be any literal value,
+but manifests (and this formatter's output at the top level) use a
+struct literal. Trailing non-whitespace/comment data is `Invalid`.
+
+
+### `fn hexDigit(`nibble`)`
+
+### `fn formatInto(`dest, pos, value`)`
+
+### `fn putByte(`dest, pos, byte`)`
+
+### `fn putText(`dest, pos, text`)`
+
+### `fn format(`dest, value`)`
+
+Format `value` into `dest` in canonical AON form. Returns bytes
+written, or `error.BufferTooSmall`.
+
+
+### `fn formatAlloc(`a, value`)`
+
+Format `value` into a freshly allocated buffer (doubling growth).
+Caller frees with `a.free(u8, out)`.
+
+---
+
+# std.encoding.ascii85
+Source: https://sog-web.github.io/docs/api/generated/std/encoding/ascii85
+
+# API Reference: `std.encoding.ascii85`
+
+Source: `encoding/ascii85.ara`
+
+Reference generated from typed HIR by `araba doc`.
+
+---
+
+Ascii85 (Adobe) encoding over caller buffers — no allocation.
+
+Groups of 4 bytes become 5 characters in `'!'`..`'u'`; a trailing short
+group of `n` bytes becomes `n + 1` characters. A group of four zero bytes
+encodes as the single character `'z'` (and `'z'` is rejected inside a
+group, per the Adobe spec). Decoding ignores whitespace, accepts the
+`z` shorthand and short final groups, and rejects values above
+`u32` max, characters outside `'!'`..`'u'`, and a one-character final
+group. Optional `<~` / `~>` framing is *not* handled — pass the bare body.
+
+---
+
+## Functions
+
+### `fn encodedLen(src_len: usize) usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Bytes needed to Ascii85-encode `src_len` bytes (accounting for `z`).
+
+
+### `fn encode(dest: []u8, src: []const u8) Ascii85Error!usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Ascii85-encodes `src` into `dest`. Returns bytes written, or
+`error.BufferTooSmall` (nothing is written past `dest.len`).
+
+
+### `fn skipSpace(src: []const u8, pos: *usize) void`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn decodedLen(src: []const u8) ?usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Decoded byte count for Ascii85 `src` (whitespace ignored), or `null` on
+invalid input — use `decode` to learn which error occurred.
+
+
+### `fn decode(dest: []u8, src: []const u8) Ascii85Error!usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Decodes Ascii85 `src` into `dest`. Returns bytes written.
+
+
+## Error Sets
+
+### `const Ascii85Error = error`
+
+- `Invalid`
+- `BufferTooSmall`
 
 ---
 
@@ -24717,6 +25556,93 @@ with `allocator.free(u8, result)`.
 
 ---
 
+# std.encoding.ini
+Source: https://sog-web.github.io/docs/api/generated/std/encoding/ini
+
+# API Reference: `std.encoding.ini`
+
+Source: `encoding/ini.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+INI / `.env`-style configuration documents (view-based, no allocation).
+
+Lines are `key = value` or `key : value` (delimiter optional spacing),
+`[section]` headers, `;`/`#` full-line comments, and blank lines.
+Values are trimmed; a value wrapped in matching single or double quotes
+is unquoted (escapes are not processed — the bytes between the quotes are
+the value). Entries are views into the caller's input buffer, which must
+outlive any entry or value returned. `get` scans the document linearly,
+so duplicate keys resolve to the *last* occurrence (common `.env` overlay
+behaviour); `format` rewrites a validated document in canonical
+`key = value` form, dropping comments and blank lines.
+
+---
+
+## Structs
+
+### `const Entry = struct`
+
+One `key = value` pair, borrowing `section`, `key`, and `value` from the
+input document (`section` is empty for pairs before any header).
+
+
+**Fields:**
+
+- `section`
+- `key`
+- `value`
+
+### `const Iterator = struct`
+
+Iterator over the entries of an INI document (views into `input`).
+
+
+**Fields:**
+
+- `input`
+- `pos`
+- `section`
+
+**Methods:**
+
+- `fn init(...)`
+- `fn next(...)`
+
+  Next entry, or `null` at end of input. Errors are sticky: once a
+  malformed line is hit every later call returns the same error.
+
+
+## Functions
+
+### `fn trim(`s`)`
+
+### `fn unquote(`v`)`
+
+### `fn parse(`input`)`
+
+Validates the whole document; `error.InvalidLine` /
+`error.UnterminatedSection` on the first malformed line.
+
+
+### `fn get(`input, section, key`)`
+
+Last value for `key` under `section` (empty section = keys before any
+header), or `null` when absent or the document is malformed up to the
+match. The returned slice borrows `input`.
+
+
+### `fn appendBytes(`dest, pos, bytes`)`
+
+### `fn format(`dest, input`)`
+
+Rewrites `input` canonically (`[section]` headers, `key = value`, one
+entry per line, comments dropped) into `dest`. Returns bytes written.
+
+---
+
 # std.encoding.json
 Source: https://sog-web.github.io/docs/api/generated/std/encoding/json
 
@@ -24797,6 +25723,46 @@ diagnostics, and tooling, not package configuration.
 
 - `end`
 - `has_escape`
+
+### `const Scanner = struct`
+
+Escape `src` as a JSON string (including quotes) into `dest`. Returns the
+number of bytes written, or `null` if `dest` is too small. All control
+bytes are escaped (`\b`, `\f`, `\n`, `\r`, `\t`, or `\u00XX`).
+Streaming token scanner over an in-memory slice (Zig `Scanner`
+shape): `next` yields tokens, `expect` demands a specific kind, and
+`skipValue` consumes one complete JSON value (scalar or balanced
+container) without materializing it — the building block for
+streaming consumers that only need selected subtrees. `TokenStream`
+below is the `io.Reader` sibling with the same `skipValue`.
+
+
+**Fields:**
+
+- `lexer`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a scanner over `input` (borrowed).
+
+- `fn next(...)`
+
+  Next token, or `null` at EOF.
+
+- `fn expect(...)`
+
+  Consume the next token and require it to be `kind`.
+
+- `fn skipValue(...)`
+
+  Consume one complete JSON value (any scalar, or a balanced
+  array/object including nested containers, depth-limited like the
+  DOM parser). Commas/colons inside containers are consumed as part
+  of the value; the terminating comma/colon of the *enclosing*
+  container is not consumed.
+
 
 ### `const Value = struct`
 
@@ -25067,6 +26033,12 @@ keyword prefixes are rejected.
 
   Next token, or `null` at end of input.
 
+- `fn skipValue(...)`
+
+  Consume one complete JSON value (scalar or balanced container,
+  depth-limited) without materializing it. Mirrors `Scanner.skipValue`
+  for the streaming reader.
+
 
 ### `const OwnedDocument = struct`
 
@@ -25083,6 +26055,13 @@ borrows `input` for zero-copy strings, so both are released by `deinit`
 **Methods:**
 
 - `fn deinit(...)`
+
+### `const JsonMagnitude = struct`
+
+**Fields:**
+
+- `magnitude`
+- `negative`
 
 ## Functions
 
@@ -25151,11 +26130,6 @@ Read exactly four hex digits starting at `start` (after the `u`).
 
 
 ### `fn writeString(`dest, src`)`
-
-Escape `src` as a JSON string (including quotes) into `dest`. Returns the
-number of bytes written, or `null` if `dest` is too small. All control
-bytes are escaped (`\b`, `\f`, `\n`, `\r`, `\t`, or `\u00XX`).
-
 
 ### `fn writeNumber(`dest, value`)`
 
@@ -25295,6 +26269,31 @@ and integers/bools/floats/byte-slices become JSON scalars.
 
 Round-trip helper: `stringifyTyped` then `parse`.
 
+
+### `fn parseTyped(`a, input`)`
+
+Parse JSON text directly into a typed Ara value by reflection (the
+decode half of `stringifyTyped`): structs from objects by field name
+(missing fields are `UnexpectedToken`), enums from their `@tagName`
+strings, optionals from `null`/payload, tagged unions from
+`{"tag": name, "payload": ...}` (void cases omit `payload`), arrays
+and slices elementwise, scalars with range checks. Byte-slice fields
+are duplicated through `a` (caller frees them); `str` fields borrow
+the input unless the string needed escape decoding. Target types
+should be plain data:
+construction starts from `undefined` storage, so resource fields with
+`drop fn` must not be decode targets.
+
+
+### `fn jsonIntMagnitude(`value`)`
+
+### `fn forceSomeTag(`p`)`
+
+### `fn readTypedSlice(`a, out, value`)`
+
+### `fn readTypedArray(`a, out, value`)`
+
+### `fn readTypedInto(`a, value, out`)`
 
 ## Enums
 
@@ -25489,6 +26488,226 @@ Decode an SLEB128 value from the start of `src`.
 
 - `Overflow`
 - `UnexpectedEof`
+
+---
+
+# std.encoding.protobuf
+Source: https://sog-web.github.io/docs/api/generated/std/encoding/protobuf
+
+# API Reference: `std.encoding.protobuf`
+
+Source: `encoding/protobuf.ara`
+
+Reference generated from typed HIR by `araba doc`.
+
+---
+
+Protobuf wire-format primitives (RFC-style varint/tag codec).
+
+This is the low-level layer a generated or hand-written message codec is
+built on: `Iterator` walks fields of a message buffer yielding the field
+number, wire type, and payload (a borrowed slice for length-delimited
+fields, a varint/fixed value otherwise). Groups are rejected — modern
+schemas do not use them. Everything is bounds-checked; malformed input
+yields `error.Invalid` instead of reading past the buffer.
+
+---
+
+## Structs
+
+### `const Field = struct`
+
+One decoded field. Exactly one payload member is meaningful, selected by
+`wire`: `u64` for Varint, bytes for Len, `f64_bits`/`f32_bits` storage
+for I64/I32 (read them with `getF64`/`getF32`).
+
+
+| Field | Type |
+| --- | --- |
+| `number` | `u32` |
+| `wire` | `Wire` |
+| `varint` | `u64` |
+| `bytes` | `[]const u8` |
+| `fixed` | `u64` |
+
+### `const Iterator = struct`
+
+Field-walking iterator over one message buffer.
+
+
+| Field | Type |
+| --- | --- |
+| `src` | `[]const u8` |
+| `pos` | `usize` |
+
+## Functions
+
+### `fn init(src: []const u8) Iterator`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn next(self: *Iterator) ProtoError!?Field`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Next field, or `null` at end of buffer. `bytes` borrows `src`.
+
+
+### `fn putVarint(dest: []u8, offset: usize, value: u64) ProtoError!usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Encodes `value` as an unsigned LEB128 varint into `dest` at `offset`.
+Returns the number of bytes written.
+
+
+### `fn putTag(dest: []u8, offset: usize, number: u32, wire: Wire) ProtoError!usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Encodes a field tag: `(number << 3) | wire_type`.
+
+
+### `fn tag(number: u32, wire: Wire) u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Tag varint value for `number`/`wire` (pair with `putVarint`).
+
+
+### `fn wireBits(wire: Wire) u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn wireFromBits(bits: u64) ProtoError!Wire`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+### `fn getVarint(src: []const u8, pos: *usize) ProtoError!u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Reads one unsigned varint from `src` at `pos` (advanced past it). At most
+10 bytes, and the 10th must contribute only bit 0 (u64 range).
+
+
+### `fn zigzagDecode(value: u64) u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Zigzag-decodes a sint32/sint64 varint payload.
+
+
+### `fn zigzagEncode(value: i64) u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Zigzag-encodes a signed value into its varint payload bits.
+
+
+## Enums
+
+### `const Wire = enum`
+
+- `.Varint`
+- `.I64`
+- `.Len`
+- `.SGroup`
+- `.EGroup`
+- `.I32`
+
+## Error Sets
+
+### `const ProtoError = error`
+
+- `Invalid`
+- `Truncated`
+- `BufferTooSmall`
+
+---
+
+# std.encoding.punycode
+Source: https://sog-web.github.io/docs/api/generated/std/encoding/punycode
+
+# API Reference: `std.encoding.punycode`
+
+Source: `encoding/punycode.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+Punycode (RFC 3492) encoding for internationalized domain labels.
+
+`encode` turns a UTF-8 string into its ASCII punycode form (without the
+`xn--` prefix); `decode` reverses it. `toAsciiLabel` / `fromAsciiLabel`
+add and strip that prefix, passing pure-ASCII labels through unchanged.
+All operations are strict: overlong encodings, overflow, and invalid
+UTF-8 are rejected rather than approximated. No allocation — decode into
+a caller buffer validated by `decodedLen`, encode into one validated by
+`encodedLen` where the caller can bound it, or handle `error.BufferTooSmall`.
+
+---
+
+## Functions
+
+### `fn digitValue(`c`)`
+
+### `fn digitChar(`v`)`
+
+### `fn adapt(`delta, numpoints, firsttime`)`
+
+### `fn encodeUtf8(`cp, dest, pos`)`
+
+### `fn encode(`dest, src`)`
+
+Punycode-encodes UTF-8 `src` into `dest` (no `xn--` prefix). The basic
+(ASCII) codepoints are copied first, followed by `-` when any were
+present, then the encoded remainder. Returns bytes written.
+
+
+### `fn threshold(`k, bias`)`
+
+### `fn reserve(`pos, need, limit`)`
+
+### `fn decode(`dest, src`)`
+
+Punycode-decodes `src` into UTF-8 in `dest`. Returns bytes written.
+
+
+### `fn toAsciiLabel(`dest, label`)`
+
+Encodes `label` for DNS: pure-ASCII labels pass through; others gain the
+`xn--` prefix. Returns bytes written.
+
+
+### `fn fromAsciiLabel(`dest, label`)`
+
+Decodes a DNS label: `xn--` labels are punycode-decoded, others pass
+through. Returns bytes written.
+
+
+### `fn mapError(`err`)`
 
 ---
 
@@ -25826,6 +27045,84 @@ allocation failure.
 Render `value` exactly as C `snprintf("%.17g", value)`, including the
 `nan`/`inf`/`-0` spellings and the `%g` fixed/scientific switch. Returns the
 byte count, or `null` when `dest` is too small.
+
+---
+
+# std.encoding.utf
+Source: https://sog-web.github.io/docs/api/generated/std/encoding/utf
+
+# API Reference: `std.encoding.utf`
+
+Source: `encoding/utf.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+UTF-16 / UTF-32 transcoding against validated UTF-8.
+
+All conversions are strict: malformed UTF-8, lone surrogates, and
+out-of-range codepoints are errors, never replacement characters.
+Length helpers compute the exact destination size so callers can
+allocate once; encoders return `error.BufferTooSmall` before writing
+past the destination (partial output may already be present).
+
+---
+
+## Functions
+
+### `fn encodeUtf8(`cp, dest, pos`)`
+
+### `fn utf16Len(`src`)`
+
+Number of UTF-16 code units needed for validated UTF-8 `src`.
+
+
+### `fn encodeUtf16(`dest, src`)`
+
+Encode validated UTF-8 `src` as UTF-16 (surrogate pairs for astral
+codepoints). Returns code units written.
+
+
+### `fn nextUtf16(`src, index`)`
+
+### `fn utf8LenFromUtf16(`src`)`
+
+Byte length of `src` (UTF-16) transcoded to UTF-8, validated.
+
+
+### `fn decodeUtf16(`dest, src`)`
+
+Decode UTF-16 `src` (surrogate pairs joined, lone surrogates are
+`error.Invalid`) as UTF-8 into `dest`. Returns bytes written.
+
+
+### `fn utf8LenOf(`cp`)`
+
+### `fn utf32Len(`src`)`
+
+Codepoint count of validated UTF-8 `src` (= UTF-32 length).
+
+
+### `fn encodeUtf32(`dest, src`)`
+
+Encode validated UTF-8 `src` as UTF-32 codepoints.
+
+
+### `fn utf8LenFromUtf32(`src`)`
+
+Byte length of UTF-32 `src` transcoded to UTF-8, validated
+(surrogate values are `Invalid`, values above U+10FFFF `OutOfRange`).
+
+
+### `fn decodeUtf32(`dest, src`)`
+
+Decode UTF-32 `src` as UTF-8 into `dest`.
+
+
+### `fn validateScalar(`cp`)`
+
+### `fn mapUtf8Error(`err`)`
 
 ---
 
@@ -33855,7 +35152,7 @@ Source: https://sog-web.github.io/docs/api/generated/std/mem/endian
 
 Source: `mem/endian.ara`
 
-Reference generated from typed HIR by `araba doc`.
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
 
 ---
 
@@ -33903,714 +35200,167 @@ to the free codecs and stored on a `Cursor`.
 Slice-advancing cursor for sequential reads/writes.
 
 
-| Field | Type |
-| --- | --- |
-| `data` | `[]u8` |
-| `index` | `usize` |
-| `order` | `ByteOrder` |
+**Fields:**
+
+- `data`
+- `index`
+- `order`
+
+**Methods:**
+
+- `fn new(...)`
+
+  Create a cursor over `data` positioned at offset 0, using `order` for
+  every subsequent read/write. Borrows `data` mutably for the cursor's
+  lifetime; no copy.
+
+- `fn remaining(...)`
+
+  Number of bytes between the cursor position and the end of `data`
+  (0 once the cursor is at or past the end).
+
+- `fn readU16(...)`
+
+  Read a `u16` in the cursor's configured byte order, advancing the
+  cursor by 2 bytes. Returns `null` (without advancing) when fewer than 2
+  bytes remain.
+
+- `fn writeU16(...)`
+
+  Write `value` as a `u16` in the cursor's configured byte order,
+  advancing the cursor by 2 bytes. Returns 2, or `null` (without
+  advancing) when fewer than 2 bytes remain.
+
+- `fn readU32(...)`
+
+  Read a `u32` in the cursor's configured byte order, advancing the
+  cursor by 4 bytes. Returns `null` (without advancing) when fewer than 4
+  bytes remain.
+
+- `fn writeU32(...)`
+
+  Write `value` as a `u32` in the cursor's configured byte order,
+  advancing the cursor by 4 bytes. Returns 4, or `null` (without
+  advancing) when fewer than 4 bytes remain.
+
+- `fn readU64(...)`
+
+  Read a `u64` in the cursor's configured byte order, advancing the
+  cursor by 8 bytes. Returns `null` (without advancing) when fewer than 8
+  bytes remain.
+
+- `fn writeU64(...)`
+
+  Write `value` as a `u64` in the cursor's configured byte order,
+  advancing the cursor by 8 bytes. Returns 8, or `null` (without
+  advancing) when fewer than 8 bytes remain.
+
+- `fn readI8(...)`
+
+  Read a `i8` in the cursor's configured byte order, advancing the
+  cursor by 1 byte. Returns `null` (without advancing) when fewer than 1
+  bytes remain.
+
+- `fn writeI8(...)`
+
+  Write `value` as a `i8` in the cursor's configured byte order,
+  advancing the cursor by 1 byte. Returns 1, or `null` (without
+  advancing) when fewer than 1 bytes remain.
+
+- `fn readI16(...)`
+
+  Read a `i16` in the cursor's configured byte order, advancing the
+  cursor by 2 bytes. Returns `null` (without advancing) when fewer than 2
+  bytes remain.
+
+- `fn writeI16(...)`
+
+  Write `value` as a `i16` in the cursor's configured byte order,
+  advancing the cursor by 2 bytes. Returns 2, or `null` (without
+  advancing) when fewer than 2 bytes remain.
+
+- `fn readI32(...)`
+
+  Read a `i32` in the cursor's configured byte order, advancing the
+  cursor by 4 bytes. Returns `null` (without advancing) when fewer than 4
+  bytes remain.
+
+- `fn writeI32(...)`
+
+  Write `value` as a `i32` in the cursor's configured byte order,
+  advancing the cursor by 4 bytes. Returns 4, or `null` (without
+  advancing) when fewer than 4 bytes remain.
+
+- `fn readI64(...)`
+
+  Read a `i64` in the cursor's configured byte order, advancing the
+  cursor by 8 bytes. Returns `null` (without advancing) when fewer than 8
+  bytes remain.
+
+- `fn writeI64(...)`
+
+  Write `value` as a `i64` in the cursor's configured byte order,
+  advancing the cursor by 8 bytes. Returns 8, or `null` (without
+  advancing) when fewer than 8 bytes remain.
+
+- `fn readU128(...)`
+
+  Read a `u128` in the cursor's configured byte order, advancing the
+  cursor by 16 bytes. Returns `null` (without advancing) when fewer than 16
+  bytes remain.
+
+- `fn writeU128(...)`
+
+  Write `value` as a `u128` in the cursor's configured byte order,
+  advancing the cursor by 16 bytes. Returns 16, or `null` (without
+  advancing) when fewer than 16 bytes remain.
+
+- `fn readI128(...)`
+
+  Read a `i128` in the cursor's configured byte order, advancing the
+  cursor by 16 bytes. Returns `null` (without advancing) when fewer than 16
+  bytes remain.
+
+- `fn writeI128(...)`
+
+  Write `value` as a `i128` in the cursor's configured byte order,
+  advancing the cursor by 16 bytes. Returns 16, or `null` (without
+  advancing) when fewer than 16 bytes remain.
+
+- `fn readF32(...)`
+
+  Read four bytes and reinterpret them as an IEEE-754 single.
+
+- `fn writeF32(...)`
+
+  Write `value` as a `f32` in the cursor's configured byte order,
+  advancing the cursor by 4 bytes. Returns 4, or `null` (without
+  advancing) when fewer than 4 bytes remain.
+
+- `fn readF64(...)`
+
+  Read eight bytes and reinterpret them as an IEEE-754 double.
+
+- `fn writeF64(...)`
+
+  Write `value` as a `f64` in the cursor's configured byte order,
+  advancing the cursor by 8 bytes. Returns 8, or `null` (without
+  advancing) when fewer than 8 bytes remain.
+
+- `fn readBytes(...)`
+
+  Borrow the next `count` bytes as a mutable slice, advancing the
+  cursor. Returns null (without advancing) when fewer remain.
+
+- `fn writeBytes(...)`
+
+  Copy `bytes` into the buffer, advancing the cursor. Returns the byte
+  count, or null (without advancing) when they do not fit.
+
 
 ## Functions
 
-### `fn new(data: []u8, order: ByteOrder) Cursor`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Create a cursor over `data` positioned at offset 0, using `order` for
-every subsequent read/write. Borrows `data` mutably for the cursor's
-lifetime; no copy.
-
-
-### `fn remaining(self: *const Cursor) usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Number of bytes between the cursor position and the end of `data`
-(0 once the cursor is at or past the end).
-
-
-### `fn readU16(self: *Cursor) ?u16`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `u16` in the cursor's configured byte order, advancing the
-cursor by 2 bytes. Returns `null` (without advancing) when fewer than 2
-bytes remain.
-
-
-### `fn writeU16(self: *Cursor, value: u16) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `u16` in the cursor's configured byte order,
-advancing the cursor by 2 bytes. Returns 2, or `null` (without
-advancing) when fewer than 2 bytes remain.
-
-
-### `fn readU32(self: *Cursor) ?u32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `u32` in the cursor's configured byte order, advancing the
-cursor by 4 bytes. Returns `null` (without advancing) when fewer than 4
-bytes remain.
-
-
-### `fn writeU32(self: *Cursor, value: u32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `u32` in the cursor's configured byte order,
-advancing the cursor by 4 bytes. Returns 4, or `null` (without
-advancing) when fewer than 4 bytes remain.
-
-
-### `fn readU64(self: *Cursor) ?u64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `u64` in the cursor's configured byte order, advancing the
-cursor by 8 bytes. Returns `null` (without advancing) when fewer than 8
-bytes remain.
-
-
-### `fn writeU64(self: *Cursor, value: u64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `u64` in the cursor's configured byte order,
-advancing the cursor by 8 bytes. Returns 8, or `null` (without
-advancing) when fewer than 8 bytes remain.
-
-
-### `fn readI8(self: *Cursor) ?i8`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `i8` in the cursor's configured byte order, advancing the
-cursor by 1 byte. Returns `null` (without advancing) when fewer than 1
-bytes remain.
-
-
-### `fn writeI8(self: *Cursor, value: i8) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `i8` in the cursor's configured byte order,
-advancing the cursor by 1 byte. Returns 1, or `null` (without
-advancing) when fewer than 1 bytes remain.
-
-
-### `fn readI16(self: *Cursor) ?i16`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `i16` in the cursor's configured byte order, advancing the
-cursor by 2 bytes. Returns `null` (without advancing) when fewer than 2
-bytes remain.
-
-
-### `fn writeI16(self: *Cursor, value: i16) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `i16` in the cursor's configured byte order,
-advancing the cursor by 2 bytes. Returns 2, or `null` (without
-advancing) when fewer than 2 bytes remain.
-
-
-### `fn readI32(self: *Cursor) ?i32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `i32` in the cursor's configured byte order, advancing the
-cursor by 4 bytes. Returns `null` (without advancing) when fewer than 4
-bytes remain.
-
-
-### `fn writeI32(self: *Cursor, value: i32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `i32` in the cursor's configured byte order,
-advancing the cursor by 4 bytes. Returns 4, or `null` (without
-advancing) when fewer than 4 bytes remain.
-
-
-### `fn readI64(self: *Cursor) ?i64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `i64` in the cursor's configured byte order, advancing the
-cursor by 8 bytes. Returns `null` (without advancing) when fewer than 8
-bytes remain.
-
-
-### `fn writeI64(self: *Cursor, value: i64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `i64` in the cursor's configured byte order,
-advancing the cursor by 8 bytes. Returns 8, or `null` (without
-advancing) when fewer than 8 bytes remain.
-
-
-### `fn readU128(self: *Cursor) ?u128`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `u128` in the cursor's configured byte order, advancing the
-cursor by 16 bytes. Returns `null` (without advancing) when fewer than 16
-bytes remain.
-
-
-### `fn writeU128(self: *Cursor, value: u128) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `u128` in the cursor's configured byte order,
-advancing the cursor by 16 bytes. Returns 16, or `null` (without
-advancing) when fewer than 16 bytes remain.
-
-
-### `fn readI128(self: *Cursor) ?i128`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a `i128` in the cursor's configured byte order, advancing the
-cursor by 16 bytes. Returns `null` (without advancing) when fewer than 16
-bytes remain.
-
-
-### `fn writeI128(self: *Cursor, value: i128) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `i128` in the cursor's configured byte order,
-advancing the cursor by 16 bytes. Returns 16, or `null` (without
-advancing) when fewer than 16 bytes remain.
-
-
-### `fn readF32(self: *Cursor) ?f32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read four bytes and reinterpret them as an IEEE-754 single.
-
-
-### `fn writeF32(self: *Cursor, value: f32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `f32` in the cursor's configured byte order,
-advancing the cursor by 4 bytes. Returns 4, or `null` (without
-advancing) when fewer than 4 bytes remain.
-
-
-### `fn readF64(self: *Cursor) ?f64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read eight bytes and reinterpret them as an IEEE-754 double.
-
-
-### `fn writeF64(self: *Cursor, value: f64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a `f64` in the cursor's configured byte order,
-advancing the cursor by 8 bytes. Returns 8, or `null` (without
-advancing) when fewer than 8 bytes remain.
-
-
-### `fn readBytes(self: *Cursor, count: usize) ?[]u8`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Borrow the next `count` bytes as a mutable slice, advancing the
-cursor. Returns null (without advancing) when fewer remain.
-
-
-### `fn writeBytes(self: *Cursor, bytes: []const u8) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Copy `bytes` into the buffer, advancing the cursor. Returns the byte
-count, or null (without advancing) when they do not fit.
-
-
-### `fn readF32Le(buf: []const u8) ?f32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-IEEE-754 single-precision bit codec (little endian).
-
-
-### `fn readF32Be(buf: []const u8) ?f32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-IEEE-754 single-precision bit codec (big endian).
-
-
-### `fn writeF32Le(buf: []u8, value: f32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as an IEEE-754 single in little-endian bit order into
-`buf`'s first 4 bytes. Returns 4, or `null` when `buf` is shorter than
-4 bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeF32Be(buf: []u8, value: f32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as an IEEE-754 single in big-endian bit order into
-`buf`'s first 4 bytes. Returns 4, or `null` when `buf` is shorter than
-4 bytes. Mutates `buf`; no allocation.
-
-
-### `fn readF64Le(buf: []const u8) ?f64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-IEEE-754 double-precision bit codec (little endian).
-
-
-### `fn readF64Be(buf: []const u8) ?f64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-IEEE-754 double-precision bit codec (big endian).
-
-
-### `fn writeF64Le(buf: []u8, value: f64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as an IEEE-754 double in little-endian bit order into
-`buf`'s first 8 bytes. Returns 8, or `null` when `buf` is shorter than
-8 bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeF64Be(buf: []u8, value: f64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as an IEEE-754 double in big-endian bit order into
-`buf`'s first 8 bytes. Returns 8, or `null` when `buf` is shorter than
-8 bytes. Mutates `buf`; no allocation.
-
-
-### `fn readU16Le(buf: []const u8) ?u16`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `u16` from the first 2 bytes of `buf`.
-Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readU16Be(buf: []const u8) ?u16`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `u16` from the first 2 bytes of `buf`.
-Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeU16Le(buf: []u8, value: u16) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `u16` into the first
-2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeU16Be(buf: []u8, value: u16) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `u16` into the first
-2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn readU32Le(buf: []const u8) ?u32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `u32` from the first 4 bytes of `buf`.
-Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readU32Be(buf: []const u8) ?u32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `u32` from the first 4 bytes of `buf`.
-Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeU32Le(buf: []u8, value: u32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `u32` into the first
-4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeU32Be(buf: []u8, value: u32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `u32` into the first
-4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn readU64Le(buf: []const u8) ?u64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `u64` from the first 8 bytes of `buf`.
-Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readU64Be(buf: []const u8) ?u64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `u64` from the first 8 bytes of `buf`.
-Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeU64Le(buf: []u8, value: u64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `u64` into the first
-8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeU64Be(buf: []u8, value: u64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `u64` into the first
-8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn readI16Le(buf: []const u8) ?i16`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `i16` from the first 2 bytes of `buf`.
-Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readI16Be(buf: []const u8) ?i16`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `i16` from the first 2 bytes of `buf`.
-Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeI16Le(buf: []u8, value: i16) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `i16` into the first
-2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeI16Be(buf: []u8, value: i16) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `i16` into the first
-2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn readI32Le(buf: []const u8) ?i32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `i32` from the first 4 bytes of `buf`.
-Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readI32Be(buf: []const u8) ?i32`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `i32` from the first 4 bytes of `buf`.
-Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeI32Le(buf: []u8, value: i32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `i32` into the first
-4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeI32Be(buf: []u8, value: i32) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `i32` into the first
-4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn readI64Le(buf: []const u8) ?i64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `i64` from the first 8 bytes of `buf`.
-Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readI64Be(buf: []const u8) ?i64`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `i64` from the first 8 bytes of `buf`.
-Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeI64Le(buf: []u8, value: i64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `i64` into the first
-8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeI64Be(buf: []u8, value: i64) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `i64` into the first
-8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn readU128Le(buf: []const u8) ?u128`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `u128` from the first 16 bytes of `buf`.
-Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readU128Be(buf: []const u8) ?u128`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `u128` from the first 16 bytes of `buf`.
-Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeU128Le(buf: []u8, value: u128) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `u128` into the first
-16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeU128Be(buf: []u8, value: u128) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `u128` into the first
-16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn readI128Le(buf: []const u8) ?i128`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a little-endian `i128` from the first 16 bytes of `buf`.
-Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
-
-
-### `fn readI128Be(buf: []const u8) ?i128`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Read a big-endian `i128` from the first 16 bytes of `buf`.
-Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
-
-
-### `fn writeI128Le(buf: []u8, value: i128) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a little-endian `i128` into the first
-16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
-bytes. Mutates `buf`; no allocation.
-
-
-### `fn writeI128Be(buf: []u8, value: i128) ?usize`
-
-**Declared effects:** unannotated
-
-**Inferred effects:** `pure`
-
-Write `value` as a big-endian `i128` into the first
-16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
-bytes. Mutates `buf`; no allocation.
-
-
-## Generic Templates
-
-### `fn readInt(bytes: u8, order: ByteOrder) T`
-
-**Generics:** `T`
+### `fn readInt(`bytes, order`)`
 
 Read an integer of type `T` (any integer type up to 16 bytes) from
 `bytes` in `order`. Returns null when `bytes` is shorter than
@@ -34622,30 +35372,278 @@ const value = endian.readInt(u32, bytes, .Big) orelse return null;
 ```
 
 
-### `fn writeInt(dest: u8, value: T, order: ByteOrder) usize`
-
-**Generics:** `T`
+### `fn writeInt(`dest, value, order`)`
 
 Write `value` (any integer type up to 16 bytes) into `dest` in `order`.
 Returns the number of bytes written, or null when `dest` is shorter than
 `@sizeOf(T)`.
 
 
-### `fn byteSwap(x: T) T`
-
-**Generics:** `T`
+### `fn byteSwap(`x`)`
 
 Reverse the byte order of an integer (identity for one-byte types).
 Thin alias over the compiler `@byteSwap` builtin.
 
 
-### `fn cursorRead(cursor: Cursor) T`
+### `fn readF32Le(`buf`)`
 
-**Generics:** `T`
+IEEE-754 single-precision bit codec (little endian).
 
-### `fn cursorWrite(cursor: Cursor, value: T) usize`
 
-**Generics:** `T`
+### `fn readF32Be(`buf`)`
+
+IEEE-754 single-precision bit codec (big endian).
+
+
+### `fn writeF32Le(`buf, value`)`
+
+Write `value` as an IEEE-754 single in little-endian bit order into
+`buf`'s first 4 bytes. Returns 4, or `null` when `buf` is shorter than
+4 bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeF32Be(`buf, value`)`
+
+Write `value` as an IEEE-754 single in big-endian bit order into
+`buf`'s first 4 bytes. Returns 4, or `null` when `buf` is shorter than
+4 bytes. Mutates `buf`; no allocation.
+
+
+### `fn readF64Le(`buf`)`
+
+IEEE-754 double-precision bit codec (little endian).
+
+
+### `fn readF64Be(`buf`)`
+
+IEEE-754 double-precision bit codec (big endian).
+
+
+### `fn writeF64Le(`buf, value`)`
+
+Write `value` as an IEEE-754 double in little-endian bit order into
+`buf`'s first 8 bytes. Returns 8, or `null` when `buf` is shorter than
+8 bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeF64Be(`buf, value`)`
+
+Write `value` as an IEEE-754 double in big-endian bit order into
+`buf`'s first 8 bytes. Returns 8, or `null` when `buf` is shorter than
+8 bytes. Mutates `buf`; no allocation.
+
+
+### `fn readU16Le(`buf`)`
+
+Read a little-endian `u16` from the first 2 bytes of `buf`.
+Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readU16Be(`buf`)`
+
+Read a big-endian `u16` from the first 2 bytes of `buf`.
+Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeU16Le(`buf, value`)`
+
+Write `value` as a little-endian `u16` into the first
+2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeU16Be(`buf, value`)`
+
+Write `value` as a big-endian `u16` into the first
+2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn readU32Le(`buf`)`
+
+Read a little-endian `u32` from the first 4 bytes of `buf`.
+Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readU32Be(`buf`)`
+
+Read a big-endian `u32` from the first 4 bytes of `buf`.
+Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeU32Le(`buf, value`)`
+
+Write `value` as a little-endian `u32` into the first
+4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeU32Be(`buf, value`)`
+
+Write `value` as a big-endian `u32` into the first
+4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn readU64Le(`buf`)`
+
+Read a little-endian `u64` from the first 8 bytes of `buf`.
+Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readU64Be(`buf`)`
+
+Read a big-endian `u64` from the first 8 bytes of `buf`.
+Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeU64Le(`buf, value`)`
+
+Write `value` as a little-endian `u64` into the first
+8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeU64Be(`buf, value`)`
+
+Write `value` as a big-endian `u64` into the first
+8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn readI16Le(`buf`)`
+
+Read a little-endian `i16` from the first 2 bytes of `buf`.
+Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readI16Be(`buf`)`
+
+Read a big-endian `i16` from the first 2 bytes of `buf`.
+Returns `null` when `buf` is shorter than 2 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeI16Le(`buf, value`)`
+
+Write `value` as a little-endian `i16` into the first
+2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeI16Be(`buf, value`)`
+
+Write `value` as a big-endian `i16` into the first
+2 bytes of `buf`. Returns 2, or `null` when `buf` is shorter than 2
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn readI32Le(`buf`)`
+
+Read a little-endian `i32` from the first 4 bytes of `buf`.
+Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readI32Be(`buf`)`
+
+Read a big-endian `i32` from the first 4 bytes of `buf`.
+Returns `null` when `buf` is shorter than 4 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeI32Le(`buf, value`)`
+
+Write `value` as a little-endian `i32` into the first
+4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeI32Be(`buf, value`)`
+
+Write `value` as a big-endian `i32` into the first
+4 bytes of `buf`. Returns 4, or `null` when `buf` is shorter than 4
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn readI64Le(`buf`)`
+
+Read a little-endian `i64` from the first 8 bytes of `buf`.
+Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readI64Be(`buf`)`
+
+Read a big-endian `i64` from the first 8 bytes of `buf`.
+Returns `null` when `buf` is shorter than 8 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeI64Le(`buf, value`)`
+
+Write `value` as a little-endian `i64` into the first
+8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeI64Be(`buf, value`)`
+
+Write `value` as a big-endian `i64` into the first
+8 bytes of `buf`. Returns 8, or `null` when `buf` is shorter than 8
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn readU128Le(`buf`)`
+
+Read a little-endian `u128` from the first 16 bytes of `buf`.
+Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readU128Be(`buf`)`
+
+Read a big-endian `u128` from the first 16 bytes of `buf`.
+Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeU128Le(`buf, value`)`
+
+Write `value` as a little-endian `u128` into the first
+16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeU128Be(`buf, value`)`
+
+Write `value` as a big-endian `u128` into the first
+16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn readI128Le(`buf`)`
+
+Read a little-endian `i128` from the first 16 bytes of `buf`.
+Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
+
+
+### `fn readI128Be(`buf`)`
+
+Read a big-endian `i128` from the first 16 bytes of `buf`.
+Returns `null` when `buf` is shorter than 16 bytes. Borrows `buf`; no allocation.
+
+
+### `fn writeI128Le(`buf, value`)`
+
+Write `value` as a little-endian `i128` into the first
+16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn writeI128Be(`buf, value`)`
+
+Write `value` as a big-endian `i128` into the first
+16 bytes of `buf`. Returns 16, or `null` when `buf` is shorter than 16
+bytes. Mutates `buf`; no allocation.
+
+
+### `fn cursorRead(`cursor`)`
+
+### `fn cursorWrite(`cursor, value`)`
 
 ## Enums
 
@@ -55449,6 +56447,9 @@ the check is compiled out and the division runs.
 | `resolveFrame(address)` | `?ResolvedFrame` with `{ name, offset }` | `null` when unresolved | borrowed name |
 | `formatFrame(address, out)` | `name+0xoffset`, or a full-width hex address; returns the length (`0` if no whole token fits) | no | writes into `out` |
 | `formatStackSymbolized(capture, out)` | One symbolized entry per frame, with the same hex fallback | no | writes into `out` |
+| `std.debug.elf` | `parse`, `sectionAt`, `sectionName`, `programAt`, `symbolAt` over an ELF buffer | `ObjError` | no; views into your buffer |
+| `std.debug.macho` | `parse`, `commands`, `segmentAt`, `sectionAt`, `symtab`, `symbolAt`, fat `fatArch` | `ObjError` | no; views into your buffer |
+| `std.debug.pe` | `parse`, `sectionAt`, `sectionData`, `symbolAt` over a PE/COFF buffer | `ObjError` | no; views into your buffer |
 
 Whether `assert` fires depends on `builtin.assertions`: on in Debug and
 ReleaseSafe, off in the modes that drop safety checks.
@@ -55499,6 +56500,16 @@ fn main() u8 {
 `todo` always aborts, in every build mode, so unfinished code cannot slip into a
 release quietly.
 
+### Introspect object files
+
+`std.debug.elf`, `std.debug.macho`, and `std.debug.pe` are read-only parsers
+for the three executable/object formats. Each `parse` validates the header and
+decodes it once; section, segment, program-header, and symbol accessors then
+decode on demand, bounds-checked, returning `null` instead of reading past
+your buffer. Names and section bytes are views into the buffer you passed in,
+so keep it alive while you use them. Extended ELF section numbering is not
+resolved, and PE `symbolCount` counts raw COFF records including auxiliaries.
+
 ## Pitfalls
 
 - **An assert may not run.** It is compiled out in assertion-disabled modes. Never
@@ -55523,7 +56534,10 @@ release quietly.
 ## Full API
 
 [std.debug](/docs/api/generated/std/debug) and
-[std.debug_dwarf](/docs/api/generated/std/debug_dwarf) list every declaration.
+[std.debug_dwarf](/docs/api/generated/std/debug_dwarf),
+[std.debug.elf](/docs/api/generated/std/debug/elf),
+[std.debug.macho](/docs/api/generated/std/debug/macho), and
+[std.debug.pe](/docs/api/generated/std/debug/pe) list every declaration.
 
 ---
 
@@ -55562,8 +56576,9 @@ const json = @import("std.encoding.json");
 const csv = @import("std.encoding.csv");
 ```
 
-The other leaves are `base32`, `base58`, `leb128`, `binary`, `toml`, `yaml`, `xml`,
-`html`, and `cbor`.
+The buffer-oriented leaves also include `base32`, `base58`, `leb128`, `binary`,
+`utf`, `punycode`, `ascii85`, and `protobuf`; the document formats also include
+`toml`, `yaml`, `xml`, `html`, `cbor`, `aon`, and `ini`.
 
 ## A first example
 
@@ -55612,6 +56627,27 @@ destination is too small. Ask the module how large the destination must be with
 | `toml` | `parse(table, src)` into a `Table`; `getString`, `getInt`, `getBool` | `ParseError` | the table owns its entries |
 | `html` | `escapeInto(dest, text)`, `escapeAlloc`, `unescapeAlloc`, `escapedLength` | `null` on a short buffer | `*Alloc` forms return memory you free |
 | `cbor` | `Value` constructors (`unsigned`, `text`, `array`, `map`, ...) and accessors | `CborError` | borrows the slices you give it |
+| `aon` | `parse(allocator, input)`, `format`/`formatAlloc`, `Value.get`/`at`/`asString`/`asInt` | `AonError` | `parse` returns an owning `Value`; `formatAlloc` returns bytes you free |
+| `utf` | `encodeUtf16`/`decodeUtf16`, `encodeUtf32`/`decodeUtf32`, `utf16Len`, `utf8LenFromUtf16`, ... | `UtfError` | no; strict surrogate/range checks |
+| `ini` | `parse(input)`, `get`, `format`, `Iterator` | `IniError` | no; entries are views into your input |
+| `punycode` | `encode`, `decode`, `toAsciiLabel`, `fromAsciiLabel` | `PunycodeError` | no |
+| `ascii85` | `encode`, `decode`, `encodedLen`, `decodedLen` | `Ascii85Error` | no |
+| `protobuf` | `Iterator` over fields, `putVarint`/`getVarint`, `putTag`, `zigzagEncode`/`zigzagDecode` | `ProtoError` | no; payloads borrow the message |
+
+For typed data, `json.Scanner` is a zero-copy token walker over a slice
+(`next`/`expect`/`skipValue`), and `json.TokenStream.skipValue` does the same
+over a streaming reader. `json.parseTyped(T, allocator, input)` decodes into a
+plain-data `T` (structs field-by-field, tagged unions via `{"tag": ..., "payload": ...}`,
+enums by name, slices/arrays elementwise, integers range-checked, byte-slice
+fields duplicated through the allocator), and `json.stringifyTyped(allocator, value)`
+writes a `T` back out. Both are comptime-reflected, so `T` must be a concrete
+data type in your module.
+
+AON (`std.encoding.aon`) is the parser/formatter for Araba's own literal-data
+notation — the same grammar as `araba.aon` and `version.aon`. `parse` builds an
+owning `Value` tree (`get`/`at`/`asString`/`asInt`/`asBool`/`asEnumLiteral`);
+`formatAlloc` renders it back. INI documents are the opposite trade: view-based,
+no allocation, values borrowed from your input buffer.
 
 JSON numbers keep their precision: an integer that fits `i64` is `Kind.Int`,
 a larger one is kept as its exact digits (`Kind.BigInt`), and a decimal is
@@ -55753,7 +56789,13 @@ fn main() u8 {
 [std.encoding](/docs/api/generated/std/encoding) lists every leaf, including
 [json](/docs/api/generated/std/encoding/json),
 [csv](/docs/api/generated/std/encoding/csv),
-[base64](/docs/api/generated/std/encoding/base64), and
+[base64](/docs/api/generated/std/encoding/base64),
+[aon](/docs/api/generated/std/encoding/aon),
+[utf](/docs/api/generated/std/encoding/utf),
+[ini](/docs/api/generated/std/encoding/ini),
+[punycode](/docs/api/generated/std/encoding/punycode),
+[ascii85](/docs/api/generated/std/encoding/ascii85),
+[protobuf](/docs/api/generated/std/encoding/protobuf), and
 [hex](/docs/api/generated/std/encoding/hex).
 
 ---
