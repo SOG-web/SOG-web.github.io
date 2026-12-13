@@ -150,6 +150,185 @@ decompressed bytes; `finish` verifies the terminator was reached.
   Release the zlib stream state. Idempotent.
 
 
+### `const GzipWriter = struct`
+
+Streaming gzip writer over any `io.Writer`, driven by a `Deflater` in
+`.Gzip` container mode. `write` consumes all of `data` (looping until
+the deflater accepts it); `finish` flushes the stream terminator.
+Call `finish` before dropping, or the trailer is lost. Codec failures
+surface as `io.StreamError.Failed`. The deflater owns zlib state from
+`allocator` and is released by this writer's drop.
+
+
+**Fields:**
+
+- `deflater`
+- `inner`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a gzip writer compressing into `writer`, staging compressed
+  output through `out_buffer` (caller-owned, non-empty).
+
+- `fn write(...)`
+
+  Compress one chunk; returns `data.len` (all input accepted) or a
+  stream error. Compressed bytes may be buffered inside zlib until
+  `finish` when `out_buffer` is large.
+
+- `fn finish(...)`
+
+  Write the gzip trailer. Idempotent after success.
+
+
+### `const GzipReader = struct`
+
+Streaming gzip reader over any `io.Reader`, driven by an `Inflater` in
+`.Gzip` container mode. Reads decompress through caller-owned in/out
+scratch buffers, so memory stays bounded regardless of input size.
+Multi-member gzip files stop at the end of the first member (the
+inflater reports stream end there). Truncated or corrupt input is
+`error.Failed`. The inflater owns zlib state from `allocator`.
+
+
+**Fields:**
+
+- `inflater`
+- `inner`
+- `in_buffer`
+- `produced`
+- `pos`
+- `at_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a gzip reader decompressing from `reader` through the
+  caller-owned `in_buffer`/`out_buffer` scratch pair (both non-empty).
+
+- `fn refill(...)`
+
+### `const ZstdWriter = struct`
+
+Streaming zstd writer over any `io.Writer`, driven by a
+`ZSTD_CStream` context. `write` consumes all input (looping until the
+stream accepts it, given output space in `out_buffer`); `finish`
+ends the frame. The context is freed by this writer's drop. Codec
+failures surface as `io.StreamError.Failed`.
+
+
+**Fields:**
+
+- `ctx`
+- `inner`
+- `out_buffer`
+- `ended`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a zstd writer at compression `level` (zstd levels, default
+  3) staging output through caller-owned `out_buffer` (non-empty).
+
+- `fn ctxPtr(...)`
+- `fn write(...)`
+
+  Compress one chunk; returns `data.len` on success.
+
+- `fn finish(...)`
+
+  End the frame. Idempotent after success.
+
+
+### `const ZstdReader = struct`
+
+Streaming zstd reader over any `io.Reader`, driven by a
+`ZSTD_DStream` context. Decompression writes straight into the caller's
+`dest` through caller-owned `in_buffer` scratch, so memory stays
+bounded. Concatenated frames decode transparently. Truncated or
+corrupt input is `error.Failed`.
+
+
+**Fields:**
+
+- `ctx`
+- `inner`
+- `in_buffer`
+- `in_pos`
+- `in_len`
+- `frame_complete`
+- `input_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a zstd reader decompressing from `reader` through the
+  caller-owned `in_buffer` scratch (non-empty).
+
+
+### `const BrotliWriter = struct`
+
+Streaming brotli writer over any `io.Writer`, driven by a
+`BrotliEncoderState`. `write` consumes all input (PROCESS operation,
+looping until accepted); `finish` runs FINISH until the encoder
+reports finished. The state is destroyed by this writer's drop.
+Codec failures surface as `io.StreamError.Failed`.
+
+
+**Fields:**
+
+- `state`
+- `inner`
+- `out_buffer`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a brotli writer at `quality` (0..11, default 6) staging
+  output through caller-owned `out_buffer` (non-empty).
+
+- `fn write(...)`
+
+  Compress one chunk; returns `data.len` on success.
+
+- `fn finish(...)`
+
+  Finish the stream. Idempotent after success.
+
+
+### `const BrotliReader = struct`
+
+Streaming brotli reader over any `io.Reader`, driven by a
+`BrotliDecoderState`. Decompression writes straight into the caller's
+`dest` through caller-owned `in_buffer` scratch. Truncated or corrupt
+input is `error.Failed` (detected as a decode call that makes no
+progress with input remaining, or EOF before the stream finished).
+
+
+**Fields:**
+
+- `state`
+- `inner`
+- `in_buffer`
+- `in_pos`
+- `in_len`
+- `input_eof`
+- `done`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a brotli reader decompressing from `reader` through the
+  caller-owned `in_buffer` scratch (non-empty).
+
+
 ## Functions
 
 ### `fn compress(`dest, src`)`
@@ -232,6 +411,13 @@ Decompress `.xz` container data from `src` into `dest`.
 ### `fn streamPtr(`stream`)`
 
 ### `fn streamSize(``)`
+
+### `fn writeAllTo(`writer, data`)`
+
+Short-write loop over a dyn writer (same contract as the interface
+default `writeAll`, inlined so the streaming wrappers' inherent write
+methods do not pull in the may-reallocate effect of the dyn dispatch).
+
 
 ### `fn deflateRaw(`dest, src, level`)`
 

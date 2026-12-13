@@ -120,6 +120,7 @@
 - [Operating system capabilities](https://sog-web.github.io/docs/api/std/os): std.os — environment variables, child processes, signals, terminals, dynamic loading, file-descriptor helpers, and a poller for event-driven servers.
 - [Platform detection](https://sog-web.github.io/docs/api/std/platform): std.platform — facts about the compile target and the selector that picks the matching platform package.
 - [Synchronization](https://sog-web.github.io/docs/api/std/sync): std.sync — atomics, mutexes, read/write locks, condition variables, once, wait groups, semaphores, cells, tasks, futures, channels, and boxed closures.
+- [Terminal](https://sog-web.github.io/docs/api/std/term): std.term — declarative ANSI styling and terminal progress reporting with a non-TTY fallback.
 - [Text](https://sog-web.github.io/docs/api/std/text): std.text — byte strings, number conversion, owned UTF-8 strings, regular expressions, glob patterns, and formatting.
 - [Time](https://sog-web.github.io/docs/api/std/time): std.time — measure elapsed time, work with durations, read and format dates, sleep, and keep tests deterministic with a fake clock.
 - [Tooling](https://sog-web.github.io/docs/api/std/tooling): Testing assertions and allocator doubles, benchmarks, heaps and other data structures, compression and archives, object pools, random numbers, the event bus, and the line editor.
@@ -381,6 +382,7 @@
 - [std.sync.concurrency](https://sog-web.github.io/docs/api/generated/std/sync/concurrency): Generated API reference for std.sync.concurrency.
 - [std.sync.epoch](https://sog-web.github.io/docs/api/generated/std/sync/epoch): Generated API reference for std.sync.epoch.
 - [std.sync.hazard](https://sog-web.github.io/docs/api/generated/std/sync/hazard): Generated API reference for std.sync.hazard.
+- [std.term](https://sog-web.github.io/docs/api/generated/std/term): Generated API reference for std.term.
 - [std.testing](https://sog-web.github.io/docs/api/generated/std/testing): Generated API reference for std.testing.
 - [std.testing.bench](https://sog-web.github.io/docs/api/generated/std/testing/bench): Generated API reference for std.testing.bench.
 - [std.text](https://sog-web.github.io/docs/api/generated/std/text): Generated API reference for std.text.

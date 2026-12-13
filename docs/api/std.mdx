@@ -84,6 +84,7 @@ declaration.
 | [Debug](/docs/api/std/debug) | Assertions, `todo`, stack capture and symbol names |
 | [Meta and build](/docs/api/std/meta) | The `build.ara` graph, SemVer, tokenizer, enum construction |
 | [Tooling](/docs/api/std/tooling) | Tests and benchmarks, compression and archives, random generators, event bus, line editor |
+| [Terminal](/docs/api/std/term) | ANSI styling and progress reporting with non-TTY fallback |
 
 ## How the library is organized
 

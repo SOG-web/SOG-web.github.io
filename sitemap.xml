@@ -196,6 +196,7 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/sync/epoch</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/sync/hazard</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/sync</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/term</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/testing/bench</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/testing</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/text/fmt</loc></url>
@@ -250,6 +251,7 @@
   <url><loc>https://sog-web.github.io/docs/api/std/os</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/std/platform</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/std/sync</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/std/term</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/std/text</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/std/time</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/std/tooling</loc></url>

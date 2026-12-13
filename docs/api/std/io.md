@@ -89,6 +89,14 @@ let one function accept any type that implements the interface.
 | `sliceWriter(dest)` | Write into a caller buffer: `writeAll` returns the count or `null`; `written()` gives the filled prefix | `null` if full | you own `dest` |
 | `bufReader(reader, buffer)` | Buffer another reader: `read`, `readLine`, `readUntil` | `bufio.Error`; `null` at end | you own `buffer` |
 | `bufWriter(writer, buffer)` | Buffer another writer: `bufWriteAll`, then `flush` | `bufio.Error` | you own `buffer` |
+| `limitReader(reader, count)` | `Reader` that stops after `count` bytes without draining the source | `StreamError` | no |
+| `chainReader(first, second)` | Concatenation of two readers, drained in order | `StreamError` | no |
+| `countingReader(reader)`, `countingWriter(writer)` | Wrappers tallying bytes passed through (`bytesRead()` / `bytesWritten()`) | `StreamError` | no |
+| `teeWriter(primary, secondary)` | Every accepted write is mirrored to a second writer | `StreamError` | no |
+| `multiWriter(writers)` | Fan-out: every buffer written in full to each writer | `StreamError` | no |
+| `BitReader.init(reader)`, `BitWriter.init(writer)` | LSB-first bit streams (DEFLATE order): `readBits`/`writeBits`, `alignToByte`, `flush` | `StreamError` | no |
+| `pipe(buffer)` with `pipe.reader()` / `pipe.writer()` | Bounded in-memory pipe between threads over caller storage; `closeWriter()` drains then EOFs, `closeReader()` fails later writes | `StreamError.Failed` | you own `buffer`; drop-managed inside |
+| `cursor(buffer)` + `Seekable` | Seekable in-memory stream (`seek`/`tell` with `Whence`) over a fixed buffer; writes past the end fail | `SeekError`, `StreamError` | no |
 | `scanSplit(input, sep, out)`, `scanLines(input, out)` | Split input into views stored in `out`; return how many | no | views borrow `input` |
 
 ### `std.io.printf`

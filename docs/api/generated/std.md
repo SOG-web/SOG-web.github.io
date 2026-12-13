@@ -20,7 +20,8 @@ module (`std.mem`, `std.collections`, `std.text`, `std.io`, `std.fs`,
 `std.net`, `std.time`, `std.sync`, `std.atomic`, `std.crypto`, `std.hash`,
 `std.encoding`, `std.compress`, `std.log`, `std.console`, `std.testing`,
 `std.math`, `std.debug`, `std.meta`, `std.cli`, `std.readline`,
-`std.eventbus`, `std.rand`, `std.os`, `std.process`, `std.platform`).
+`std.eventbus`, `std.rand`, `std.os`, `std.process`, `std.platform`,
+`std.term`).
 
 ## Ara-native domain layout
 
@@ -88,6 +89,7 @@ so every example imports the specific module directly
 - [`std.rand`](/docs/api/generated/std/rand)
 - [`std.readline`](/docs/api/generated/std/readline)
 - [`std.sync`](/docs/api/generated/std/sync)
+- [`std.term`](/docs/api/generated/std/term)
 - [`std.testing`](/docs/api/generated/std/testing)
 - [`std.text`](/docs/api/generated/std/text)
 - [`std.time`](/docs/api/generated/std/time)

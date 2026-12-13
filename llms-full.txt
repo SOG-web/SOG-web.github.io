@@ -15024,7 +15024,8 @@ module (`std.mem`, `std.collections`, `std.text`, `std.io`, `std.fs`,
 `std.net`, `std.time`, `std.sync`, `std.atomic`, `std.crypto`, `std.hash`,
 `std.encoding`, `std.compress`, `std.log`, `std.console`, `std.testing`,
 `std.math`, `std.debug`, `std.meta`, `std.cli`, `std.readline`,
-`std.eventbus`, `std.rand`, `std.os`, `std.process`, `std.platform`).
+`std.eventbus`, `std.rand`, `std.os`, `std.process`, `std.platform`,
+`std.term`).
 
 ## Ara-native domain layout
 
@@ -15092,6 +15093,7 @@ so every example imports the specific module directly
 - [`std.rand`](/docs/api/generated/std/rand)
 - [`std.readline`](/docs/api/generated/std/readline)
 - [`std.sync`](/docs/api/generated/std/sync)
+- [`std.term`](/docs/api/generated/std/term)
 - [`std.testing`](/docs/api/generated/std/testing)
 - [`std.text`](/docs/api/generated/std/text)
 - [`std.time`](/docs/api/generated/std/time)
@@ -19810,6 +19812,185 @@ decompressed bytes; `finish` verifies the terminator was reached.
   Release the zlib stream state. Idempotent.
 
 
+### `const GzipWriter = struct`
+
+Streaming gzip writer over any `io.Writer`, driven by a `Deflater` in
+`.Gzip` container mode. `write` consumes all of `data` (looping until
+the deflater accepts it); `finish` flushes the stream terminator.
+Call `finish` before dropping, or the trailer is lost. Codec failures
+surface as `io.StreamError.Failed`. The deflater owns zlib state from
+`allocator` and is released by this writer's drop.
+
+
+**Fields:**
+
+- `deflater`
+- `inner`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a gzip writer compressing into `writer`, staging compressed
+  output through `out_buffer` (caller-owned, non-empty).
+
+- `fn write(...)`
+
+  Compress one chunk; returns `data.len` (all input accepted) or a
+  stream error. Compressed bytes may be buffered inside zlib until
+  `finish` when `out_buffer` is large.
+
+- `fn finish(...)`
+
+  Write the gzip trailer. Idempotent after success.
+
+
+### `const GzipReader = struct`
+
+Streaming gzip reader over any `io.Reader`, driven by an `Inflater` in
+`.Gzip` container mode. Reads decompress through caller-owned in/out
+scratch buffers, so memory stays bounded regardless of input size.
+Multi-member gzip files stop at the end of the first member (the
+inflater reports stream end there). Truncated or corrupt input is
+`error.Failed`. The inflater owns zlib state from `allocator`.
+
+
+**Fields:**
+
+- `inflater`
+- `inner`
+- `in_buffer`
+- `produced`
+- `pos`
+- `at_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a gzip reader decompressing from `reader` through the
+  caller-owned `in_buffer`/`out_buffer` scratch pair (both non-empty).
+
+- `fn refill(...)`
+
+### `const ZstdWriter = struct`
+
+Streaming zstd writer over any `io.Writer`, driven by a
+`ZSTD_CStream` context. `write` consumes all input (looping until the
+stream accepts it, given output space in `out_buffer`); `finish`
+ends the frame. The context is freed by this writer's drop. Codec
+failures surface as `io.StreamError.Failed`.
+
+
+**Fields:**
+
+- `ctx`
+- `inner`
+- `out_buffer`
+- `ended`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a zstd writer at compression `level` (zstd levels, default
+  3) staging output through caller-owned `out_buffer` (non-empty).
+
+- `fn ctxPtr(...)`
+- `fn write(...)`
+
+  Compress one chunk; returns `data.len` on success.
+
+- `fn finish(...)`
+
+  End the frame. Idempotent after success.
+
+
+### `const ZstdReader = struct`
+
+Streaming zstd reader over any `io.Reader`, driven by a
+`ZSTD_DStream` context. Decompression writes straight into the caller's
+`dest` through caller-owned `in_buffer` scratch, so memory stays
+bounded. Concatenated frames decode transparently. Truncated or
+corrupt input is `error.Failed`.
+
+
+**Fields:**
+
+- `ctx`
+- `inner`
+- `in_buffer`
+- `in_pos`
+- `in_len`
+- `frame_complete`
+- `input_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a zstd reader decompressing from `reader` through the
+  caller-owned `in_buffer` scratch (non-empty).
+
+
+### `const BrotliWriter = struct`
+
+Streaming brotli writer over any `io.Writer`, driven by a
+`BrotliEncoderState`. `write` consumes all input (PROCESS operation,
+looping until accepted); `finish` runs FINISH until the encoder
+reports finished. The state is destroyed by this writer's drop.
+Codec failures surface as `io.StreamError.Failed`.
+
+
+**Fields:**
+
+- `state`
+- `inner`
+- `out_buffer`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a brotli writer at `quality` (0..11, default 6) staging
+  output through caller-owned `out_buffer` (non-empty).
+
+- `fn write(...)`
+
+  Compress one chunk; returns `data.len` on success.
+
+- `fn finish(...)`
+
+  Finish the stream. Idempotent after success.
+
+
+### `const BrotliReader = struct`
+
+Streaming brotli reader over any `io.Reader`, driven by a
+`BrotliDecoderState`. Decompression writes straight into the caller's
+`dest` through caller-owned `in_buffer` scratch. Truncated or corrupt
+input is `error.Failed` (detected as a decode call that makes no
+progress with input remaining, or EOF before the stream finished).
+
+
+**Fields:**
+
+- `state`
+- `inner`
+- `in_buffer`
+- `in_pos`
+- `in_len`
+- `input_eof`
+- `done`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a brotli reader decompressing from `reader` through the
+  caller-owned `in_buffer` scratch (non-empty).
+
+
 ## Functions
 
 ### `fn compress(`dest, src`)`
@@ -19892,6 +20073,13 @@ Decompress `.xz` container data from `src` into `dest`.
 ### `fn streamPtr(`stream`)`
 
 ### `fn streamSize(``)`
+
+### `fn writeAllTo(`writer, data`)`
+
+Short-write loop over a dyn writer (same contract as the interface
+default `writeAll`, inlined so the streaming wrappers' inherent write
+methods do not pull in the may-reallocate effect of the dyn dispatch).
+
 
 ### `fn deflateRaw(`dest, src, level`)`
 
@@ -20547,6 +20735,134 @@ Writer that appends tar members to a caller-owned buffer.
   Append the two zero blocks that terminate an archive.
 
 
+### `const StreamEntry = struct`
+
+One archive member from `StreamIterator`: parsed header plus resolved
+name. `name`/`header` views point into the iterator's internal buffers
+and are overwritten by the next `next()` call; consume the entry data
+(via the iterator) before advancing.
+
+
+**Fields:**
+
+- `header`
+- `name`
+- `size`
+
+### `const StreamIterator = struct`
+
+Streaming tar reader over any `io.Reader`: entries are produced one at
+a time and entry data is read through the iterator itself
+(`readData`, or the `io.Reader` impl, which reads the *current*
+entry's data and returns 0 at its end). `next()` skips any unread
+data and block padding of the previous entry. GNU long names/links
+and pax headers are resolved transparently, capped at the iterator's
+internal buffers (long-name/link records over 512 bytes and pax
+records over 2048 bytes are `error.Unsupported`). Memory is bounded
+regardless of archive size.
+
+
+**Fields:**
+
+- `inner`
+- `block`
+- `scratch`
+- `longname_buf`
+- `longlink_buf`
+- `pax_buf`
+- `pending_name`
+- `pending_link`
+- `pending_size`
+- `data_remaining`
+- `data_padding`
+- `at_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a streaming iterator over `reader`.
+
+- `fn readBlock(...)`
+- `fn readExactChunk(...)`
+- `fn skipBytes(...)`
+- `fn skipRemaining(...)`
+- `fn resolvedName(...)`
+- `fn resolvedLink(...)`
+- `fn clearPending(...)`
+- `fn next(...)`
+
+  Return the next archive member, or `null` at the terminator/end.
+  Any unread data of the previous entry is skipped first.
+
+- `fn readData(...)`
+
+  Read up to `dest.len` bytes of the current entry's data (0 at the
+  entry end). EOF before the entry's declared size is
+  `error.Failed`. The block padding after the data is skipped lazily
+  by the next `next()` call.
+
+
+### `const StreamWriter = struct`
+
+Streaming tar writer over any `io.Writer`. Sequence: `writeEntryHeader`
+(declares name/size/type), `writeData` chunks totaling exactly `size`,
+`finishEntry` (pads to the 512 block boundary), and finally `finish`
+(two zero blocks). GNU long-name/long-link records and the ustar
+prefix split are emitted exactly as the buffered `Writer` does.
+State errors and underlying writer failures are `error.Failed`.
+
+
+**Fields:**
+
+- `inner`
+- `block`
+- `finished`
+- `in_entry`
+- `remaining`
+- `padding`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a streaming writer over `writer`.
+
+- `fn writeZeros(...)`
+- `fn writeHeader(...)`
+- `fn writeLongRecord(...)`
+- `fn writeEntryHeader(...)`
+
+  Begin an entry: emit any long-name/long-link records and the ustar
+  header for `size` data bytes that `writeData` must then supply.
+
+- `fn writeData(...)`
+
+  Supply the next chunk of the current entry's data. Writing the
+  final chunk flushes the block padding.
+
+- `fn finishEntry(...)`
+
+  Close the current entry. Fails while declared data is still owed;
+  for a fully written entry the padding is already flushed.
+
+- `fn writeFile(...)`
+
+  Append a complete regular-file entry from one in-memory chunk.
+
+- `fn writeDir(...)`
+
+  Append a directory member (name conventionally ends in `/`).
+
+- `fn writeSymLink(...)`
+
+  Append a symbolic link member (`typeflag` `'2'`).
+
+- `fn finish(...)`
+
+  Append the two zero blocks that terminate the archive. Idempotent.
+
+
 ## Functions
 
 ### `fn writeOctal(`dest, value, width`)`
@@ -20591,6 +20907,8 @@ Split `name` at the last `/` that keeps the suffix within the ustar
 `name` field and the prefix within the `prefix` field. Returns the
 slash index, or `null` when no split is possible.
 
+
+### `fn formatHeaderBlock(`block, name, prefix, link_name, mode, uid, gid, size, mtime, typeflag`)`
 
 ### `fn writeFile(`dest, name, data`)`
 
@@ -20752,6 +21070,186 @@ emits the central directory and EOCD.
   Returns the total archive length in bytes.
 
 
+### `const StreamEntry = struct`
+
+One archive member header from `StreamReader`. `name` points into the
+reader's internal name buffer and is overwritten by the next `next()`
+call. When the entry uses a data descriptor (flag bit 3), `crc`,
+`size`, and `compressed_size` are zero in the local header; the real
+values are verified at entry end and available via
+`StreamReader.entryCrc()`/`entrySizes()` after the data is consumed.
+
+
+**Fields:**
+
+- `name`
+- `method`
+- `flags`
+- `crc`
+- `size`
+- `compressed_size`
+
+**Methods:**
+
+- `fn isStored(...)`
+- `fn isDeflated(...)`
+
+### `const StreamReader = struct`
+
+Streaming ZIP reader over any `io.Reader`: walks local file headers
+sequentially (no central-directory seek), so archives can be consumed
+from pipes and sockets. Entry data is read through the reader itself
+(`readData`, or the `io.Reader` impl, which serves the *current*
+entry and returns 0 at its end; CRC-32 is verified at the entry end
+and a mismatch is `error.Failed` instead of the final 0). `next()`
+skips any unread data of the previous entry. Supported: Store and
+Deflate, with or without data descriptors (stored entries with a
+descriptor are `error.Unsupported` — their size is unknowable
+upfront); encrypted and ZIP64 entries are `error.Unsupported`. Names
+longer than the internal 1024-byte buffer are `error.Unsupported`.
+Iteration stops at the central directory signature (or clean EOF).
+
+
+**Fields:**
+
+- `allocator`
+- `inner`
+- `out_buffer`
+- `name_buf`
+- `header_buf`
+- `comp_buf`
+- `in_pos`
+- `in_len`
+- `inflater`
+- `inflater_active`
+- `in_entry`
+- `entry_done`
+- `method`
+- `flags`
+- `expected_crc`
+- `has_descriptor`
+- `descriptor_read`
+- `crc_running`
+- `produced_crc`
+- `remaining_stored`
+- `produced`
+- `pos`
+- `at_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a streaming reader. `out_buffer` (non-empty) is the inflater
+  scratch for Deflate entries, borrowed for the reader's lifetime.
+
+- `fn refill(...)`
+- `fn readExactTo(...)`
+- `fn skipRemaining(...)`
+- `fn dropInflater(...)`
+- `fn entryCrc(...)`
+
+  CRC-32 of the current entry as verified (or expected, before the
+  data is fully consumed): the header CRC, or the descriptor CRC
+  once the descriptor has been read.
+
+- `fn next(...)`
+
+  Advance to the next entry, skipping unread data of the previous
+  one. Returns `null` at the central directory / clean EOF.
+
+- `fn finishDeflateEntry(...)`
+- `fn readData(...)`
+
+  Read up to `dest.len` bytes of the current entry's decompressed
+  data (0 at the entry end, after CRC verification). Truncated or
+  corrupt input, and CRC mismatch, are `error.Failed`.
+
+
+### `const StreamMeta = struct`
+
+**Fields:**
+
+- `name`
+- `method`
+- `flags`
+- `crc`
+- `comp_size`
+- `uncomp_size`
+- `local_offset`
+
+### `const StreamWriter = struct`
+
+Streaming ZIP writer over any `io.Writer`: local headers are emitted
+with a data descriptor (flag bit 3, signature included) because sizes
+and CRC are only known at entry end, so entries compress/write
+incrementally; `finish` then emits the central directory from the
+metadata retained in the allocator (names are duplicated). `Store`
+and `Deflate` (raw, via `Deflater`) are supported; ZIP64 is not
+(names, counts, sizes, and offsets must fit the classic fields).
+State errors and underlying writer failures are `error.Failed`;
+allocation failure of retained metadata is `error.Failed` as well.
+
+
+**Fields:**
+
+- `allocator`
+- `inner`
+- `out_buffer`
+- `deflater`
+- `deflater_spent`
+- `metas`
+- `meta_count`
+- `written_total`
+- `finished`
+- `in_entry`
+- `entry_name`
+- `entry_method`
+- `entry_flags`
+- `entry_has_descriptor`
+- `entry_crc`
+- `entry_comp`
+- `entry_uncomp`
+- `entry_offset`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a streaming writer. `out_buffer` (non-empty) stages Deflate
+  output and backs the deflater created up front (recreated per
+  Deflate entry).
+
+- `fn writeRaw(...)`
+- `fn growMetas(...)`
+- `fn writeEntryHeader(...)`
+
+  Begin an entry: emit its local header (sizes/CRC deferred to the
+  data descriptor) and duplicate `name` for the central directory.
+
+- `fn writeData(...)`
+
+  Supply the next chunk of the current entry's uncompressed data.
+
+- `fn finishEntry(...)`
+
+  Close the current entry: flush the deflater, emit the data
+  descriptor, and retain metadata for the central directory.
+
+- `fn writeFile(...)`
+
+  Append a complete entry from one in-memory chunk. Store entries
+  take the known-size path (real CRC/sizes in the local header, no
+  data descriptor) so streaming readers can bound them; Deflate
+  entries go through the descriptor path like chunked writes.
+
+- `fn freeMetas(...)`
+- `fn finish(...)`
+
+  Emit the central directory and EOCD. Idempotent after success;
+  retained metadata is freed either way on drop.
+
+
 ## Functions
 
 ### `fn writeU16(`dest, pos, value`)`
@@ -20773,6 +21271,8 @@ Write a single-entry store ZIP into `dest`. Returns bytes written.
 
 Read the first store entry from a ZIP buffer (legacy single-entry helper).
 
+
+### `fn emptyMetas(``)`
 
 ## Enums
 
@@ -28063,6 +28563,238 @@ streams. Zero-sized and stateless, so it is safe to construct inline
 (`OsConsole {}`) and share across threads.
 
 
+### `const LimitReader = struct`
+
+Reader that yields at most `remaining` bytes from `inner`, then EOF
+without touching `inner` again. `take`-style limiting (Zig
+`streamLimited`).
+
+
+**Fields:**
+
+- `inner`
+- `remaining`
+
+### `const ChainReader = struct`
+
+Reader that drains `first` and then continues with `second` (the
+concatenation of two streams, without copying either).
+
+
+**Fields:**
+
+- `first`
+- `second`
+- `first_done`
+
+### `const CountingReader = struct`
+
+Reader that counts every byte successfully read through it.
+
+
+**Fields:**
+
+- `inner`
+- `count`
+
+**Methods:**
+
+- `fn bytesRead(...)`
+
+  Bytes read so far through this wrapper.
+
+
+### `const CountingWriter = struct`
+
+Writer that counts every byte successfully written through it.
+
+
+**Fields:**
+
+- `inner`
+- `count`
+
+**Methods:**
+
+- `fn bytesWritten(...)`
+
+  Bytes written so far through this wrapper.
+
+
+### `const TeeWriter = struct`
+
+Writer that duplicates every accepted write to a second writer (log
+mirroring). The primary write happens first; the bytes it accepted are
+then written in full to `secondary`. If the secondary fails, the error
+propagates even though the primary already accepted the bytes — tee
+sinks are not transactional.
+
+
+**Fields:**
+
+- `primary`
+- `secondary`
+
+### `const MultiWriter = struct`
+
+Writer that writes every buffer in full to each of several writers
+(fan-out). `write` returns only after all sinks accepted all of
+`data`; a failure partway leaves earlier sinks already written.
+
+
+**Fields:**
+
+- `writers`
+
+### `const BitReader = struct`
+
+LSB-first bit reader over a byte reader (DEFLATE bit order): bits are
+consumed from the low end of the bit buffer, bytes refill it low-first.
+`readBits(count)` with `count <= 32`; running into EOF with fewer than
+`count` bits left is `error.Failed`.
+
+
+**Fields:**
+
+- `inner`
+- `bit_buffer`
+- `bit_count`
+- `at_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Wrap `inner` for LSB-first bit reads.
+
+- `fn readBits(...)`
+
+  Read `count` bits (0..32) as an unsigned integer, LSB-first.
+
+- `fn alignToByte(...)`
+
+  Discard bits up to the next byte boundary of the underlying stream.
+
+
+### `const BitWriter = struct`
+
+LSB-first bit writer over a byte writer (DEFLATE bit order): bits are
+accumulated low-first and flushed a byte at a time. Call `flush` (or
+`alignToByte`, which pads with zero bits) before treating the
+underlying stream as byte-aligned again.
+
+
+**Fields:**
+
+- `inner`
+- `bit_buffer`
+- `bit_count`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Wrap `inner` for LSB-first bit writes.
+
+- `fn writeBits(...)`
+
+  Queue the low `count` bits of `value` (0..32), flushing whole bytes
+  to the underlying writer as they fill.
+
+- `fn flush(...)`
+
+  Flush a final partial byte (zero-padded) if any bits are pending.
+
+- `fn alignToByte(...)`
+
+  Pad to the next byte boundary with zero bits (same as `flush`).
+
+
+### `const Cursor = struct`
+
+In-memory seekable stream over a caller-owned buffer: reads and writes
+share one cursor (`read` advances it, `write` overwrites at it), with
+no growth — writes past the end return `error.Failed`.
+
+
+**Fields:**
+
+- `buffer`
+- `pos`
+
+**Methods:**
+
+- `fn remaining(...)`
+
+  Unread bytes from the cursor to the end.
+
+- `fn written(...)`
+
+  Bytes written/present before the cursor.
+
+
+### `const Pipe = struct`
+
+Bounded in-memory byte pipe over caller storage (ring buffer), for
+producer/consumer hand-off between threads. Writers block while the
+buffer is full, readers block while it is empty; `closeWriter` lets
+readers drain then see EOF, `closeReader` makes later writes fail.
+Handles are the `PipeReader`/`PipeWriter` adapters below; keep the
+`Pipe` alive until both sides are done.
+
+
+**Fields:**
+
+- `mutex`
+- `room_available`
+- `data_available`
+- `buffer`
+- `start`
+- `len`
+- `writer_closed`
+- `reader_closed`
+
+**Methods:**
+
+- `fn reader(...)`
+
+  Reader end; one `PipeReader` per reader thread (the pipe itself is
+  safe to share, concurrent readers race on the read position).
+
+- `fn writer(...)`
+
+  Writer end.
+
+- `fn closeWriter(...)`
+
+  Signal EOF after the buffered bytes drain. Idempotent.
+
+- `fn closeReader(...)`
+
+  Make later writes fail with `error.Failed`. Idempotent. Buffered
+  bytes remain readable.
+
+
+### `const PipeReader = struct`
+
+Reading end of a `Pipe` (see `Pipe`).
+
+
+**Fields:**
+
+- `pipe`
+
+### `const PipeWriter = struct`
+
+Writing end of a `Pipe` (see `Pipe`). `write` accepts as much as fits
+right now (blocking only when the buffer is completely full), so
+`writeAll` loops as the reader drains.
+
+
+**Fields:**
+
+- `pipe`
+
 ## Traits & Interfaces
 
 ### `const Console = interface`
@@ -28070,6 +28802,8 @@ streams. Zero-sized and stateless, so it is safe to construct inline
 ### `const Reader = interface`
 
 ### `const Writer = interface`
+
+### `const Seekable = interface`
 
 ## Functions
 
@@ -28087,6 +28821,55 @@ Copy `reader` into `writer` using `scratch` as a bounce buffer.
 ### `fn tcpStreamIo(`stream`)`
 
 ### `fn unixStreamIo(`stream`)`
+
+### `fn limitReader(`inner, count`)`
+
+Wrap `inner` so reads stop after `count` bytes.
+
+
+### `fn chainReader(`first, second`)`
+
+Chain `first` into `second`.
+
+
+### `fn countingReader(`inner`)`
+
+Wrap `inner` with a byte counter.
+
+
+### `fn countingWriter(`inner`)`
+
+Wrap `inner` with a byte counter.
+
+
+### `fn teeWriter(`primary, secondary`)`
+
+Tee `primary` writes into `secondary` as well.
+
+
+### `fn multiWriter(`writers`)`
+
+Fan out to `writers` (borrowed slice of writer handles).
+
+
+### `fn cursor(`buffer`)`
+
+Create a cursor over `buffer` (borrowed), positioned at 0.
+
+
+### `fn pipe(`buffer`)`
+
+Create a pipe buffering into `buffer` (borrowed; capacity is its length,
+must be non-empty).
+
+
+## Enums
+
+### `const Whence = enum`
+
+- `.start`
+- `.current`
+- `.end`
 
 ## Submodules
 
@@ -46306,6 +47089,194 @@ entries still protected stay queued for a later scan.
 
 ---
 
+# std.term
+Source: https://sog-web.github.io/docs/api/generated/std/term
+
+# API Reference: `std.term`
+
+Source: `term.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+Terminal styling and progress reporting.
+
+`Style` builds one ANSI SGR sequence from declarative fields (named,
+indexed, or RGB colors plus bold/dim/underline-style attributes) and
+paints text with it (`escape` for the sequence alone, `paint` for
+styled text). `Progress` renders a determinate bar or an indeterminate
+spinner to a writer: on a TTY it redraws in place, off a TTY every
+`tick` is silent and `finish` emits a single plain summary line, so
+redirected output stays log-friendly. Nothing here allocates; every
+formatter writes into caller buffers.
+
+---
+
+## Structs
+
+### `const Color = struct`
+
+A terminal color: one of the eight named colors (optionally bright),
+a 256-color index, an RGB triple, or the terminal default.
+
+
+**Fields:**
+
+- `kind`
+- `code`
+- `bright`
+- `index`
+- `r`
+- `g`
+- `b`
+
+**Methods:**
+
+- `fn indexed(...)`
+
+  256-color palette entry.
+
+- `fn rgb(...)`
+
+  24-bit RGB color.
+
+- `fn brightOf(...)`
+
+  Bright variant of a named color.
+
+
+### `const Style = struct`
+
+A declarative ANSI style. Build by setting fields (or the `with*`
+copy helpers), then `escape`/`paint` into a caller buffer.
+
+
+**Fields:**
+
+- `fg`
+- `bg`
+- `bold`
+- `dim`
+- `italic`
+- `underline`
+- `blink`
+- `inverse`
+- `hidden`
+- `strikethrough`
+
+**Methods:**
+
+- `fn withFg(...)`
+
+  Copy with a new foreground color.
+
+- `fn withBg(...)`
+
+  Copy with a new background color.
+
+- `fn bold(...)`
+
+  Copy with bold enabled.
+
+- `fn attrEnabled(...)`
+- `fn escape(...)`
+
+  Write the full escape sequence (`ESC[<params>m`) into `dest`.
+  A style with nothing set emits the reset sequence `ESC[0m`.
+  Returns bytes written, or `null` when `dest` is too small.
+
+- `fn paint(...)`
+
+  Write `escape + text + ESC[0m` into `dest`. Returns bytes written,
+  or `null` when `dest` is too small.
+
+
+### `const Progress = struct`
+
+Terminal progress reporting (Zig `std.Progress` shape, simplified).
+
+Determinate (`total > 0`): a `[bar] pct% done/total` line redrawn in
+place on every `tick` (TTY only). Indeterminate (`total == 0`): a
+spinner frame rotating every 100ms plus the tick count. Off a TTY,
+`tick` writes nothing and `finish` emits one plain summary line —
+the non-TTY fallback keeps redirected logs clean.
+
+
+**Fields:**
+
+- `writer`
+- `clock`
+- `total`
+- `done`
+- `is_tty`
+- `started_ns`
+- `finished`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Progress writing to `writer`, detecting TTY-ness from stdout
+  (`tty.stdoutIsTty()`); use `initWithTty` when the writer targets a
+  different descriptor.
+
+- `fn initWithTty(...)`
+
+  Progress with an explicit TTY flag (the writer need not be stdout).
+
+- `fn elapsedNanos(...)`
+- `fn spinnerFrame(...)`
+- `fn formatLine(...)`
+
+  Format the current progress line (no newline) into `dest`.
+  Returns bytes written, or `null` when `dest` is too small.
+
+- `fn render(...)`
+- `fn tick(...)`
+
+  Advance by `n` and redraw (TTY only; silent otherwise).
+
+- `fn set(...)`
+
+  Set the absolute count and redraw (TTY only; silent otherwise).
+
+- `fn finish(...)`
+
+  Finish: on a TTY redraws the final line and moves to a new line;
+  off a TTY writes one plain `done/total` summary line. Idempotent.
+
+
+## Functions
+
+### `fn putByte(`dest, pos, byte`)`
+
+### `fn putText(`dest, pos, text`)`
+
+### `fn putU32(`dest, pos, value`)`
+
+### `fn writeColorParams(`dest, pos_in, color, background`)`
+
+### `fn styleAttrCode(`index`)`
+
+### `fn stripAnsi(`dest, src`)`
+
+Copy `src` into `dest` with ANSI escape sequences removed (`ESC[...m`
+and other CSI sequences are dropped; a trailing incomplete sequence
+is dropped too). Returns bytes written (truncated at `dest.len`).
+
+
+## Enums
+
+### `const ColorKind = enum`
+
+- `.named`
+- `.indexed`
+- `.rgb`
+- `.default`
+
+---
+
 # std.testing
 Source: https://sog-web.github.io/docs/api/generated/std/testing
 
@@ -52512,6 +53483,7 @@ declaration.
 | [Debug](/docs/api/std/debug) | Assertions, `todo`, stack capture and symbol names |
 | [Meta and build](/docs/api/std/meta) | The `build.ara` graph, SemVer, tokenizer, enum construction |
 | [Tooling](/docs/api/std/tooling) | Tests and benchmarks, compression and archives, random generators, event bus, line editor |
+| [Terminal](/docs/api/std/term) | ANSI styling and progress reporting with non-TTY fallback |
 
 ## How the library is organized
 
@@ -54634,6 +55606,14 @@ let one function accept any type that implements the interface.
 | `sliceWriter(dest)` | Write into a caller buffer: `writeAll` returns the count or `null`; `written()` gives the filled prefix | `null` if full | you own `dest` |
 | `bufReader(reader, buffer)` | Buffer another reader: `read`, `readLine`, `readUntil` | `bufio.Error`; `null` at end | you own `buffer` |
 | `bufWriter(writer, buffer)` | Buffer another writer: `bufWriteAll`, then `flush` | `bufio.Error` | you own `buffer` |
+| `limitReader(reader, count)` | `Reader` that stops after `count` bytes without draining the source | `StreamError` | no |
+| `chainReader(first, second)` | Concatenation of two readers, drained in order | `StreamError` | no |
+| `countingReader(reader)`, `countingWriter(writer)` | Wrappers tallying bytes passed through (`bytesRead()` / `bytesWritten()`) | `StreamError` | no |
+| `teeWriter(primary, secondary)` | Every accepted write is mirrored to a second writer | `StreamError` | no |
+| `multiWriter(writers)` | Fan-out: every buffer written in full to each writer | `StreamError` | no |
+| `BitReader.init(reader)`, `BitWriter.init(writer)` | LSB-first bit streams (DEFLATE order): `readBits`/`writeBits`, `alignToByte`, `flush` | `StreamError` | no |
+| `pipe(buffer)` with `pipe.reader()` / `pipe.writer()` | Bounded in-memory pipe between threads over caller storage; `closeWriter()` drains then EOFs, `closeReader()` fails later writes | `StreamError.Failed` | you own `buffer`; drop-managed inside |
+| `cursor(buffer)` + `Seekable` | Seekable in-memory stream (`seek`/`tell` with `Whence`) over a fixed buffer; writes past the end fail | `SeekError`, `StreamError` | no |
 | `scanSplit(input, sep, out)`, `scanLines(input, out)` | Split input into views stored in `out`; return how many | no | views borrow `input` |
 
 ### `std.io.printf`
@@ -56920,6 +57900,85 @@ deprecated.
 
 ---
 
+# Terminal
+Source: https://sog-web.github.io/docs/api/std/term
+
+`std.term` styles terminal output and reports progress without allocating:
+build one SGR escape sequence from a `Style`, paint text with it, and drive a
+`Progress` bar (or spinner) that redraws in place on a TTY and stays silent
+off one.
+
+## Import
+
+```ara
+const term = @import("std.term");
+```
+
+## A first example
+
+This program paints a bold red greeting, reports a four-step job, and exits
+with `0`. Run it in a pipe and the progress updates disappear, leaving only
+the final `4/4` summary line.
+
+```ara
+const term = @import("std.term");
+const io = @import("std.io");
+const clock = @import("std.time.clock");
+
+fn main() u8 {
+    var console = io.OsConsole {};
+    const console_iface: *const dyn io.Console = &console;
+    var console_writer = io.consoleOutWriter(console_iface);
+    const writer: *dyn io.Writer = &console_writer;
+
+    var buf: [128]u8 = [0];
+    const style = term.Style { .fg = term.Color.red, .bold = true };
+    const n = style.paint(buf[0..], "hello") orelse return 1;
+    writer.writeAll(buf[0..n]) catch return 2;
+
+    var wall = clock.SystemClock {};
+    const clock_iface: *const dyn clock.Clock = &wall;
+    var progress = term.Progress.init(writer, clock_iface, 4);
+    progress.tick(2);
+    progress.tick(2);
+    progress.finish();
+    return 0;
+}
+```
+
+## Key types and functions
+
+| Family | Functions | Can it fail | Allocates / owner |
+| --- | --- | --- | --- |
+| Colors | `Color.red` … `Color.white`, `Color.brightOf()`, `Color.indexed(n)`, `Color.rgb(r, g, b)`, `Color.default` | no | no |
+| Styling | `Style { .fg, .bg, .bold, .dim, .italic, .underline, .blink, .inverse, .hidden, .strikethrough }`, `withFg`, `withBg`, `bold()` | no | no |
+| Sequences | `style.escape(dest)`, `style.paint(dest, text)`, `term.RESET`, `term.stripAnsi(dest, src)` | `null` if `dest` is small | no; you supply `dest` |
+| Progress | `Progress.init(writer, clock, total)`, `initWithTty(...)`, `tick(n)`, `set(done)`, `finish()`, `formatLine(dest)` | no | no |
+
+## Behavior notes
+
+- `escape` joins set attributes and colors with `;` in one sequence
+  (`ESC[1;31m`); a `Style` with nothing set emits the reset sequence.
+- `Progress` with `total == 0` is indeterminate: it shows a spinner frame
+  (rotating every 100 ms of monotonic time) plus the tick count.
+- TTY detection uses `std.os.tty` (`stdoutIsTty` for `init`). On a TTY,
+  redraws use carriage return plus clear-to-end-of-line; off a TTY,
+  `tick` writes nothing and `finish` writes one plain `done/total` line.
+  Use `initWithTty` when the writer targets a descriptor other than stdout.
+- Colors are emitted regardless of `NO_COLOR` when a `Style` is used
+  explicitly; gate painting yourself with `tty.colorEnabled()` when that
+  convention matters.
+
+## Status
+
+<Status id="std.core" />
+
+## Full API
+
+[std.term](/docs/api/generated/std/term) lists every leaf.
+
+---
+
 # Text
 Source: https://sog-web.github.io/docs/api/std/text
 
@@ -58118,6 +59177,11 @@ enough, or they return an error.
 | `quadtree.Quadtree` | 2-D point index: `insert`, `queryRect`, `queryCount`, `queryAlloc` | `insert`: `AllocError` | call `deinit` |
 | `compress.compress`, `uncompress`, `gzipCompress`, `gzipUncompress`, `zstdCompress`, `zstdDecompress`, `brotliCompress`, `brotliDecompress`, `lzmaCompress`, `lzmaDecompress` | One-shot codecs into a fixed buffer, with `*Bound` helpers for the worst-case output size | `CompressError` | no |
 | `compress.deflateRaw`, `inflateRaw`, `Deflater`, `Inflater` | Raw DEFLATE, in one call or as a stream | `CompressError`, `CodecError` | streams own heap state; call `deinit` |
+| `compress.GzipWriter`, `compress.GzipReader` | Streaming gzip over any `io.Writer`/`io.Reader` (single-member) | `CodecError` at init, `StreamError` mid-stream | caller scratch buffers |
+| `compress.ZstdWriter`, `compress.ZstdReader` | Streaming zstd frames (C stream contexts) over any writer/reader | `CodecError` at init, `StreamError` mid-stream | caller scratch buffers |
+| `compress.BrotliWriter`, `compress.BrotliReader` | Streaming brotli over any writer/reader | `CodecError` at init, `StreamError` mid-stream | caller scratch buffers |
+| `tar.StreamWriter`, `tar.StreamIterator` | Streaming tar out/in over `io.Writer`/`io.Reader`; entry data read through the iterator, unread data skipped by `next()` | `StreamError` / `tar.Error` | bounded internal buffers |
+| `zip.StreamWriter`, `zip.StreamReader` | Streaming zip: local headers + data descriptors out, sequential local-header iteration in (Store/Deflate, CRC verified at entry end) | `StreamError` / `zip.Error` | metadata retained in your allocator until `finish` |
 | `archive.writeTar`, `readTarFirst`, `writeZip`, `readZipFirst` | One-file tar or zip in memory | `null`, or `archive.Error` | no |
 | `Pool(T).new(allocator, capacity, create_fn)` | Fixed-capacity pool: `acquire`, `acquireInit`, `release`, `count`, `freeCount`, `isFull` | `new`: `AllocError`; `acquire`: `null` when full | one block; drop-managed |
 | `SplitMix64`, `Pcg64`, `Pcg32`, `Sfc64`, `Sfc32`, `ChaCha8`, `ChaCha12`, `ChaCha20`, `xoshiro.Xoshiro256` | Seedable generators: `init(seed)`, `next()`, `fork()` | no | no |
@@ -58210,7 +59274,11 @@ give the largest possible output for a given input size, so you can size the buf
 native codec that is unavailable; the generated reference lists the exact cases.
 
 `Deflater` and `Inflater` handle streams. They own heap memory, so call `deinit` even
-after `finish`.
+after `finish`. On top of them (and the zstd/brotli C streams) sit streaming
+`io.Writer`/`io.Reader` adapters — `GzipWriter`/`GzipReader`, `ZstdWriter`/`ZstdReader`,
+`BrotliWriter`/`BrotliReader` — and streaming archive support: `tar.StreamWriter`/
+`tar.StreamIterator` and `zip.StreamWriter`/`zip.StreamReader` move bounded memory
+no matter the archive size, unlike the buffer-only forms.
 
 `std.compress.archive` is a small in-memory wrapper over vendored libarchive:
 

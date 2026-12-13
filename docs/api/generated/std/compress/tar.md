@@ -151,6 +151,134 @@ Writer that appends tar members to a caller-owned buffer.
   Append the two zero blocks that terminate an archive.
 
 
+### `const StreamEntry = struct`
+
+One archive member from `StreamIterator`: parsed header plus resolved
+name. `name`/`header` views point into the iterator's internal buffers
+and are overwritten by the next `next()` call; consume the entry data
+(via the iterator) before advancing.
+
+
+**Fields:**
+
+- `header`
+- `name`
+- `size`
+
+### `const StreamIterator = struct`
+
+Streaming tar reader over any `io.Reader`: entries are produced one at
+a time and entry data is read through the iterator itself
+(`readData`, or the `io.Reader` impl, which reads the *current*
+entry's data and returns 0 at its end). `next()` skips any unread
+data and block padding of the previous entry. GNU long names/links
+and pax headers are resolved transparently, capped at the iterator's
+internal buffers (long-name/link records over 512 bytes and pax
+records over 2048 bytes are `error.Unsupported`). Memory is bounded
+regardless of archive size.
+
+
+**Fields:**
+
+- `inner`
+- `block`
+- `scratch`
+- `longname_buf`
+- `longlink_buf`
+- `pax_buf`
+- `pending_name`
+- `pending_link`
+- `pending_size`
+- `data_remaining`
+- `data_padding`
+- `at_eof`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a streaming iterator over `reader`.
+
+- `fn readBlock(...)`
+- `fn readExactChunk(...)`
+- `fn skipBytes(...)`
+- `fn skipRemaining(...)`
+- `fn resolvedName(...)`
+- `fn resolvedLink(...)`
+- `fn clearPending(...)`
+- `fn next(...)`
+
+  Return the next archive member, or `null` at the terminator/end.
+  Any unread data of the previous entry is skipped first.
+
+- `fn readData(...)`
+
+  Read up to `dest.len` bytes of the current entry's data (0 at the
+  entry end). EOF before the entry's declared size is
+  `error.Failed`. The block padding after the data is skipped lazily
+  by the next `next()` call.
+
+
+### `const StreamWriter = struct`
+
+Streaming tar writer over any `io.Writer`. Sequence: `writeEntryHeader`
+(declares name/size/type), `writeData` chunks totaling exactly `size`,
+`finishEntry` (pads to the 512 block boundary), and finally `finish`
+(two zero blocks). GNU long-name/long-link records and the ustar
+prefix split are emitted exactly as the buffered `Writer` does.
+State errors and underlying writer failures are `error.Failed`.
+
+
+**Fields:**
+
+- `inner`
+- `block`
+- `finished`
+- `in_entry`
+- `remaining`
+- `padding`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a streaming writer over `writer`.
+
+- `fn writeZeros(...)`
+- `fn writeHeader(...)`
+- `fn writeLongRecord(...)`
+- `fn writeEntryHeader(...)`
+
+  Begin an entry: emit any long-name/long-link records and the ustar
+  header for `size` data bytes that `writeData` must then supply.
+
+- `fn writeData(...)`
+
+  Supply the next chunk of the current entry's data. Writing the
+  final chunk flushes the block padding.
+
+- `fn finishEntry(...)`
+
+  Close the current entry. Fails while declared data is still owed;
+  for a fully written entry the padding is already flushed.
+
+- `fn writeFile(...)`
+
+  Append a complete regular-file entry from one in-memory chunk.
+
+- `fn writeDir(...)`
+
+  Append a directory member (name conventionally ends in `/`).
+
+- `fn writeSymLink(...)`
+
+  Append a symbolic link member (`typeflag` `'2'`).
+
+- `fn finish(...)`
+
+  Append the two zero blocks that terminate the archive. Idempotent.
+
+
 ## Functions
 
 ### `fn writeOctal(`dest, value, width`)`
@@ -195,6 +323,8 @@ Split `name` at the last `/` that keeps the suffix within the ustar
 `name` field and the prefix within the `prefix` field. Returns the
 slash index, or `null` when no split is possible.
 
+
+### `fn formatHeaderBlock(`block, name, prefix, link_name, mode, uid, gid, size, mtime, typeflag`)`
 
 ### `fn writeFile(`dest, name, data`)`
 

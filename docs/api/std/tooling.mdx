@@ -113,6 +113,11 @@ enough, or they return an error.
 | `quadtree.Quadtree` | 2-D point index: `insert`, `queryRect`, `queryCount`, `queryAlloc` | `insert`: `AllocError` | call `deinit` |
 | `compress.compress`, `uncompress`, `gzipCompress`, `gzipUncompress`, `zstdCompress`, `zstdDecompress`, `brotliCompress`, `brotliDecompress`, `lzmaCompress`, `lzmaDecompress` | One-shot codecs into a fixed buffer, with `*Bound` helpers for the worst-case output size | `CompressError` | no |
 | `compress.deflateRaw`, `inflateRaw`, `Deflater`, `Inflater` | Raw DEFLATE, in one call or as a stream | `CompressError`, `CodecError` | streams own heap state; call `deinit` |
+| `compress.GzipWriter`, `compress.GzipReader` | Streaming gzip over any `io.Writer`/`io.Reader` (single-member) | `CodecError` at init, `StreamError` mid-stream | caller scratch buffers |
+| `compress.ZstdWriter`, `compress.ZstdReader` | Streaming zstd frames (C stream contexts) over any writer/reader | `CodecError` at init, `StreamError` mid-stream | caller scratch buffers |
+| `compress.BrotliWriter`, `compress.BrotliReader` | Streaming brotli over any writer/reader | `CodecError` at init, `StreamError` mid-stream | caller scratch buffers |
+| `tar.StreamWriter`, `tar.StreamIterator` | Streaming tar out/in over `io.Writer`/`io.Reader`; entry data read through the iterator, unread data skipped by `next()` | `StreamError` / `tar.Error` | bounded internal buffers |
+| `zip.StreamWriter`, `zip.StreamReader` | Streaming zip: local headers + data descriptors out, sequential local-header iteration in (Store/Deflate, CRC verified at entry end) | `StreamError` / `zip.Error` | metadata retained in your allocator until `finish` |
 | `archive.writeTar`, `readTarFirst`, `writeZip`, `readZipFirst` | One-file tar or zip in memory | `null`, or `archive.Error` | no |
 | `Pool(T).new(allocator, capacity, create_fn)` | Fixed-capacity pool: `acquire`, `acquireInit`, `release`, `count`, `freeCount`, `isFull` | `new`: `AllocError`; `acquire`: `null` when full | one block; drop-managed |
 | `SplitMix64`, `Pcg64`, `Pcg32`, `Sfc64`, `Sfc32`, `ChaCha8`, `ChaCha12`, `ChaCha20`, `xoshiro.Xoshiro256` | Seedable generators: `init(seed)`, `next()`, `fork()` | no | no |
@@ -205,7 +210,11 @@ give the largest possible output for a given input size, so you can size the buf
 native codec that is unavailable; the generated reference lists the exact cases.
 
 `Deflater` and `Inflater` handle streams. They own heap memory, so call `deinit` even
-after `finish`.
+after `finish`. On top of them (and the zstd/brotli C streams) sit streaming
+`io.Writer`/`io.Reader` adapters — `GzipWriter`/`GzipReader`, `ZstdWriter`/`ZstdReader`,
+`BrotliWriter`/`BrotliReader` — and streaming archive support: `tar.StreamWriter`/
+`tar.StreamIterator` and `zip.StreamWriter`/`zip.StreamReader` move bounded memory
+no matter the archive size, unlike the buffer-only forms.
 
 `std.compress.archive` is a small in-memory wrapper over vendored libarchive:
 
