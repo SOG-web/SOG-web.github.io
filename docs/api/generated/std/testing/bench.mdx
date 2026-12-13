@@ -57,6 +57,22 @@ per operation; `total_ns` is the wall time of the whole batch and
 - `iterations`
 - `total_ns`
 
+### `const AllocationStats = struct`
+
+Allocation counts collected by `measureAllocations` over one `body` run
+through a `TrackingAllocator`. `bytes_allocated` is cumulative requested
+bytes; `peak_bytes` is the high-water mark of live bytes.
+
+
+**Fields:**
+
+- `name`
+- `allocs`
+- `frees`
+- `bytes_allocated`
+- `bytes_in_use`
+- `peak_bytes`
+
 ## Functions
 
 ### `fn zeroStats(``)`
@@ -144,5 +160,18 @@ columns (name, iters, ns/op, min, p50, p99, max) followed by one data row
 for `stats` — and return the bytes written, or `null` when `dest` is too
 small. Nanosecond columns are truncated to whole nanoseconds; names longer
 than the 20-byte name column are clipped.
+
+
+### `fn measureAllocations(`parent, name, body`)`
+
+Run `body` once with a `TrackingAllocator` over `parent` and snapshot
+the counters. `body` must not retain the allocator past the call.
+
+
+### `fn formatAllocations(`dest, stats`)`
+
+Format one allocation row (`name allocs frees bytes peak`) into `dest`,
+or `null` when `dest` is too small. `bytes` is cumulative allocated
+bytes; `peak` is the live-bytes high-water mark.
 
 

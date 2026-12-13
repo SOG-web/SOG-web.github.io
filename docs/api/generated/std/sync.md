@@ -15,10 +15,13 @@ Declaration reference generated from SIR by `araba doc` (imports are not resolve
 
 OS-backed mutexes, read/write locks, once, and wait groups.
 
-`Mutex`/`RwMutex`/`RwLock` wrap pthread (or Win32) primitives; `init`
-constructs and `lock`/`unlock` (and `rLock`/`rUnlock` for the rw variants)
-operate in place. `Once` runs an initializer once, and `WaitGroup` joins a
-set of workers. These provide mutual exclusion. Compiler-known `Send`/`Sync`
+`Mutex`/`RwLock` wrap pthread (or Win32) primitives; `init`
+constructs and `lock`/`unlock` (and `rLock`/`rUnlock` for the rwlock)
+operate in place. `Once` runs an initializer once, `WaitGroup` joins a
+set of workers, and `Barrier`/`Latch`/`ResetEvent`/`Semaphore` coordinate
+without ownership. `OnceLock(T)`, `ThreadLocal(T)`, and `Arc(T)` add
+thread-safe lazy initialization, per-thread values, and atomic
+reference-counted sharing. These provide mutual exclusion. Compiler-known `Send`/`Sync`
 and scoped task borrows reject unproven cross-task transfer/sharing, but do
 not prove logical-race or deadlock freedom inside `trust`/FFI.
 
@@ -64,9 +67,11 @@ Mutual exclusion primitive backed directly by `pthread_mutex_t`.
   Release the mutex. Only the thread that locked it may unlock it.
 
 
-### `const RwMutex = struct`
+### `const RwLock = struct`
 
-Reader-writer lock backed directly by `pthread_rwlock_t`.
+Reader-writer lock backed directly by `pthread_rwlock_t`. The single
+rwlock type: `lock`/`unlock` take it exclusively, `rLock`/`rUnlock` take
+it shared.
 
 
 **Fields:**
@@ -102,43 +107,6 @@ Reader-writer lock backed directly by `pthread_rwlock_t`.
 - `fn tryRLock(...)`
 
   Take a read lock if no writer holds the lock right now (`true` on success). Never blocks.
-
-
-### `const RwLock = struct`
-
-**Fields:**
-
-- `inner`
-
-**Methods:**
-
-- `fn init(...)`
-
-  Create an unlocked reader/writer lock (same type of lock as `RwMutex`, spelled with the `lock`/`rLock` names).
-
-- `fn lock(...)`
-
-  Take the lock for writing (exclusive); blocks until free.
-
-- `fn unlock(...)`
-
-  Release a write lock.
-
-- `fn rLock(...)`
-
-  Take the lock for reading (shared with other readers).
-
-- `fn rUnlock(...)`
-
-  Release a read lock.
-
-- `fn tryLock(...)`
-
-  Take the write lock if free right now (`true` on success).
-
-- `fn tryRLock(...)`
-
-  Take a read lock if no writer holds the lock right now (`true` on success).
 
 
 ### `const CondVar = struct`
@@ -192,6 +160,52 @@ One-time initialization. Safe to call from many threads; `action` runs once.
 - `fn do(...)`
 
   Run `action` exactly once across all threads; later and concurrent callers wait for the first run to finish, then return without running it. `action` runs while an internal mutex is held, so it must not call `do` on the same `Once` (deadlock).
+
+
+### `const OnceLock = struct`
+
+Thread-safe lazy-initialized value: the first `set` or `getOrInit` wins,
+and the stored value is never replaced or cleared afterwards, so pointers
+handed out by `get`/`getOrInit` stay valid for the lock's lifetime.
+Initialization runs under the internal mutex: concurrent callers block
+until it completes, and the initializer must not re-enter this lock
+(deadlock). `None` until initialized. Requires `T: Send` (the value is
+published to other threads).
+
+
+**Fields:**
+
+- `mutex`
+- `value`
+- `ready`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create an uninitialized lock.
+
+- `fn get(...)`
+
+  The stored value, or `null` when nothing has been stored yet.
+  Blocks only inside the lock briefly; never runs user code.
+
+- `fn set(...)`
+
+  Store `value` if the lock is still empty. Returns `true` when
+  this call stored it, `false` when a value was already present
+  (the passed value is then dropped unused).
+
+- `fn getOrInit(...)`
+
+  Return the stored value, computing it with `init_fn` first when
+  the lock is empty. `init_fn` runs exactly once across all
+  threads (under the lock); racing callers block and then observe
+  the same stored value.
+
+- `fn isInitialized(...)`
+
+  Whether a value has been stored yet.
 
 
 ### `const WaitGroup = struct`
@@ -252,6 +266,183 @@ Counting semaphore built on Mutex + CondVar.
 - `fn release(...)`
 
   Return one permit, waking one blocked `acquire`.
+
+
+### `const Barrier = struct`
+
+Cyclic rendezvous for a fixed party count, built on Mutex + CondVar.
+Each generation, `wait` blocks until all `parties` threads have arrived;
+the last arrival is the leader (returns `true`), releases everyone, and
+the barrier rearms for the next generation (the arrived count resets
+before the leader returns, so generations never bleed into each other).
+
+
+**Fields:**
+
+- `mutex`
+- `cond`
+- `parties`
+- `arrived`
+- `generation`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a barrier for `parties` threads per generation. Panics when
+  `parties` is zero.
+
+- `fn wait(...)`
+
+  Arrive and block until every party has arrived, then proceed together.
+  Returns `true` for exactly one thread per generation (the last to
+  arrive), `false` for the rest. Reusable immediately after returning.
+
+
+### `const Latch = struct`
+
+One-shot countdown gate, built on Mutex + CondVar. `wait` blocks until
+the countdown reaches zero; unlike `Barrier` it never rearms.
+
+
+**Fields:**
+
+- `mutex`
+- `cond`
+- `count`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a latch that opens after `count` calls to `countDown`.
+
+- `fn countDown(...)`
+
+  Decrement the countdown (clamped at zero: extra calls are absorbed,
+  and reaching zero wakes every waiter). Wakes waiters only on the
+  transition to zero.
+
+- `fn wait(...)`
+
+  Block until the countdown has reached zero. Returns immediately when
+  the latch is already open.
+
+- `fn remaining(...)`
+
+  The current countdown value (0 when open).
+
+
+### `const ResetEvent = struct`
+
+Manual-reset event, built on Mutex + CondVar: `wait` blocks until `set`
+is called; `reset` closes it again so later waits block. Unlike `Latch`
+the event can be reopened and closed repeatedly.
+
+
+**Fields:**
+
+- `mutex`
+- `cond`
+- `is_set`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create an unset event (`wait` blocks).
+
+- `fn set(...)`
+
+  Open the event and wake every waiter. Stays open until `reset`.
+
+- `fn reset(...)`
+
+  Close the event again; subsequent `wait` calls block until the next
+  `set`. Closing an unset event is a no-op.
+
+- `fn wait(...)`
+
+  Block until the event is set. Returns immediately when already set.
+
+- `fn isSet(...)`
+
+  Whether the event is currently set (never blocks).
+
+
+### `const ThreadLocal = struct`
+
+Per-thread value storage backed by a `pthread_key_t`. Each thread sees
+its own copy, created from the `init` default on first `get` in that
+thread; `clear` drops and frees the calling thread's copy so the next
+`get` recreates the default. Values in threads that exit without
+`clear` are **not** reclaimed (the key is created without a destructor):
+call `clear` before a thread exits, exactly as Zig's `ThreadLocal`
+requires a per-thread deinit. `T` should be plain copyable data: the
+default is copied per thread, so resource-owning `T` would duplicate
+ownership across threads.
+
+
+**Fields:**
+
+- `raw`
+- `default_value`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create the key every thread will use, with `default_value` as the
+  per-thread starting value. Panics when the OS cannot create it.
+
+- `fn keyOf(...)`
+- `fn get(...)`
+
+  This thread's value, creating it from the default on first use in
+  this thread. The returned pointer stays valid until `clear` in
+  this thread (or thread exit).
+
+- `fn clear(...)`
+
+  Drop and free this thread's copy, if it has one. The next `get`
+  in this thread recreates the default. Call before thread exit to
+  avoid leaking the copy.
+
+
+### `const ArcInner = struct`
+
+**Fields:**
+
+- `count`
+- `value`
+
+### `const Arc = struct`
+
+**Fields:**
+
+- `inner`
+- `allocator`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Allocate the control block holding `value` with one strong
+  reference.
+
+- `fn clone(...)`
+
+  New handle to the same value (atomic increment). Cloning after
+  every other handle dropped is impossible: `self` keeps the
+  count at least 1 while it lives.
+
+- `fn get(...)`
+
+  Shared borrow of the value. Valid while this handle lives.
+
+- `fn strongCount(...)`
+
+  Current strong reference count (racy by nature, like Zig's).
 
 
 ### `const DataMutex = struct`
@@ -326,90 +517,9 @@ fundamental alignment, which every pthread type is, so no separate
 `@alignOf` round-up is needed.
 
 
-### `fn mutexInit(``)`
+### `fn arcFetchAdd(`ptr`)`
 
-Function-style spelling of `Mutex.init()`.
-
-
-### `fn mutexLock(`mutex`)`
-
-Function-style spelling of `Mutex.lock`.
-
-
-### `fn mutexTryLock(`mutex`)`
-
-Function-style spelling of `Mutex.tryLock`.
-
-
-### `fn mutexUnlock(`mutex`)`
-
-Function-style spelling of `Mutex.unlock`.
-
-
-### `fn rwLockInit(``)`
-
-Function-style spelling of `RwLock.init()`.
-
-
-### `fn rwLockShared(`lock`)`
-
-Take `lock` for reading (`RwLock.rLock`).
-
-
-### `fn rwLockExclusive(`lock`)`
-
-Take `lock` for writing (`RwLock.lock`).
-
-
-### `fn rwLockTryShared(`lock`)`
-
-Try to take `lock` for reading without blocking (`RwLock.tryRLock`).
-
-
-### `fn rwLockTryExclusive(`lock`)`
-
-Try to take `lock` for writing without blocking (`RwLock.tryLock`).
-
-
-### `fn rwLockUnlockShared(`lock`)`
-
-Release a read lock (`RwLock.rUnlock`).
-
-
-### `fn rwLockUnlockExclusive(`lock`)`
-
-Release a write lock (`RwLock.unlock`).
-
-
-### `fn onceInit(``)`
-
-Function-style spelling of `Once.init()`.
-
-
-### `fn callOnce(`once, f`)`
-
-Function-style spelling of `once.do(f)`.
-
-
-### `fn waitGroupInit(``)`
-
-Function-style spelling of `WaitGroup.init()`.
-
-
-### `fn waitGroupAdd(`group, delta`)`
-
-Function-style spelling of `WaitGroup.add`.
-
-
-### `fn waitGroupDone(`group`)`
-
-Function-style spelling of `WaitGroup.done`.
-
-
-### `fn waitGroupWait(`group`)`
-
-Function-style spelling of `WaitGroup.wait`.
-
+### `fn arcFetchSub(`ptr`)`
 
 ### `fn MutexOwned(``)`
 

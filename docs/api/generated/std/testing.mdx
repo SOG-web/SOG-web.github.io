@@ -68,6 +68,79 @@ owner storage.
 - `allocs`
 - `frees`
 - `bytes_in_use`
+- `bytes_allocated`
+- `peak_bytes`
+
+### `const FailAfterAllocator = struct`
+
+Allocator wrapper that delegates to `parent` but fails the allocation
+request after `fail_at` successful requests (allocations and reallocs
+both count as requests). `fail_at == 0` fails the very first request.
+Successful requests and frees are counted so leaks at any fail point
+are visible via `outstanding`.
+
+
+**Fields:**
+
+- `parent`
+- `fail_at`
+- `requests`
+- `allocs`
+- `frees`
+
+### `const MockReader = struct`
+
+In-memory `io.Reader` double: serves `data` then EOF. `fail_on_call`
+(1-based, 0 = never) makes that `read` call return `error.Failed`;
+`calls` counts every `read` attempt so tests can assert the exact
+number of reads a parser performed.
+
+
+**Fields:**
+
+- `data`
+- `pos`
+- `fail_on_call`
+- `calls`
+
+**Methods:**
+
+- `fn remaining(...)`
+
+  Bytes not yet read.
+
+- `fn reset(...)`
+
+  Rewind to the start (also clears the call counter, not `fail_on_call`).
+
+
+### `const MockWriter = struct`
+
+In-memory `io.Writer` double over caller storage. `max_per_write`
+(0 = unlimited) caps bytes accepted per `write`, exercising short-write
+loops; overflowing the storage returns `error.Failed` (loud in tests,
+unlike a silent truncation). `fail_on_call` (1-based, 0 = never) makes
+that `write` return `error.Failed`.
+
+
+**Fields:**
+
+- `storage`
+- `len`
+- `max_per_write`
+- `fail_on_call`
+- `calls`
+
+**Methods:**
+
+- `fn written(...)`
+
+  Bytes written so far.
+
+- `fn reset(...)`
+
+  Forget everything written (storage contents are left in place).
+
 
 ## Functions
 
@@ -132,12 +205,66 @@ void value into `renderBuf`.
 
 ### `fn trackingAllocator(`parent`)`
 
+### `fn trackingHeaderSize(`alignment`)`
+
+### `fn trackingWriteSize(`user, size`)`
+
+### `fn trackingReadSize(`user`)`
+
+### `fn trackingNoteUse(`inner`)`
+
 ### `fn outstanding(`self`)`
 
 ### `fn expectNoLeak(`self, loc`)`
 
 Fails the test process unless every `rawAlloc` has a matching `rawFree`
 (realloc counts as one free and one alloc).
+
+
+### `fn claimTrackingBlock(`pointer`)`
+
+### `fn failingAfterAllocator(`parent, fail_at`)`
+
+Wrap `parent` so the (`fail_at` + 1)-th allocation request fails.
+
+
+### `fn failAfterOutstanding(`self`)`
+
+Outstanding (successful allocs minus frees) through a `FailAfterAllocator`.
+Saturates at 0 when frees somehow exceed allocs, mirroring
+`TrackingAllocator`'s `outstanding`.
+
+
+### `fn mutFailAfter(`self`)`
+
+### `fn checkAllAllocationFailures(`parent, body, loc`)`
+
+Exhaustive OOM-path harness (Zig `checkAllAllocationFailures`): run
+`body` with a `FailAfterAllocator` over `parent`, failing the 1st, then
+the 2nd, then the 3rd, ... allocation request, until `body` succeeds.
+Every run must clean up after itself: a nonzero outstanding count at
+any fail point fails the test, as does any error other than
+`OutOfMemory`. `body` must propagate allocation failure as
+`error.OutOfMemory` (not panic, not swallow it and continue with null
+storage) for the sweep to mean anything. Fails the test process when
+`body` still has not succeeded after 100000 fail points.
+
+
+### `fn mockReader(`data`)`
+
+Create a `MockReader` over `data` (borrowed).
+
+
+### `fn mockWriter(`storage`)`
+
+Create a `MockWriter` appending into `storage` (borrowed).
+
+
+### `fn expectGolden(`golden, actual, loc`)`
+
+Golden-text comparison: fails unless `actual` equals `golden` byte for
+byte. On mismatch the report names the first differing offset and both
+lengths, which is the useful part when diffing formatted output.
 
 
 ## Submodules

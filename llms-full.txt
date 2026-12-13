@@ -43813,10 +43813,13 @@ Declaration reference generated from SIR by `araba doc` (imports are not resolve
 
 OS-backed mutexes, read/write locks, once, and wait groups.
 
-`Mutex`/`RwMutex`/`RwLock` wrap pthread (or Win32) primitives; `init`
-constructs and `lock`/`unlock` (and `rLock`/`rUnlock` for the rw variants)
-operate in place. `Once` runs an initializer once, and `WaitGroup` joins a
-set of workers. These provide mutual exclusion. Compiler-known `Send`/`Sync`
+`Mutex`/`RwLock` wrap pthread (or Win32) primitives; `init`
+constructs and `lock`/`unlock` (and `rLock`/`rUnlock` for the rwlock)
+operate in place. `Once` runs an initializer once, `WaitGroup` joins a
+set of workers, and `Barrier`/`Latch`/`ResetEvent`/`Semaphore` coordinate
+without ownership. `OnceLock(T)`, `ThreadLocal(T)`, and `Arc(T)` add
+thread-safe lazy initialization, per-thread values, and atomic
+reference-counted sharing. These provide mutual exclusion. Compiler-known `Send`/`Sync`
 and scoped task borrows reject unproven cross-task transfer/sharing, but do
 not prove logical-race or deadlock freedom inside `trust`/FFI.
 
@@ -43862,9 +43865,11 @@ Mutual exclusion primitive backed directly by `pthread_mutex_t`.
   Release the mutex. Only the thread that locked it may unlock it.
 
 
-### `const RwMutex = struct`
+### `const RwLock = struct`
 
-Reader-writer lock backed directly by `pthread_rwlock_t`.
+Reader-writer lock backed directly by `pthread_rwlock_t`. The single
+rwlock type: `lock`/`unlock` take it exclusively, `rLock`/`rUnlock` take
+it shared.
 
 
 **Fields:**
@@ -43900,43 +43905,6 @@ Reader-writer lock backed directly by `pthread_rwlock_t`.
 - `fn tryRLock(...)`
 
   Take a read lock if no writer holds the lock right now (`true` on success). Never blocks.
-
-
-### `const RwLock = struct`
-
-**Fields:**
-
-- `inner`
-
-**Methods:**
-
-- `fn init(...)`
-
-  Create an unlocked reader/writer lock (same type of lock as `RwMutex`, spelled with the `lock`/`rLock` names).
-
-- `fn lock(...)`
-
-  Take the lock for writing (exclusive); blocks until free.
-
-- `fn unlock(...)`
-
-  Release a write lock.
-
-- `fn rLock(...)`
-
-  Take the lock for reading (shared with other readers).
-
-- `fn rUnlock(...)`
-
-  Release a read lock.
-
-- `fn tryLock(...)`
-
-  Take the write lock if free right now (`true` on success).
-
-- `fn tryRLock(...)`
-
-  Take a read lock if no writer holds the lock right now (`true` on success).
 
 
 ### `const CondVar = struct`
@@ -43990,6 +43958,52 @@ One-time initialization. Safe to call from many threads; `action` runs once.
 - `fn do(...)`
 
   Run `action` exactly once across all threads; later and concurrent callers wait for the first run to finish, then return without running it. `action` runs while an internal mutex is held, so it must not call `do` on the same `Once` (deadlock).
+
+
+### `const OnceLock = struct`
+
+Thread-safe lazy-initialized value: the first `set` or `getOrInit` wins,
+and the stored value is never replaced or cleared afterwards, so pointers
+handed out by `get`/`getOrInit` stay valid for the lock's lifetime.
+Initialization runs under the internal mutex: concurrent callers block
+until it completes, and the initializer must not re-enter this lock
+(deadlock). `None` until initialized. Requires `T: Send` (the value is
+published to other threads).
+
+
+**Fields:**
+
+- `mutex`
+- `value`
+- `ready`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create an uninitialized lock.
+
+- `fn get(...)`
+
+  The stored value, or `null` when nothing has been stored yet.
+  Blocks only inside the lock briefly; never runs user code.
+
+- `fn set(...)`
+
+  Store `value` if the lock is still empty. Returns `true` when
+  this call stored it, `false` when a value was already present
+  (the passed value is then dropped unused).
+
+- `fn getOrInit(...)`
+
+  Return the stored value, computing it with `init_fn` first when
+  the lock is empty. `init_fn` runs exactly once across all
+  threads (under the lock); racing callers block and then observe
+  the same stored value.
+
+- `fn isInitialized(...)`
+
+  Whether a value has been stored yet.
 
 
 ### `const WaitGroup = struct`
@@ -44050,6 +44064,183 @@ Counting semaphore built on Mutex + CondVar.
 - `fn release(...)`
 
   Return one permit, waking one blocked `acquire`.
+
+
+### `const Barrier = struct`
+
+Cyclic rendezvous for a fixed party count, built on Mutex + CondVar.
+Each generation, `wait` blocks until all `parties` threads have arrived;
+the last arrival is the leader (returns `true`), releases everyone, and
+the barrier rearms for the next generation (the arrived count resets
+before the leader returns, so generations never bleed into each other).
+
+
+**Fields:**
+
+- `mutex`
+- `cond`
+- `parties`
+- `arrived`
+- `generation`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a barrier for `parties` threads per generation. Panics when
+  `parties` is zero.
+
+- `fn wait(...)`
+
+  Arrive and block until every party has arrived, then proceed together.
+  Returns `true` for exactly one thread per generation (the last to
+  arrive), `false` for the rest. Reusable immediately after returning.
+
+
+### `const Latch = struct`
+
+One-shot countdown gate, built on Mutex + CondVar. `wait` blocks until
+the countdown reaches zero; unlike `Barrier` it never rearms.
+
+
+**Fields:**
+
+- `mutex`
+- `cond`
+- `count`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create a latch that opens after `count` calls to `countDown`.
+
+- `fn countDown(...)`
+
+  Decrement the countdown (clamped at zero: extra calls are absorbed,
+  and reaching zero wakes every waiter). Wakes waiters only on the
+  transition to zero.
+
+- `fn wait(...)`
+
+  Block until the countdown has reached zero. Returns immediately when
+  the latch is already open.
+
+- `fn remaining(...)`
+
+  The current countdown value (0 when open).
+
+
+### `const ResetEvent = struct`
+
+Manual-reset event, built on Mutex + CondVar: `wait` blocks until `set`
+is called; `reset` closes it again so later waits block. Unlike `Latch`
+the event can be reopened and closed repeatedly.
+
+
+**Fields:**
+
+- `mutex`
+- `cond`
+- `is_set`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create an unset event (`wait` blocks).
+
+- `fn set(...)`
+
+  Open the event and wake every waiter. Stays open until `reset`.
+
+- `fn reset(...)`
+
+  Close the event again; subsequent `wait` calls block until the next
+  `set`. Closing an unset event is a no-op.
+
+- `fn wait(...)`
+
+  Block until the event is set. Returns immediately when already set.
+
+- `fn isSet(...)`
+
+  Whether the event is currently set (never blocks).
+
+
+### `const ThreadLocal = struct`
+
+Per-thread value storage backed by a `pthread_key_t`. Each thread sees
+its own copy, created from the `init` default on first `get` in that
+thread; `clear` drops and frees the calling thread's copy so the next
+`get` recreates the default. Values in threads that exit without
+`clear` are **not** reclaimed (the key is created without a destructor):
+call `clear` before a thread exits, exactly as Zig's `ThreadLocal`
+requires a per-thread deinit. `T` should be plain copyable data: the
+default is copied per thread, so resource-owning `T` would duplicate
+ownership across threads.
+
+
+**Fields:**
+
+- `raw`
+- `default_value`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Create the key every thread will use, with `default_value` as the
+  per-thread starting value. Panics when the OS cannot create it.
+
+- `fn keyOf(...)`
+- `fn get(...)`
+
+  This thread's value, creating it from the default on first use in
+  this thread. The returned pointer stays valid until `clear` in
+  this thread (or thread exit).
+
+- `fn clear(...)`
+
+  Drop and free this thread's copy, if it has one. The next `get`
+  in this thread recreates the default. Call before thread exit to
+  avoid leaking the copy.
+
+
+### `const ArcInner = struct`
+
+**Fields:**
+
+- `count`
+- `value`
+
+### `const Arc = struct`
+
+**Fields:**
+
+- `inner`
+- `allocator`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Allocate the control block holding `value` with one strong
+  reference.
+
+- `fn clone(...)`
+
+  New handle to the same value (atomic increment). Cloning after
+  every other handle dropped is impossible: `self` keeps the
+  count at least 1 while it lives.
+
+- `fn get(...)`
+
+  Shared borrow of the value. Valid while this handle lives.
+
+- `fn strongCount(...)`
+
+  Current strong reference count (racy by nature, like Zig's).
 
 
 ### `const DataMutex = struct`
@@ -44124,90 +44315,9 @@ fundamental alignment, which every pthread type is, so no separate
 `@alignOf` round-up is needed.
 
 
-### `fn mutexInit(``)`
+### `fn arcFetchAdd(`ptr`)`
 
-Function-style spelling of `Mutex.init()`.
-
-
-### `fn mutexLock(`mutex`)`
-
-Function-style spelling of `Mutex.lock`.
-
-
-### `fn mutexTryLock(`mutex`)`
-
-Function-style spelling of `Mutex.tryLock`.
-
-
-### `fn mutexUnlock(`mutex`)`
-
-Function-style spelling of `Mutex.unlock`.
-
-
-### `fn rwLockInit(``)`
-
-Function-style spelling of `RwLock.init()`.
-
-
-### `fn rwLockShared(`lock`)`
-
-Take `lock` for reading (`RwLock.rLock`).
-
-
-### `fn rwLockExclusive(`lock`)`
-
-Take `lock` for writing (`RwLock.lock`).
-
-
-### `fn rwLockTryShared(`lock`)`
-
-Try to take `lock` for reading without blocking (`RwLock.tryRLock`).
-
-
-### `fn rwLockTryExclusive(`lock`)`
-
-Try to take `lock` for writing without blocking (`RwLock.tryLock`).
-
-
-### `fn rwLockUnlockShared(`lock`)`
-
-Release a read lock (`RwLock.rUnlock`).
-
-
-### `fn rwLockUnlockExclusive(`lock`)`
-
-Release a write lock (`RwLock.unlock`).
-
-
-### `fn onceInit(``)`
-
-Function-style spelling of `Once.init()`.
-
-
-### `fn callOnce(`once, f`)`
-
-Function-style spelling of `once.do(f)`.
-
-
-### `fn waitGroupInit(``)`
-
-Function-style spelling of `WaitGroup.init()`.
-
-
-### `fn waitGroupAdd(`group, delta`)`
-
-Function-style spelling of `WaitGroup.add`.
-
-
-### `fn waitGroupDone(`group`)`
-
-Function-style spelling of `WaitGroup.done`.
-
-
-### `fn waitGroupWait(`group`)`
-
-Function-style spelling of `WaitGroup.wait`.
-
+### `fn arcFetchSub(`ptr`)`
 
 ### `fn MutexOwned(``)`
 
@@ -46262,6 +46372,79 @@ owner storage.
 - `allocs`
 - `frees`
 - `bytes_in_use`
+- `bytes_allocated`
+- `peak_bytes`
+
+### `const FailAfterAllocator = struct`
+
+Allocator wrapper that delegates to `parent` but fails the allocation
+request after `fail_at` successful requests (allocations and reallocs
+both count as requests). `fail_at == 0` fails the very first request.
+Successful requests and frees are counted so leaks at any fail point
+are visible via `outstanding`.
+
+
+**Fields:**
+
+- `parent`
+- `fail_at`
+- `requests`
+- `allocs`
+- `frees`
+
+### `const MockReader = struct`
+
+In-memory `io.Reader` double: serves `data` then EOF. `fail_on_call`
+(1-based, 0 = never) makes that `read` call return `error.Failed`;
+`calls` counts every `read` attempt so tests can assert the exact
+number of reads a parser performed.
+
+
+**Fields:**
+
+- `data`
+- `pos`
+- `fail_on_call`
+- `calls`
+
+**Methods:**
+
+- `fn remaining(...)`
+
+  Bytes not yet read.
+
+- `fn reset(...)`
+
+  Rewind to the start (also clears the call counter, not `fail_on_call`).
+
+
+### `const MockWriter = struct`
+
+In-memory `io.Writer` double over caller storage. `max_per_write`
+(0 = unlimited) caps bytes accepted per `write`, exercising short-write
+loops; overflowing the storage returns `error.Failed` (loud in tests,
+unlike a silent truncation). `fail_on_call` (1-based, 0 = never) makes
+that `write` return `error.Failed`.
+
+
+**Fields:**
+
+- `storage`
+- `len`
+- `max_per_write`
+- `fail_on_call`
+- `calls`
+
+**Methods:**
+
+- `fn written(...)`
+
+  Bytes written so far.
+
+- `fn reset(...)`
+
+  Forget everything written (storage contents are left in place).
+
 
 ## Functions
 
@@ -46326,12 +46509,66 @@ void value into `renderBuf`.
 
 ### `fn trackingAllocator(`parent`)`
 
+### `fn trackingHeaderSize(`alignment`)`
+
+### `fn trackingWriteSize(`user, size`)`
+
+### `fn trackingReadSize(`user`)`
+
+### `fn trackingNoteUse(`inner`)`
+
 ### `fn outstanding(`self`)`
 
 ### `fn expectNoLeak(`self, loc`)`
 
 Fails the test process unless every `rawAlloc` has a matching `rawFree`
 (realloc counts as one free and one alloc).
+
+
+### `fn claimTrackingBlock(`pointer`)`
+
+### `fn failingAfterAllocator(`parent, fail_at`)`
+
+Wrap `parent` so the (`fail_at` + 1)-th allocation request fails.
+
+
+### `fn failAfterOutstanding(`self`)`
+
+Outstanding (successful allocs minus frees) through a `FailAfterAllocator`.
+Saturates at 0 when frees somehow exceed allocs, mirroring
+`TrackingAllocator`'s `outstanding`.
+
+
+### `fn mutFailAfter(`self`)`
+
+### `fn checkAllAllocationFailures(`parent, body, loc`)`
+
+Exhaustive OOM-path harness (Zig `checkAllAllocationFailures`): run
+`body` with a `FailAfterAllocator` over `parent`, failing the 1st, then
+the 2nd, then the 3rd, ... allocation request, until `body` succeeds.
+Every run must clean up after itself: a nonzero outstanding count at
+any fail point fails the test, as does any error other than
+`OutOfMemory`. `body` must propagate allocation failure as
+`error.OutOfMemory` (not panic, not swallow it and continue with null
+storage) for the sweep to mean anything. Fails the test process when
+`body` still has not succeeded after 100000 fail points.
+
+
+### `fn mockReader(`data`)`
+
+Create a `MockReader` over `data` (borrowed).
+
+
+### `fn mockWriter(`storage`)`
+
+Create a `MockWriter` appending into `storage` (borrowed).
+
+
+### `fn expectGolden(`golden, actual, loc`)`
+
+Golden-text comparison: fails unless `actual` equals `golden` byte for
+byte. On mismatch the report names the first differing offset and both
+lengths, which is the useful part when diffing formatted output.
 
 
 ## Submodules
@@ -46394,6 +46631,22 @@ per operation; `total_ns` is the wall time of the whole batch and
 - `p99_ns`
 - `iterations`
 - `total_ns`
+
+### `const AllocationStats = struct`
+
+Allocation counts collected by `measureAllocations` over one `body` run
+through a `TrackingAllocator`. `bytes_allocated` is cumulative requested
+bytes; `peak_bytes` is the high-water mark of live bytes.
+
+
+**Fields:**
+
+- `name`
+- `allocs`
+- `frees`
+- `bytes_allocated`
+- `bytes_in_use`
+- `peak_bytes`
 
 ## Functions
 
@@ -46482,6 +46735,19 @@ columns (name, iters, ns/op, min, p50, p99, max) followed by one data row
 for `stats` — and return the bytes written, or `null` when `dest` is too
 small. Nanosecond columns are truncated to whole nanoseconds; names longer
 than the 20-byte name column are clipped.
+
+
+### `fn measureAllocations(`parent, name, body`)`
+
+Run `body` once with a `TrackingAllocator` over `parent` and snapshot
+the counters. `body` must not retain the allocator past the call.
+
+
+### `fn formatAllocations(`dest, stats`)`
+
+Format one allocation row (`name allocs frees bytes peak`) into `dest`,
+or `null` when `dest` is too small. `bytes` is cumulative allocated
+bytes; `peak` is the live-bytes high-water mark.
 
 ---
 
@@ -56442,11 +56708,17 @@ strongest, and the safe default when unsure).
 | `atomic.fence(order)` | A standalone ordering barrier | no | no |
 | `sync.Mutex.init()` | OS mutex; `lock`, `tryLock`, `unlock` | no (panics if the OS cannot create it) | drop-managed |
 | `sync.DataMutex(T).init(value)` | Mutex that owns its data; `lock()` returns a guard | no | the guard unlocks on drop |
-| `sync.RwLock.init()` (also `RwMutex`) | `lock`, `unlock` (exclusive); `rLock`, `rUnlock` (shared); `tryLock`, `tryRLock` | no | drop-managed |
+| `sync.RwLock.init()` | `lock`, `unlock` (exclusive); `rLock`, `rUnlock` (shared); `tryLock`, `tryRLock` | no | drop-managed |
 | `sync.CondVar.init()` | `wait(&mutex)`, `timedWaitNanos(&mutex, ns)`, `signal`, `broadcast` | no | drop-managed |
 | `sync.Once.init()` | `do(action)` runs `action` once across all threads | no | no |
 | `sync.WaitGroup.init()` | `add(n)`, `done()`, `wait()` | no | drop-managed |
 | `sync.Semaphore.init(permits)` | `acquire`, `tryAcquire`, `release` | no | drop-managed |
+| `sync.Barrier.init(parties)` | Cyclic rendezvous: `wait()` blocks until all parties arrive; one leader per generation returns `true` | no | drop-managed |
+| `sync.Latch.init(count)` | One-shot countdown: `countDown()`, `wait()`, `remaining()` | no | drop-managed |
+| `sync.ResetEvent.init()` | Manual-reset event: `set()`, `reset()`, `wait()`, `isSet()` | no | drop-managed |
+| `sync.OnceLock(T)` | Lazy value: `getOrInit(fn)`, `set(v)` (first wins), `get()`, `isInitialized()` | no | drop-managed |
+| `sync.ThreadLocal(T).init(default)` | Per-thread value: `get()` creates this thread's copy from the default; `clear()` drops it | no (panics if the OS cannot create the key) | drop-managed key; per-thread copies freed by `clear()` |
+| `sync.Arc(T).init(allocator, value)` | Shared ownership: `clone()`, `get()`, `strongCount()`; last drop frees and drops the value | `AllocError` | the allocator owns the control block until the last drop |
 | `cell.Cell(T)` | `get`, `set`, `replace`, `swap`; one thread only | no | no |
 | `cell.RefCell(T)` | Checked borrows: `borrowShared`, `borrowExclusive`, `tryBorrowShared`, `tryBorrowExclusive`; one thread only | `BorrowError.AlreadyBorrowed` | guards release on drop |
 | `cell.SyncRefCell(T)` | The same, guarded by a lock, usable across threads | `BorrowError` | guards release on drop |
@@ -57754,7 +58026,9 @@ page.
 | You need | Use |
 | --- | --- |
 | Assertions inside a `test "name" { }` block | `std.testing.testing` |
-| Make an allocation fail, or check that nothing leaked | `FailingAllocator`, `TrackingAllocator` |
+| Make an allocation fail, or check that nothing leaked | `FailingAllocator`, `TrackingAllocator`, `FailAfterAllocator` |
+| Prove every OOM path cleans up | `checkAllAllocationFailures` (fail the 1st, 2nd, ... allocation until the body succeeds) |
+| Feed bytes to code under test without files | `MockReader`, `MockWriter` (in-memory `io.Reader`/`Writer` doubles) |
 | Time a function over many runs | `std.testing.bench` |
 | A priority heap, bloom filter, ordered string set, state machine, or 2-D index | `std.datatypes` |
 | Shrink bytes with zlib, gzip, zstd, brotli, or lzma | `std.compress.compress` |
@@ -57825,11 +58099,17 @@ enough, or they return an error.
 | `testing.expectEqual(T, expected, actual)`, `expectEqualSlices(T, a, b)`, `expectErr(E, T, value)` | Compare values, slices, or confirm an error | same | no |
 | `testing.must(value)`, `mustSome(value)` | Unwrap an error union or an optional, or fail with the call site | same | no |
 | `testing.FailingAllocator {}` | An allocator whose every request returns `OutOfMemory` | no | no |
+| `testing.FailAfterAllocator` / `failingAfterAllocator(parent, n)` | Fails the (n+1)-th allocation request; counts requests so harness runs can assert no leaks | no | no |
+| `testing.checkAllAllocationFailures(parent, body)` | Runs `body` at every fail point until it succeeds; fails on leaks or non-OOM errors | no (fails the test process) | no |
+| `testing.MockReader` / `mockReader(data)` | Serves bytes then EOF; `fail_on_call` injects `error.Failed`; `remaining()`, `reset()` | `StreamError.Failed` when injected | no |
+| `testing.MockWriter` / `mockWriter(storage)` | Appends to caller storage; `max_per_write` forces short writes; overflow fails loudly | `StreamError.Failed` on overflow/injection | no |
+| `testing.expectGolden(golden, actual)` | Byte-exact text comparison reporting the first differing offset | no (fails the test process) | no |
 | `testing.trackingAllocator(parent)` | Wrap an allocator and count live allocations | no | the parent is borrowed |
 | `testing.outstanding(&t)`, `expectNoLeak(&t)` | Count, or fail if any allocation is unfreed | `expectNoLeak` exits with 1 | no |
 | `bench.measure(clock, name, warmup, iters, body)` | Run `body` after warmup runs and time the batch | no | no; returns a `Result` |
 | `bench.stats(result)`, `sampleStats(clock, warmup, iters, body)` | Mean from a batch; or min, max, median, p90, p99, and spread from per-run samples (at most 1024) | no | no |
 | `bench.nsPerOp`, `opsPerSec`, `formatResult`, `formatStats` | Rates and text reports into your buffer | `null` if the buffer is small | no |
+| `bench.measureAllocations(parent, name, body)`, `bench.formatAllocations(dest, stats)` | Allocations/frees/bytes/peak for one run through a `TrackingAllocator`, formatted into your buffer | `null` if the buffer is small | no |
 | `heap.Heap(T).new(allocator, compare)` | Binary heap: `push`, `pop`, `peek`, `count`, `clear`, `deinit` | `push`: `AllocError` | call `deinit` |
 | `heap.MinHeapI64`, `MaxHeapI64`, `MinHeapString`, `MaxHeapString` | Ready-made heaps | same | call `deinit` |
 | `bloom_filter.BloomFilter.init(allocator, bits, hashes)` | Set membership with possible false positives: `add`, `contains`, `estimatedCount` | `BloomError` | call `deinit` |

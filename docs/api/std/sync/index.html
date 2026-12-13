@@ -163,7 +163,7 @@ strongest, and the safe default when unsure).</p>
 <td>the guard unlocks on drop</td>
 </tr>
 <tr>
-<td><code>sync.RwLock.init()</code> (also <code>RwMutex</code>)</td>
+<td><code>sync.RwLock.init()</code></td>
 <td><code>lock</code>, <code>unlock</code> (exclusive); <code>rLock</code>, <code>rUnlock</code> (shared); <code>tryLock</code>, <code>tryRLock</code></td>
 <td>no</td>
 <td>drop-managed</td>
@@ -191,6 +191,42 @@ strongest, and the safe default when unsure).</p>
 <td><code>acquire</code>, <code>tryAcquire</code>, <code>release</code></td>
 <td>no</td>
 <td>drop-managed</td>
+</tr>
+<tr>
+<td><code>sync.Barrier.init(parties)</code></td>
+<td>Cyclic rendezvous: <code>wait()</code> blocks until all parties arrive; one leader per generation returns <code>true</code></td>
+<td>no</td>
+<td>drop-managed</td>
+</tr>
+<tr>
+<td><code>sync.Latch.init(count)</code></td>
+<td>One-shot countdown: <code>countDown()</code>, <code>wait()</code>, <code>remaining()</code></td>
+<td>no</td>
+<td>drop-managed</td>
+</tr>
+<tr>
+<td><code>sync.ResetEvent.init()</code></td>
+<td>Manual-reset event: <code>set()</code>, <code>reset()</code>, <code>wait()</code>, <code>isSet()</code></td>
+<td>no</td>
+<td>drop-managed</td>
+</tr>
+<tr>
+<td><code>sync.OnceLock(T)</code></td>
+<td>Lazy value: <code>getOrInit(fn)</code>, <code>set(v)</code> (first wins), <code>get()</code>, <code>isInitialized()</code></td>
+<td>no</td>
+<td>drop-managed</td>
+</tr>
+<tr>
+<td><code>sync.ThreadLocal(T).init(default)</code></td>
+<td>Per-thread value: <code>get()</code> creates this thread’s copy from the default; <code>clear()</code> drops it</td>
+<td>no (panics if the OS cannot create the key)</td>
+<td>drop-managed key; per-thread copies freed by <code>clear()</code></td>
+</tr>
+<tr>
+<td><code>sync.Arc(T).init(allocator, value)</code></td>
+<td>Shared ownership: <code>clone()</code>, <code>get()</code>, <code>strongCount()</code>; last drop frees and drops the value</td>
+<td><code>AllocError</code></td>
+<td>the allocator owns the control block until the last drop</td>
 </tr>
 <tr>
 <td><code>cell.Cell(T)</code></td>

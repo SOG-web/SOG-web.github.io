@@ -21,7 +21,15 @@ page.</p>
 </tr>
 <tr>
 <td>Make an allocation fail, or check that nothing leaked</td>
-<td><code>FailingAllocator</code>, <code>TrackingAllocator</code></td>
+<td><code>FailingAllocator</code>, <code>TrackingAllocator</code>, <code>FailAfterAllocator</code></td>
+</tr>
+<tr>
+<td>Prove every OOM path cleans up</td>
+<td><code>checkAllAllocationFailures</code> (fail the 1st, 2nd, … allocation until the body succeeds)</td>
+</tr>
+<tr>
+<td>Feed bytes to code under test without files</td>
+<td><code>MockReader</code>, <code>MockWriter</code> (in-memory <code>io.Reader</code>/<code>Writer</code> doubles)</td>
 </tr>
 <tr>
 <td>Time a function over many runs</td>
@@ -142,6 +150,36 @@ enough, or they return an error.</p>
 <td>no</td>
 </tr>
 <tr>
+<td><code>testing.FailAfterAllocator</code> / <code>failingAfterAllocator(parent, n)</code></td>
+<td>Fails the (n+1)-th allocation request; counts requests so harness runs can assert no leaks</td>
+<td>no</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>testing.checkAllAllocationFailures(parent, body)</code></td>
+<td>Runs <code>body</code> at every fail point until it succeeds; fails on leaks or non-OOM errors</td>
+<td>no (fails the test process)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>testing.MockReader</code> / <code>mockReader(data)</code></td>
+<td>Serves bytes then EOF; <code>fail_on_call</code> injects <code>error.Failed</code>; <code>remaining()</code>, <code>reset()</code></td>
+<td><code>StreamError.Failed</code> when injected</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>testing.MockWriter</code> / <code>mockWriter(storage)</code></td>
+<td>Appends to caller storage; <code>max_per_write</code> forces short writes; overflow fails loudly</td>
+<td><code>StreamError.Failed</code> on overflow/injection</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>testing.expectGolden(golden, actual)</code></td>
+<td>Byte-exact text comparison reporting the first differing offset</td>
+<td>no (fails the test process)</td>
+<td>no</td>
+</tr>
+<tr>
 <td><code>testing.trackingAllocator(parent)</code></td>
 <td>Wrap an allocator and count live allocations</td>
 <td>no</td>
@@ -168,6 +206,12 @@ enough, or they return an error.</p>
 <tr>
 <td><code>bench.nsPerOp</code>, <code>opsPerSec</code>, <code>formatResult</code>, <code>formatStats</code></td>
 <td>Rates and text reports into your buffer</td>
+<td><code>null</code> if the buffer is small</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>bench.measureAllocations(parent, name, body)</code>, <code>bench.formatAllocations(dest, stats)</code></td>
+<td>Allocations/frees/bytes/peak for one run through a <code>TrackingAllocator</code>, formatted into your buffer</td>
 <td><code>null</code> if the buffer is small</td>
 <td>no</td>
 </tr>

@@ -21,7 +21,9 @@ page.
 | You need | Use |
 | --- | --- |
 | Assertions inside a `test "name" { }` block | `std.testing.testing` |
-| Make an allocation fail, or check that nothing leaked | `FailingAllocator`, `TrackingAllocator` |
+| Make an allocation fail, or check that nothing leaked | `FailingAllocator`, `TrackingAllocator`, `FailAfterAllocator` |
+| Prove every OOM path cleans up | `checkAllAllocationFailures` (fail the 1st, 2nd, ... allocation until the body succeeds) |
+| Feed bytes to code under test without files | `MockReader`, `MockWriter` (in-memory `io.Reader`/`Writer` doubles) |
 | Time a function over many runs | `std.testing.bench` |
 | A priority heap, bloom filter, ordered string set, state machine, or 2-D index | `std.datatypes` |
 | Shrink bytes with zlib, gzip, zstd, brotli, or lzma | `std.compress.compress` |
@@ -92,11 +94,17 @@ enough, or they return an error.
 | `testing.expectEqual(T, expected, actual)`, `expectEqualSlices(T, a, b)`, `expectErr(E, T, value)` | Compare values, slices, or confirm an error | same | no |
 | `testing.must(value)`, `mustSome(value)` | Unwrap an error union or an optional, or fail with the call site | same | no |
 | `testing.FailingAllocator {}` | An allocator whose every request returns `OutOfMemory` | no | no |
+| `testing.FailAfterAllocator` / `failingAfterAllocator(parent, n)` | Fails the (n+1)-th allocation request; counts requests so harness runs can assert no leaks | no | no |
+| `testing.checkAllAllocationFailures(parent, body)` | Runs `body` at every fail point until it succeeds; fails on leaks or non-OOM errors | no (fails the test process) | no |
+| `testing.MockReader` / `mockReader(data)` | Serves bytes then EOF; `fail_on_call` injects `error.Failed`; `remaining()`, `reset()` | `StreamError.Failed` when injected | no |
+| `testing.MockWriter` / `mockWriter(storage)` | Appends to caller storage; `max_per_write` forces short writes; overflow fails loudly | `StreamError.Failed` on overflow/injection | no |
+| `testing.expectGolden(golden, actual)` | Byte-exact text comparison reporting the first differing offset | no (fails the test process) | no |
 | `testing.trackingAllocator(parent)` | Wrap an allocator and count live allocations | no | the parent is borrowed |
 | `testing.outstanding(&t)`, `expectNoLeak(&t)` | Count, or fail if any allocation is unfreed | `expectNoLeak` exits with 1 | no |
 | `bench.measure(clock, name, warmup, iters, body)` | Run `body` after warmup runs and time the batch | no | no; returns a `Result` |
 | `bench.stats(result)`, `sampleStats(clock, warmup, iters, body)` | Mean from a batch; or min, max, median, p90, p99, and spread from per-run samples (at most 1024) | no | no |
 | `bench.nsPerOp`, `opsPerSec`, `formatResult`, `formatStats` | Rates and text reports into your buffer | `null` if the buffer is small | no |
+| `bench.measureAllocations(parent, name, body)`, `bench.formatAllocations(dest, stats)` | Allocations/frees/bytes/peak for one run through a `TrackingAllocator`, formatted into your buffer | `null` if the buffer is small | no |
 | `heap.Heap(T).new(allocator, compare)` | Binary heap: `push`, `pop`, `peek`, `count`, `clear`, `deinit` | `push`: `AllocError` | call `deinit` |
 | `heap.MinHeapI64`, `MaxHeapI64`, `MinHeapString`, `MaxHeapString` | Ready-made heaps | same | call `deinit` |
 | `bloom_filter.BloomFilter.init(allocator, bits, hashes)` | Set membership with possible false positives: `add`, `contains`, `estimatedCount` | `BloomError` | call `deinit` |

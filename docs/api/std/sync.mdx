@@ -96,11 +96,17 @@ strongest, and the safe default when unsure).
 | `atomic.fence(order)` | A standalone ordering barrier | no | no |
 | `sync.Mutex.init()` | OS mutex; `lock`, `tryLock`, `unlock` | no (panics if the OS cannot create it) | drop-managed |
 | `sync.DataMutex(T).init(value)` | Mutex that owns its data; `lock()` returns a guard | no | the guard unlocks on drop |
-| `sync.RwLock.init()` (also `RwMutex`) | `lock`, `unlock` (exclusive); `rLock`, `rUnlock` (shared); `tryLock`, `tryRLock` | no | drop-managed |
+| `sync.RwLock.init()` | `lock`, `unlock` (exclusive); `rLock`, `rUnlock` (shared); `tryLock`, `tryRLock` | no | drop-managed |
 | `sync.CondVar.init()` | `wait(&mutex)`, `timedWaitNanos(&mutex, ns)`, `signal`, `broadcast` | no | drop-managed |
 | `sync.Once.init()` | `do(action)` runs `action` once across all threads | no | no |
 | `sync.WaitGroup.init()` | `add(n)`, `done()`, `wait()` | no | drop-managed |
 | `sync.Semaphore.init(permits)` | `acquire`, `tryAcquire`, `release` | no | drop-managed |
+| `sync.Barrier.init(parties)` | Cyclic rendezvous: `wait()` blocks until all parties arrive; one leader per generation returns `true` | no | drop-managed |
+| `sync.Latch.init(count)` | One-shot countdown: `countDown()`, `wait()`, `remaining()` | no | drop-managed |
+| `sync.ResetEvent.init()` | Manual-reset event: `set()`, `reset()`, `wait()`, `isSet()` | no | drop-managed |
+| `sync.OnceLock(T)` | Lazy value: `getOrInit(fn)`, `set(v)` (first wins), `get()`, `isInitialized()` | no | drop-managed |
+| `sync.ThreadLocal(T).init(default)` | Per-thread value: `get()` creates this thread's copy from the default; `clear()` drops it | no (panics if the OS cannot create the key) | drop-managed key; per-thread copies freed by `clear()` |
+| `sync.Arc(T).init(allocator, value)` | Shared ownership: `clone()`, `get()`, `strongCount()`; last drop frees and drops the value | `AllocError` | the allocator owns the control block until the last drop |
 | `cell.Cell(T)` | `get`, `set`, `replace`, `swap`; one thread only | no | no |
 | `cell.RefCell(T)` | Checked borrows: `borrowShared`, `borrowExclusive`, `tryBorrowShared`, `tryBorrowExclusive`; one thread only | `BorrowError.AlreadyBorrowed` | guards release on drop |
 | `cell.SyncRefCell(T)` | The same, guarded by a lock, usable across threads | `BorrowError` | guards release on drop |
