@@ -127,7 +127,10 @@
   <url><loc>https://sog-web.github.io/docs/api/generated/std/lua</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/math/big</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/math/complex</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/math/decimal</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/math/fractions</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/math/simd</loc></url>
+  <url><loc>https://sog-web.github.io/docs/api/generated/std/math/stats</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/math/vec</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/math</loc></url>
   <url><loc>https://sog-web.github.io/docs/api/generated/std/mem/alloc</loc></url>

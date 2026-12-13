@@ -56,16 +56,18 @@ Two things to notice. Generic helpers take the type as the **first argument** (`
 
 ## Key functions
 
-Float functions are `f64` wrappers over the C `math.h` functions. None allocate and none return an error union. An invalid float input produces NaN or infinity as in IEEE 754.
+Float functions come in `f64` and `f32` forms: the bare name (`sqrt`, `sin`, …) takes/returns `f64`, and the `32`-suffixed name (`sqrt32`, `sin32`, …) takes/returns `f32` (computed by widening to `f64` for the C `math.h` call and narrowing back). `floor`, `ceil`, `round`, `trunc` (and their `32` forms), the classification helpers, and `copysign` are pure Ara with no libm dependency, and `sqrtPure` (generic over `f32`/`f64`) is a pure Newton-iteration square root for freestanding targets. None allocate and none return an error union. An invalid float input produces NaN or infinity as in IEEE 754.
 
 | Group | Declarations | Notes |
 | --- | --- | --- |
 | Integer and rational helpers | `min`, `max`, `clamp`, `abs`, `signum`, `divCeil`, `divExact`, `mod`, `rem`, `divTrunc`, `divFloor`, `gcd`, `lcm`, `maxInt(T)`, `minInt(T)` | Follow Àrà's checked-arithmetic rules: overflow traps. |
 | Bit helpers | `isPowerOfTwo`, `nextPowerOfTwo`, `countOnes`, `clz`, `ctz`, `popCount`, `bitReverse`, `rotl`, `rotr`, `byteSwap` | `nextPowerOfTwo` does not report overflow. |
-| Elementary `f64` | `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `exp2`, `expm1`, `log`, `log2`, `log10`, `log1p`, `pow`, `powi` | `powi` takes an `i32` exponent. |
-| Other `f64` | `floor`, `ceil`, `round`, `trunc`, `fmod`, `modf`, `hypot`, `cbrt`, `fma`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `frexp`, `ldexp`, `nextAfter` | |
-| Classification | `isNan`, `isInf`, `isFinite`, `isNormal`, `signbit`, `copysign`, `copySign` | |
-| Constants | `pi`, `e`, `floatEps`, `floatMax`, `floatMin` | |
+| Elementary floats | `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `exp2`, `expm1`, `log`, `log2`, `log10`, `log1p`, `pow`, `powi` (`sqrtPure` is the libm-free sqrt) | `powi` takes an `i32` exponent. |
+| Other floats | `floor`, `ceil`, `round`, `trunc` (pure Ara), `fmod`, `modf`, `hypot`, `cbrt`, `fma`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `frexp`, `ldexp`, `nextAfter` | `frexp` remains `f64`-only. |
+| Classification | `isNan`, `isInf`, `isFinite`, `isNormal`, `signbit`, `copysign`, `copySign` | Both widths (`f64` bare, `f32` as `…32`). |
+| Checked arithmetic | `checkedAdd`, `checkedSub`, `checkedMul`, `checkedNeg`, `checkedDiv` (return `?T`), `saturatingAdd/Sub/Mul/Neg` (clamp), `wideningMul` (exact 128-bit product halves for ≤64-bit `T`) | Checks run before the operation; no intermediate overflows. |
+| Easing | `easeInQuad`, `easeOutQuad`, `easeInOutQuad`, `easeInCubic`, `easeOutCubic`, `easeInOutCubic`, `easeInOutSine` | Input clamped to 0..1. |
+| Constants | `pi`, `e`, `floatEps`, `floatMax`, `floatMin`, plus `f32` spellings (`pi32`, `e32`, `floatEps32`, `floatMax32`, `floatMin32`) | |
 | Ordering | `Order` (`Lt`, `Eq`, `Gt`) with `invert`; `CompareOperator`; `order`, `compare` | `compare(T, a, b, .lt)` returns a `bool`. |
 
 ### Structured-math modules
@@ -76,6 +78,9 @@ Float functions are `f64` wrappers over the C `math.h` functions. None allocate 
 | `std.math.complex` | `Complex { re, im }` | `add`, `sub`, `mul`, `div`, `conj`, `abs`, `arg`, `exp`, `log`, `sqrt`, `fromPolar`, `eql`, constant `i` | Division by zero gives IEEE NaN or infinity, not an error | no |
 | `std.math.fractions` | `Fraction` | Reduced `{ numerator: i64, denominator: i64 }` with a positive denominator: `new`, `add`, `sub`, `mul`, `div`, `inverse`, `cmp`, `float`, `toString` | `new`: `DivisionByZero`, `Overflow`. Arithmetic: `Overflow`. `div`: also `DivisionByZero`. | Only `toStringAlloc` |
 | `std.math.big` | `Int` | Arbitrary-precision signed integer: `fromI64`, `parse`, `add`, `sub`, `mul`, `pow`, `divMod`, `cmp`, `toStringAlloc` | Every operation can report out-of-memory; `parse` can reject text | Yes. Each result is a new value you free with `deinit(allocator)`. |
+| `std.math.simd` | — | Portable vector helpers over plain arrays (no compiler vector type): `splat`, `iota`, `addVec`/`subVec`/`mulVec`/`divVec`, `minVec`/`maxVec`/`negVec`, `shuffle2`, `selectVec`/`selectBits`, `reduceAdd/Mul/Min/Max`, `dotProduct`, `maskFromBools`, `anyTrue`/`allTrue`/`countTrue` | no (runtime bounds checks apply) | no |
+| `std.math.decimal` | `Decimal` | Exact base-10 fixed point (`coeff * 10^-scale`, normalized): `parse`, `format`, `add`, `sub`, `mul`, `div` (half away from zero at a chosen scale), `compare`, `eql`, `neg`, `isZero`, `toF64` | `null` on overflow or malformed input | no |
+| `std.math.stats` | `Summary` | `mean`, `median`, `mode`, `variance`, `sampleVariance`, `stddev`, `sampleStddev`, `quantile`, `percentile`, `covariance`, `correlation`, `sum`, `summarize` | no (empty input yields 0; correlation of constant input is NaN) | no — order statistics sort caller scratch |
 
 `Int` stores little-endian base-2^32 limbs, uses schoolbook multiplication and binary long division, and is **not constant-time**, so do not use it for secret key arithmetic. It has no float conversion, bitwise, shift, or GCD API.
 

@@ -30064,6 +30064,16 @@ Result of `frexp` — `x` split into a significand and a power of two.
 - `significand`
 - `exponent`
 
+### `const Wide128 = struct`
+
+Exact 128-bit product halves of a widening multiply.
+
+
+**Fields:**
+
+- `low`
+- `high`
+
 ## Functions
 
 ### `fn min(`a, b`)`
@@ -30122,105 +30132,199 @@ Does not detect overflow when `x` is larger than the type's highest power of two
 Population count — number of set bits in `x`.
 
 
-### `fn sqrt(`x`)`
+### `fn sqrtImpl(`x`)`
 
 Square root (`libm`).
 
 
-### `fn sin(`x`)`
+### `fn sqrt(`x`)`
+
+### `fn sqrt32(`x`)`
+
+### `fn sinImpl(`x`)`
 
 Sine (`libm`).
 
 
-### `fn cos(`x`)`
+### `fn sin(`x`)`
+
+### `fn sin32(`x`)`
+
+### `fn cosImpl(`x`)`
 
 Cosine (`libm`).
 
 
-### `fn tan(`x`)`
+### `fn cos(`x`)`
+
+### `fn cos32(`x`)`
+
+### `fn tanImpl(`x`)`
 
 Tangent (`libm`).
 
 
-### `fn exp(`x`)`
+### `fn tan(`x`)`
+
+### `fn tan32(`x`)`
+
+### `fn expImpl(`x`)`
 
 `e^x` (`libm`).
 
 
-### `fn log(`x`)`
+### `fn exp(`x`)`
+
+### `fn exp32(`x`)`
+
+### `fn logImpl(`x`)`
 
 Natural logarithm (`libm`).
 
 
-### `fn pow(`base, exponent`)`
+### `fn log(`x`)`
+
+### `fn log32(`x`)`
+
+### `fn powImpl(`base, exponent`)`
 
 `x^y` (`libm`).
 
 
+### `fn pow(`base, exponent`)`
+
+### `fn pow32(`base, exponent`)`
+
+### `fn copysign64(`magnitude, sign`)`
+
+### `fn floorImpl(`x`)`
+
+Floor, generic over `f32`/`f64`, pure Ara (no libm): exact for every
+finite input. Values at/above 2^52 in magnitude are already integral.
+
+
 ### `fn floor(`x`)`
 
-Floor (`libm`).
+### `fn floor32(`x`)`
+
+### `fn ceilImpl(`x`)`
+
+Ceiling, generic over `f32`/`f64`, pure Ara (no libm).
 
 
 ### `fn ceil(`x`)`
 
-Ceiling (`libm`).
+### `fn ceil32(`x`)`
+
+### `fn roundImpl(`x`)`
+
+Round to nearest integer, halves away from zero (matching libm
+`round`), generic over `f32`/`f64`, pure Ara (no libm).
 
 
 ### `fn round(`x`)`
 
-Round to nearest integer (`libm`).
+### `fn round32(`x`)`
+
+### `fn sqrtPure(`x`)`
+
+Pure-Ara square root (Newton iteration on a scaled seed), generic over
+`f32`/`f64`, for freestanding targets without libm. Accurate to ~1 ulp
+in f64 (16 iterations from a [1, 4) seed); NaN propagates, negative
+input yields NaN, infinities pass through.
+
+
+### `fn isNanImpl(`x`)`
+
+True when `x` is NaN (any payload, either sign), generic over
+`f32`/`f64` (pure bit inspection, no libm).
+
+
+### `fn isInfImpl(`x`)`
+
+True when `x` is positive or negative infinity, generic over
+`f32`/`f64`.
+
+
+### `fn isFiniteImpl(`x`)`
+
+True when `x` is neither NaN nor infinite, generic over `f32`/`f64`.
+
+
+### `fn isNormalImpl(`x`)`
+
+True when `x` is a normal number: not zero, subnormal, infinite, or
+NaN. Generic over `f32`/`f64`.
+
+
+### `fn signbitImpl(`x`)`
+
+True when the sign bit of `x` is set. Covers -0.0 and negative NaNs.
+Generic over `f32`/`f64`.
 
 
 ### `fn isNan(`x`)`
 
-True when `x` is NaN (any payload, either sign).
-
+### `fn isNan32(`x`)`
 
 ### `fn isInf(`x`)`
 
-True when `x` is positive or negative infinity.
-
+### `fn isInf32(`x`)`
 
 ### `fn isFinite(`x`)`
 
-True when `x` is neither NaN nor infinite.
-
+### `fn isFinite32(`x`)`
 
 ### `fn isNormal(`x`)`
 
-True when `x` is a normal number: not zero, subnormal, infinite, or NaN.
-
+### `fn isNormal32(`x`)`
 
 ### `fn signbit(`x`)`
 
-True when the sign bit of `x` is set. Covers -0.0 and negative NaNs.
+### `fn signbit32(`x`)`
+
+### `fn copysignImpl(`magnitude, sign`)`
+
+Value with the magnitude of `magnitude` and the sign of `sign`,
+generic over `f32`/`f64` (pure bit manipulation, no libm).
 
 
 ### `fn copysign(`magnitude, sign`)`
 
-Value with the magnitude of `magnitude` and the sign of `sign` (`libm`).
-
+### `fn copysign32(`magnitude, sign`)`
 
 ### `fn copySign(`magnitude, sign`)`
 
 Camel-case alias for `copysign`.
 
 
+### `fn copySign32(`magnitude, sign`)`
+
+Camel-case alias for `copysign32`.
+
+
+### `fn truncImpl(`x`)`
+
+Round toward zero, generic over `f32`/`f64`, pure Ara (no libm).
+
+
 ### `fn trunc(`x`)`
 
-Round toward zero (`libm`).
-
+### `fn trunc32(`x`)`
 
 ### `fn modf(`x`)`
 
 Splits `x` into integral and fractional parts (`libm` `modf`).
 
 
-### `fn fmod(`numerator, denominator`)`
+### `fn fmodImpl(`numerator, denominator`)`
 
 Floating-point remainder with the sign of the numerator (`libm` `fmod`).
 
+
+### `fn fmod(`numerator, denominator`)`
+
+### `fn fmod32(`numerator, denominator`)`
 
 ### `fn rem(`a, b`)`
 
@@ -30255,6 +30359,14 @@ Maximum value representable by integer type `T`.
 ### `fn minInt(``)`
 
 Minimum value representable by integer type `T`.
+
+
+### `fn Log2Int(``)`
+
+The smallest unsigned integer type that can hold every valid shift
+count for `T` (counts `0..bit-width(T)-1`): shift counts are typed
+with this width, so an out-of-range count is a type error where the
+width allows it (see `@truncate(Log2Int(T), n)`).
 
 
 ### `fn clz(`x`)`
@@ -30298,115 +30410,197 @@ Reverse the byte order of `x` (identity for one-byte integers). Thin alias
 over the compiler `@byteSwap` builtin.
 
 
-### `fn log2(`x`)`
+### `fn log2Impl(`x`)`
 
 Base-2 logarithm (`libm`).
 
 
-### `fn log10(`x`)`
+### `fn log2(`x`)`
+
+### `fn log232(`x`)`
+
+### `fn log10Impl(`x`)`
 
 Base-10 logarithm (`libm`).
 
 
-### `fn exp2(`x`)`
+### `fn log10(`x`)`
+
+### `fn log1032(`x`)`
+
+### `fn exp2Impl(`x`)`
 
 `2^x` (`libm`).
 
 
-### `fn expm1(`x`)`
+### `fn exp2(`x`)`
+
+### `fn exp232(`x`)`
+
+### `fn expm1Impl(`x`)`
 
 `e^x - 1`, accurate near zero (`libm`).
 
 
-### `fn log1p(`x`)`
+### `fn expm1(`x`)`
+
+### `fn expm132(`x`)`
+
+### `fn log1pImpl(`x`)`
 
 `log(1 + x)`, accurate near zero (`libm`).
 
 
-### `fn hypot(`x, y`)`
+### `fn log1p(`x`)`
+
+### `fn log1p32(`x`)`
+
+### `fn hypotImpl(`x, y`)`
 
 `sqrt(x*x + y*y)` without intermediate overflow (`libm`).
 
 
-### `fn atan2(`y, x`)`
+### `fn hypot(`x, y`)`
+
+### `fn hypot32(`x, y`)`
+
+### `fn atan2Impl(`y, x`)`
 
 Two-argument arctangent (`libm`).
 
 
-### `fn asin(`x`)`
+### `fn atan2(`y, x`)`
+
+### `fn atan232(`y, x`)`
+
+### `fn asinImpl(`x`)`
 
 Arcsine (`libm`).
 
 
-### `fn acos(`x`)`
+### `fn asin(`x`)`
+
+### `fn asin32(`x`)`
+
+### `fn acosImpl(`x`)`
 
 Arccosine (`libm`).
 
 
-### `fn atan(`x`)`
+### `fn acos(`x`)`
+
+### `fn acos32(`x`)`
+
+### `fn atanImpl(`x`)`
 
 Arctangent (`libm`).
 
 
-### `fn sinh(`x`)`
+### `fn atan(`x`)`
+
+### `fn atan32(`x`)`
+
+### `fn sinhImpl(`x`)`
 
 Hyperbolic sine (`libm`).
 
 
-### `fn cosh(`x`)`
+### `fn sinh(`x`)`
+
+### `fn sinh32(`x`)`
+
+### `fn coshImpl(`x`)`
 
 Hyperbolic cosine (`libm`).
 
 
-### `fn tanh(`x`)`
+### `fn cosh(`x`)`
+
+### `fn cosh32(`x`)`
+
+### `fn tanhImpl(`x`)`
 
 Hyperbolic tangent (`libm`).
 
 
-### `fn asinh(`x`)`
+### `fn tanh(`x`)`
+
+### `fn tanh32(`x`)`
+
+### `fn asinhImpl(`x`)`
 
 Inverse hyperbolic sine (`libm`).
 
 
-### `fn acosh(`x`)`
+### `fn asinh(`x`)`
+
+### `fn asinh32(`x`)`
+
+### `fn acoshImpl(`x`)`
 
 Inverse hyperbolic cosine (`libm`).
 
 
-### `fn atanh(`x`)`
+### `fn acosh(`x`)`
+
+### `fn acosh32(`x`)`
+
+### `fn atanhImpl(`x`)`
 
 Inverse hyperbolic tangent (`libm`).
 
 
-### `fn cbrt(`x`)`
+### `fn atanh(`x`)`
+
+### `fn atanh32(`x`)`
+
+### `fn cbrtImpl(`x`)`
 
 Cube root (`libm`).
 
 
-### `fn powi(`base, exponent`)`
+### `fn cbrt(`x`)`
+
+### `fn cbrt32(`x`)`
+
+### `fn powiImpl(`base, exponent`)`
 
 `base^exponent` for an integer exponent, by repeated squaring.
 
 
-### `fn fma(`a, b, c`)`
+### `fn powi(`base, exponent`)`
+
+### `fn fmaImpl(`a, b, c`)`
 
 Fused multiply-add `a*b + c` with a single rounding (`libm`).
 
+
+### `fn fma(`a, b, c`)`
+
+### `fn fma32(`a, b, c`)`
 
 ### `fn frexp(`x`)`
 
 Splits `x` into a normalized significand and power of two (`libm` `frexp`).
 
 
-### `fn ldexp(`x, exponent`)`
+### `fn ldexpImpl(`x, exponent`)`
 
 `x * 2^exponent` (`libm`).
 
 
-### `fn nextAfter(`x, y`)`
+### `fn ldexp(`x, exponent`)`
+
+### `fn ldexp32(`x, exponent`)`
+
+### `fn nextAfterImpl(`x, y`)`
 
 Next representable f64 after `x` in the direction of `y` (`libm`).
 
+
+### `fn nextAfter(`x, y`)`
+
+### `fn nextAfter32(`x, y`)`
 
 ### `fn order(`a, b`)`
 
@@ -30416,6 +30610,99 @@ Returns how `a` orders against `b`. NaN compares as `.Eq`.
 ### `fn compare(`a, b, op`)`
 
 Applies comparison `op` to `a` and `b`.
+
+
+### `fn isSignedInt(``)`
+
+### `fn checkedAdd(`a, b`)`
+
+`a + b`, or `null` on overflow.
+
+
+### `fn checkedSub(`a, b`)`
+
+`a - b`, or `null` on overflow.
+
+
+### `fn checkedMul(`a, b`)`
+
+`a * b`, or `null` on overflow.
+
+
+### `fn checkedNeg(`a`)`
+
+`-a`, or `null` for the type minimum (whose negation overflows).
+
+
+### `fn checkedDiv(`a, b`)`
+
+`a / b` truncated toward zero, or `null` on division by zero or the
+`min / -1` overflow case.
+
+
+### `fn saturatingAdd(`a, b`)`
+
+`a + b` clamped to the representable range of `T`.
+
+
+### `fn saturatingSub(`a, b`)`
+
+`a - b` clamped to the representable range of `T`.
+
+
+### `fn saturatingMul(`a, b`)`
+
+`a * b` clamped to the representable range of `T`.
+
+
+### `fn saturatingNeg(`a`)`
+
+`-a` clamped to the representable range of `T`.
+
+
+### `fn wideningMul(`a, b`)`
+
+Widening multiply: the exact product of `a` and `b` as two 64-bit
+halves, computed in 128 bits. `T` must be at most 64 bits wide (the
+product of two 64-bit significands fits exactly); wider `T` traps
+via `unreachable` rather than silently truncating.
+
+
+### `fn clamp01(`x`)`
+
+### `fn easeInQuad(`x`)`
+
+Quadratic ease-in (`t*t`).
+
+
+### `fn easeOutQuad(`x`)`
+
+Quadratic ease-out (`1 - (1-t)^2`).
+
+
+### `fn easeInOutQuad(`x`)`
+
+Quadratic ease-in-out.
+
+
+### `fn easeInCubic(`x`)`
+
+Cubic ease-in (`t^3`).
+
+
+### `fn easeOutCubic(`x`)`
+
+Cubic ease-out.
+
+
+### `fn easeInOutCubic(`x`)`
+
+Cubic ease-in-out.
+
+
+### `fn easeInOutSine(`x`)`
+
+Sine ease-in-out.
 
 
 ## Enums
@@ -30439,7 +30726,10 @@ Applies comparison `op` to `a` and `b`.
 
 - [`std.math.big`](/docs/api/generated/std/math/big)
 - [`std.math.complex`](/docs/api/generated/std/math/complex)
+- [`std.math.decimal`](/docs/api/generated/std/math/decimal)
 - [`std.math.fractions`](/docs/api/generated/std/math/fractions)
+- [`std.math.simd`](/docs/api/generated/std/math/simd)
+- [`std.math.stats`](/docs/api/generated/std/math/stats)
 - [`std.math.vec`](/docs/api/generated/std/math/vec)
 
 ---
@@ -30801,6 +31091,103 @@ A complex number with `f64` components.
 
 ---
 
+# std.math.decimal
+Source: https://sog-web.github.io/docs/api/generated/std/math/decimal
+
+# API Reference: `std.math.decimal`
+
+Source: `math/decimal.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+Exact base-10 fixed-point arithmetic for financial and config values.
+
+A `Decimal` is an `i128` coefficient times `10^-scale`: no binary
+floating-point rounding anywhere in parse/add/sub/mul, and division
+rounds half away from zero at a caller-chosen output scale. Values
+are kept normalized (trailing zeros stripped) so `1.50 == 1.5`.
+Operations that would overflow the `i128` coefficient (or the `u8`
+scale) return `null` instead of wrapping.
+
+---
+
+## Structs
+
+### `const Decimal = struct`
+
+Exact decimal value: `coeff * 10^-scale`.
+
+
+**Fields:**
+
+- `coeff`
+- `scale`
+
+**Methods:**
+
+- `fn init(...)`
+
+  Construct from raw parts, normalized (trailing zeros stripped).
+
+- `fn parse(...)`
+
+  Parse `[-]digits[.digits]` (at least one digit overall). Returns
+  `null` on malformed input or coefficient overflow.
+
+- `fn format(...)`
+
+  Canonical decimal text (`-12.340` parses and formats as `-12.34`;
+  zero is `0`). Returns bytes written, or `null` when too small.
+
+- `fn toF64(...)`
+
+  Approximate `f64` value (rounds like any float conversion).
+
+- `fn isZero(...)`
+
+  True when the value is exactly zero.
+
+- `fn neg(...)`
+
+  Negation (exact; no overflow case after normalization bounds,
+  except a coefficient of exactly `i128` minimum from `init`).
+
+- `fn aligned(...)`
+- `fn add(...)`
+
+  Exact sum, or `null` on coefficient overflow.
+
+- `fn sub(...)`
+
+  Exact difference, or `null` on coefficient overflow.
+
+- `fn mul(...)`
+
+  Exact product (scales add), or `null` on overflow.
+
+- `fn div(...)`
+
+  Quotient rounded half away from zero at `result_scale` fractional
+  digits; `null` on division by zero or overflow while scaling.
+
+- `fn compare(...)`
+
+  Exact total order. Falls back to `f64` comparison only when scale
+  alignment would overflow `i128` (values beyond ~1e38 apart).
+
+- `fn eql(...)`
+
+  Exact equality (`1.50` equals `1.5`).
+
+
+## Functions
+
+### `fn pow10Checked(`exp`)`
+
+---
+
 # std.math.fractions
 Source: https://sog-web.github.io/docs/api/generated/std/math/fractions
 
@@ -30944,6 +31331,324 @@ A reduced rational number.
 
   Allocates and formats `numerator/denominator`; the caller frees the
   returned slice with `a`.
+
+---
+
+# std.math.simd
+Source: https://sog-web.github.io/docs/api/generated/std/math/simd
+
+# API Reference: `std.math.simd`
+
+Source: `math/simd.ara`
+
+Reference generated from typed HIR by `araba doc`.
+
+---
+
+Portable SIMD-style helpers over plain arrays.
+
+The compiler has no vector type, so these operate on `[N]T` arrays and
+slices with elementwise loops the backend is free to auto-vectorize:
+the shapes (splat/iota/shuffle/select/reduce/bitmask) mirror
+`std.simd`, but storage is ordinary array memory the caller owns.
+Lengths are taken from the destination slice; operand slices must be
+at least that long (runtime bounds checks apply).
+Fill every element of `dest` with `value` (broadcast/splat).
+
+---
+
+## Functions
+
+### `fn maskFromBools(values: []const bool) u64`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Pack booleans into a bitmask (bit `i` set iff `values[i]` is true).
+At most the first 64 entries are considered.
+
+
+### `fn anyTrue(values: []const bool) bool`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+True iff any element is true.
+
+
+### `fn allTrue(values: []const bool) bool`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+True iff every element is true (vacuously true for empty input).
+
+
+### `fn countTrue(values: []const bool) usize`
+
+**Declared effects:** unannotated
+
+**Inferred effects:** `pure`
+
+Count of true elements.
+
+
+## Generic Templates
+
+### `fn splat(dest: T, value: T) void`
+
+**Generics:** `T`
+
+Portable SIMD-style helpers over plain arrays.
+
+The compiler has no vector type, so these operate on `[N]T` arrays and
+slices with elementwise loops the backend is free to auto-vectorize:
+the shapes (splat/iota/shuffle/select/reduce/bitmask) mirror
+`std.simd`, but storage is ordinary array memory the caller owns.
+Lengths are taken from the destination slice; operand slices must be
+at least that long (runtime bounds checks apply).
+Fill every element of `dest` with `value` (broadcast/splat).
+
+
+### `fn iota(dest: T) void`
+
+**Generics:** `T`
+
+Fill `dest` with `0, 1, 2, ...`. Integer element types only
+(the index is truncated into `T`).
+
+
+### `fn addVec(dest: T, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise `a[i] + b[i]` into `dest`.
+
+
+### `fn subVec(dest: T, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise `a[i] - b[i]` into `dest`.
+
+
+### `fn mulVec(dest: T, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise `a[i] * b[i]` into `dest`.
+
+
+### `fn divVec(dest: T, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise `a[i] / b[i]` into `dest`.
+
+
+### `fn minVec(dest: T, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise minimum into `dest`.
+
+
+### `fn maxVec(dest: T, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise maximum into `dest`.
+
+
+### `fn negVec(dest: T, a: T) void`
+
+**Generics:** `T`
+
+Elementwise negation into `dest`.
+
+
+### `fn shuffle2(dest: T, a: T, b: T, indices: u8) void`
+
+**Generics:** `T`
+
+Gather `dest[i] = srcs[indices[i]]` where index `< len(srcs)` selects
+from `a` and index `>= len(a)` selects from `b` at `index - len(a)`
+(the two-source shuffle shape). Out-of-range indices panic via the
+runtime bounds check.
+
+
+### `fn reduceAdd(values: T) T`
+
+**Generics:** `T`
+
+Horizontal sum of all elements (0 for empty input). Integer overflow
+wraps in `T` arithmetic (checked backend), like a scalar loop.
+
+
+### `fn reduceMul(values: T) T`
+
+**Generics:** `T`
+
+Horizontal product of all elements (1 for empty input).
+
+
+### `fn reduceMin(values: T) T`
+
+**Generics:** `T`
+
+Smallest element (0 for empty input).
+
+
+### `fn reduceMax(values: T) T`
+
+**Generics:** `T`
+
+Largest element (0 for empty input).
+
+
+### `fn dotProduct(a: T, b: T) T`
+
+**Generics:** `T`
+
+Dot product `sum(a[i] * b[i])`. Lengths must match (the shorter length
+wins if they differ — iterate over `a` and bounds-check `b`).
+
+
+### `fn selectVec(dest: T, mask: bool, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise select: `dest[i] = mask[i] ? a[i] : b[i]`.
+
+
+### `fn selectBits(dest: T, mask: u64, a: T, b: T) void`
+
+**Generics:** `T`
+
+Elementwise select by bitmask: bit `i` of `mask` chooses `a[i]` over
+`b[i]`. Bits past the destination length are ignored.
+
+---
+
+# std.math.stats
+Source: https://sog-web.github.io/docs/api/generated/std/math/stats
+
+# API Reference: `std.math.stats`
+
+Source: `math/stats.ara`
+
+Declaration reference generated from SIR by `araba doc` (imports are not resolved by the single-file path).
+
+---
+
+Descriptive statistics over `f64` samples (V `math.stats` shape).
+
+Order statistics (`median`, `quantile`, `mode`, `summarize`) sort a
+copy of the input in caller-provided scratch, so the caller's slice is
+never mutated and nothing allocates. Percentiles use the nearest-rank
+method (same as `std.testing.bench`). Empty inputs yield 0 (mean,
+median, mode) or NaN-free zeros per function below; correlation with
+zero variance or mismatched lengths yields NaN.
+
+---
+
+## Structs
+
+### `const Summary = struct`
+
+One-shot descriptive summary. `median`/`mode` sort `scratch`
+(must hold `values.len` elements), like `median`/`mode`.
+
+
+**Fields:**
+
+- `count`
+- `mean`
+- `median`
+- `mode`
+- `min`
+- `max`
+- `variance`
+- `stddev`
+
+## Functions
+
+### `fn sum(`values`)`
+
+Sum of all values (0 for empty input).
+
+
+### `fn mean(`values`)`
+
+Arithmetic mean (0 for empty input).
+
+
+### `fn sortedCopy(`values, scratch`)`
+
+### `fn median(`values, scratch`)`
+
+Median of `values`, sorted in `scratch` (must hold `values.len`
+elements). Even counts average the two middle values. 0 for empty.
+
+
+### `fn quantile(`values, scratch, q`)`
+
+Nearest-rank quantile: `q` in [0, 1] selects the element at rank
+`ceil(q * n)` (1-based), clamped into range. `q == 0` yields the
+minimum, `q == 1` the maximum. 0 for empty input.
+
+
+### `fn percentile(`values, scratch, p`)`
+
+Percentile `p` in [0, 100] (nearest-rank, via `quantile`).
+
+
+### `fn mode(`values, scratch`)`
+
+Most frequent value (smallest such value on ties), sorted in
+`scratch`. `null` for empty input.
+
+
+### `fn variance(`values`)`
+
+Population variance (0 for empty input).
+
+
+### `fn sampleVariance(`values`)`
+
+Sample variance with Bessel correction (0 when fewer than 2 values).
+
+
+### `fn stddev(`values`)`
+
+Population standard deviation (0 for empty input).
+
+
+### `fn sampleStddev(`values`)`
+
+Sample standard deviation (0 when fewer than 2 values).
+
+
+### `fn nanValue(``)`
+
+### `fn covariance(`xs, ys`)`
+
+Population covariance of `xs` and `ys` (requires equal lengths;
+shorter length wins if they differ, NaN when either is empty).
+
+
+### `fn correlation(`xs, ys`)`
+
+Pearson correlation coefficient in [-1, 1]. NaN when lengths differ
+in the empty case or either side has zero variance.
+
+
+### `fn summarize(`values, scratch`)`
+
+Compute the full summary (all zeros for empty input, mode 0).
 
 ---
 
@@ -56008,16 +56713,18 @@ Two things to notice. Generic helpers take the type as the **first argument** (`
 
 ## Key functions
 
-Float functions are `f64` wrappers over the C `math.h` functions. None allocate and none return an error union. An invalid float input produces NaN or infinity as in IEEE 754.
+Float functions come in `f64` and `f32` forms: the bare name (`sqrt`, `sin`, …) takes/returns `f64`, and the `32`-suffixed name (`sqrt32`, `sin32`, …) takes/returns `f32` (computed by widening to `f64` for the C `math.h` call and narrowing back). `floor`, `ceil`, `round`, `trunc` (and their `32` forms), the classification helpers, and `copysign` are pure Ara with no libm dependency, and `sqrtPure` (generic over `f32`/`f64`) is a pure Newton-iteration square root for freestanding targets. None allocate and none return an error union. An invalid float input produces NaN or infinity as in IEEE 754.
 
 | Group | Declarations | Notes |
 | --- | --- | --- |
 | Integer and rational helpers | `min`, `max`, `clamp`, `abs`, `signum`, `divCeil`, `divExact`, `mod`, `rem`, `divTrunc`, `divFloor`, `gcd`, `lcm`, `maxInt(T)`, `minInt(T)` | Follow Àrà's checked-arithmetic rules: overflow traps. |
 | Bit helpers | `isPowerOfTwo`, `nextPowerOfTwo`, `countOnes`, `clz`, `ctz`, `popCount`, `bitReverse`, `rotl`, `rotr`, `byteSwap` | `nextPowerOfTwo` does not report overflow. |
-| Elementary `f64` | `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `exp2`, `expm1`, `log`, `log2`, `log10`, `log1p`, `pow`, `powi` | `powi` takes an `i32` exponent. |
-| Other `f64` | `floor`, `ceil`, `round`, `trunc`, `fmod`, `modf`, `hypot`, `cbrt`, `fma`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `frexp`, `ldexp`, `nextAfter` | |
-| Classification | `isNan`, `isInf`, `isFinite`, `isNormal`, `signbit`, `copysign`, `copySign` | |
-| Constants | `pi`, `e`, `floatEps`, `floatMax`, `floatMin` | |
+| Elementary floats | `sqrt`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `atan2`, `exp`, `exp2`, `expm1`, `log`, `log2`, `log10`, `log1p`, `pow`, `powi` (`sqrtPure` is the libm-free sqrt) | `powi` takes an `i32` exponent. |
+| Other floats | `floor`, `ceil`, `round`, `trunc` (pure Ara), `fmod`, `modf`, `hypot`, `cbrt`, `fma`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`, `atanh`, `frexp`, `ldexp`, `nextAfter` | `frexp` remains `f64`-only. |
+| Classification | `isNan`, `isInf`, `isFinite`, `isNormal`, `signbit`, `copysign`, `copySign` | Both widths (`f64` bare, `f32` as `…32`). |
+| Checked arithmetic | `checkedAdd`, `checkedSub`, `checkedMul`, `checkedNeg`, `checkedDiv` (return `?T`), `saturatingAdd/Sub/Mul/Neg` (clamp), `wideningMul` (exact 128-bit product halves for ≤64-bit `T`) | Checks run before the operation; no intermediate overflows. |
+| Easing | `easeInQuad`, `easeOutQuad`, `easeInOutQuad`, `easeInCubic`, `easeOutCubic`, `easeInOutCubic`, `easeInOutSine` | Input clamped to 0..1. |
+| Constants | `pi`, `e`, `floatEps`, `floatMax`, `floatMin`, plus `f32` spellings (`pi32`, `e32`, `floatEps32`, `floatMax32`, `floatMin32`) | |
 | Ordering | `Order` (`Lt`, `Eq`, `Gt`) with `invert`; `CompareOperator`; `order`, `compare` | `compare(T, a, b, .lt)` returns a `bool`. |
 
 ### Structured-math modules
@@ -56028,6 +56735,9 @@ Float functions are `f64` wrappers over the C `math.h` functions. None allocate 
 | `std.math.complex` | `Complex { re, im }` | `add`, `sub`, `mul`, `div`, `conj`, `abs`, `arg`, `exp`, `log`, `sqrt`, `fromPolar`, `eql`, constant `i` | Division by zero gives IEEE NaN or infinity, not an error | no |
 | `std.math.fractions` | `Fraction` | Reduced `{ numerator: i64, denominator: i64 }` with a positive denominator: `new`, `add`, `sub`, `mul`, `div`, `inverse`, `cmp`, `float`, `toString` | `new`: `DivisionByZero`, `Overflow`. Arithmetic: `Overflow`. `div`: also `DivisionByZero`. | Only `toStringAlloc` |
 | `std.math.big` | `Int` | Arbitrary-precision signed integer: `fromI64`, `parse`, `add`, `sub`, `mul`, `pow`, `divMod`, `cmp`, `toStringAlloc` | Every operation can report out-of-memory; `parse` can reject text | Yes. Each result is a new value you free with `deinit(allocator)`. |
+| `std.math.simd` | — | Portable vector helpers over plain arrays (no compiler vector type): `splat`, `iota`, `addVec`/`subVec`/`mulVec`/`divVec`, `minVec`/`maxVec`/`negVec`, `shuffle2`, `selectVec`/`selectBits`, `reduceAdd/Mul/Min/Max`, `dotProduct`, `maskFromBools`, `anyTrue`/`allTrue`/`countTrue` | no (runtime bounds checks apply) | no |
+| `std.math.decimal` | `Decimal` | Exact base-10 fixed point (`coeff * 10^-scale`, normalized): `parse`, `format`, `add`, `sub`, `mul`, `div` (half away from zero at a chosen scale), `compare`, `eql`, `neg`, `isZero`, `toF64` | `null` on overflow or malformed input | no |
+| `std.math.stats` | `Summary` | `mean`, `median`, `mode`, `variance`, `sampleVariance`, `stddev`, `sampleStddev`, `quantile`, `percentile`, `covariance`, `correlation`, `sum`, `summarize` | no (empty input yields 0; correlation of constant input is NaN) | no — order statistics sort caller scratch |
 
 `Int` stores little-endian base-2^32 limbs, uses schoolbook multiplication and binary long division, and is **not constant-time**, so do not use it for secret key arithmetic. It has no float conversion, bitwise, shift, or GCD API.
 

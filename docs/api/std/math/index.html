@@ -63,7 +63,7 @@
 <span class="line"><span style="--shiki-light:#16173A;--shiki-dark:#E6E4F5">}</span></span></code></pre>
 <p>Two things to notice. Generic helpers take the type as the <strong>first argument</strong> (<code>math.max(i32, 3, 5)</code>), because the signature uses an inline binder (<code>T: type</code>). And <code>mod(-5, 3)</code> is <code>1</code>, not <code>-2</code>: <code>mod</code> is the Euclidean modulo, so it is never negative for a positive divisor.</p>
 <h2 id="key-functions"><a class="blume-heading-anchor" href="#key-functions">Key functions</a></h2>
-<p>Float functions are <code>f64</code> wrappers over the C <code>math.h</code> functions. None allocate and none return an error union. An invalid float input produces NaN or infinity as in IEEE 754.</p>
+<p>Float functions come in <code>f64</code> and <code>f32</code> forms: the bare name (<code>sqrt</code>, <code>sin</code>, …) takes/returns <code>f64</code>, and the <code>32</code>-suffixed name (<code>sqrt32</code>, <code>sin32</code>, …) takes/returns <code>f32</code> (computed by widening to <code>f64</code> for the C <code>math.h</code> call and narrowing back). <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>trunc</code> (and their <code>32</code> forms), the classification helpers, and <code>copysign</code> are pure Ara with no libm dependency, and <code>sqrtPure</code> (generic over <code>f32</code>/<code>f64</code>) is a pure Newton-iteration square root for freestanding targets. None allocate and none return an error union. An invalid float input produces NaN or infinity as in IEEE 754.</p>
 <div class="blume-table-scroll" tabindex="0"><table>
 <thead>
 <tr>
@@ -84,23 +84,33 @@
 <td><code>nextPowerOfTwo</code> does not report overflow.</td>
 </tr>
 <tr>
-<td>Elementary <code>f64</code></td>
-<td><code>sqrt</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>atan2</code>, <code>exp</code>, <code>exp2</code>, <code>expm1</code>, <code>log</code>, <code>log2</code>, <code>log10</code>, <code>log1p</code>, <code>pow</code>, <code>powi</code></td>
+<td>Elementary floats</td>
+<td><code>sqrt</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>asin</code>, <code>acos</code>, <code>atan</code>, <code>atan2</code>, <code>exp</code>, <code>exp2</code>, <code>expm1</code>, <code>log</code>, <code>log2</code>, <code>log10</code>, <code>log1p</code>, <code>pow</code>, <code>powi</code> (<code>sqrtPure</code> is the libm-free sqrt)</td>
 <td><code>powi</code> takes an <code>i32</code> exponent.</td>
 </tr>
 <tr>
-<td>Other <code>f64</code></td>
-<td><code>floor</code>, <code>ceil</code>, <code>round</code>, <code>trunc</code>, <code>fmod</code>, <code>modf</code>, <code>hypot</code>, <code>cbrt</code>, <code>fma</code>, <code>sinh</code>, <code>cosh</code>, <code>tanh</code>, <code>asinh</code>, <code>acosh</code>, <code>atanh</code>, <code>frexp</code>, <code>ldexp</code>, <code>nextAfter</code></td>
-<td></td>
+<td>Other floats</td>
+<td><code>floor</code>, <code>ceil</code>, <code>round</code>, <code>trunc</code> (pure Ara), <code>fmod</code>, <code>modf</code>, <code>hypot</code>, <code>cbrt</code>, <code>fma</code>, <code>sinh</code>, <code>cosh</code>, <code>tanh</code>, <code>asinh</code>, <code>acosh</code>, <code>atanh</code>, <code>frexp</code>, <code>ldexp</code>, <code>nextAfter</code></td>
+<td><code>frexp</code> remains <code>f64</code>-only.</td>
 </tr>
 <tr>
 <td>Classification</td>
 <td><code>isNan</code>, <code>isInf</code>, <code>isFinite</code>, <code>isNormal</code>, <code>signbit</code>, <code>copysign</code>, <code>copySign</code></td>
-<td></td>
+<td>Both widths (<code>f64</code> bare, <code>f32</code> as <code>…32</code>).</td>
+</tr>
+<tr>
+<td>Checked arithmetic</td>
+<td><code>checkedAdd</code>, <code>checkedSub</code>, <code>checkedMul</code>, <code>checkedNeg</code>, <code>checkedDiv</code> (return <code>?T</code>), <code>saturatingAdd/Sub/Mul/Neg</code> (clamp), <code>wideningMul</code> (exact 128-bit product halves for ≤64-bit <code>T</code>)</td>
+<td>Checks run before the operation; no intermediate overflows.</td>
+</tr>
+<tr>
+<td>Easing</td>
+<td><code>easeInQuad</code>, <code>easeOutQuad</code>, <code>easeInOutQuad</code>, <code>easeInCubic</code>, <code>easeOutCubic</code>, <code>easeInOutCubic</code>, <code>easeInOutSine</code></td>
+<td>Input clamped to 0..1.</td>
 </tr>
 <tr>
 <td>Constants</td>
-<td><code>pi</code>, <code>e</code>, <code>floatEps</code>, <code>floatMax</code>, <code>floatMin</code></td>
+<td><code>pi</code>, <code>e</code>, <code>floatEps</code>, <code>floatMax</code>, <code>floatMin</code>, plus <code>f32</code> spellings (<code>pi32</code>, <code>e32</code>, <code>floatEps32</code>, <code>floatMax32</code>, <code>floatMin32</code>)</td>
 <td></td>
 </tr>
 <tr>
@@ -149,6 +159,27 @@
 <td>Arbitrary-precision signed integer: <code>fromI64</code>, <code>parse</code>, <code>add</code>, <code>sub</code>, <code>mul</code>, <code>pow</code>, <code>divMod</code>, <code>cmp</code>, <code>toStringAlloc</code></td>
 <td>Every operation can report out-of-memory; <code>parse</code> can reject text</td>
 <td>Yes. Each result is a new value you free with <code>deinit(allocator)</code>.</td>
+</tr>
+<tr>
+<td><code>std.math.simd</code></td>
+<td>—</td>
+<td>Portable vector helpers over plain arrays (no compiler vector type): <code>splat</code>, <code>iota</code>, <code>addVec</code>/<code>subVec</code>/<code>mulVec</code>/<code>divVec</code>, <code>minVec</code>/<code>maxVec</code>/<code>negVec</code>, <code>shuffle2</code>, <code>selectVec</code>/<code>selectBits</code>, <code>reduceAdd/Mul/Min/Max</code>, <code>dotProduct</code>, <code>maskFromBools</code>, <code>anyTrue</code>/<code>allTrue</code>/<code>countTrue</code></td>
+<td>no (runtime bounds checks apply)</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>std.math.decimal</code></td>
+<td><code>Decimal</code></td>
+<td>Exact base-10 fixed point (<code>coeff * 10^-scale</code>, normalized): <code>parse</code>, <code>format</code>, <code>add</code>, <code>sub</code>, <code>mul</code>, <code>div</code> (half away from zero at a chosen scale), <code>compare</code>, <code>eql</code>, <code>neg</code>, <code>isZero</code>, <code>toF64</code></td>
+<td><code>null</code> on overflow or malformed input</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>std.math.stats</code></td>
+<td><code>Summary</code></td>
+<td><code>mean</code>, <code>median</code>, <code>mode</code>, <code>variance</code>, <code>sampleVariance</code>, <code>stddev</code>, <code>sampleStddev</code>, <code>quantile</code>, <code>percentile</code>, <code>covariance</code>, <code>correlation</code>, <code>sum</code>, <code>summarize</code></td>
+<td>no (empty input yields 0; correlation of constant input is NaN)</td>
+<td>no — order statistics sort caller scratch</td>
 </tr>
 </tbody>
 </table></div>

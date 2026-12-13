@@ -314,7 +314,10 @@
 - [std.math](https://sog-web.github.io/docs/api/generated/std/math): Generated API reference for std.math.
 - [std.math.big](https://sog-web.github.io/docs/api/generated/std/math/big): Generated API reference for std.math.big.
 - [std.math.complex](https://sog-web.github.io/docs/api/generated/std/math/complex): Generated API reference for std.math.complex.
+- [std.math.decimal](https://sog-web.github.io/docs/api/generated/std/math/decimal): Generated API reference for std.math.decimal.
 - [std.math.fractions](https://sog-web.github.io/docs/api/generated/std/math/fractions): Generated API reference for std.math.fractions.
+- [std.math.simd](https://sog-web.github.io/docs/api/generated/std/math/simd): Generated API reference for std.math.simd.
+- [std.math.stats](https://sog-web.github.io/docs/api/generated/std/math/stats): Generated API reference for std.math.stats.
 - [std.math.vec](https://sog-web.github.io/docs/api/generated/std/math/vec): Generated API reference for std.math.vec.
 - [std.mem](https://sog-web.github.io/docs/api/generated/std/mem): Generated API reference for std.mem.
 - [std.mem.alloc](https://sog-web.github.io/docs/api/generated/std/mem/alloc): Generated API reference for std.mem.alloc.
