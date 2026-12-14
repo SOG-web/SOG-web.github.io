@@ -232,6 +232,12 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `module_not_found` | `A4001` |
 | `move_from_borrowed` | `A3074` |
 
+## nexxx band
+
+| Code | Variant |
+| --- | --- |
+| `nesting_too_deep` | `A2004` |
+
 ## noxxx band
 
 | Code | Variant |

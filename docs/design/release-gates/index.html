@@ -48,8 +48,8 @@ an in-tree gate that is runnable locally; a claim whose truth depends on CI
 </tr>
 <tr>
 <td>Malformed compiler input returns structured diagnostics, never a panic</td>
-<td>in progress</td>
-<td>OLA-447 (crash audit + fuzz regressions), OLA-1727 (open: adversarially deep nesting overflows the stack; the driver masks it with a 512 MiB thread stack and the LSP has none), OLA-1728 (open: type-layout arithmetic overflow panics under ReleaseSafe; no max-object-size diagnostic)</td>
+<td>met</td>
+<td>OLA-447 (crash audit + fuzz regressions), OLA-1727 (closed: nesting/tree depth budgets <code>A2004</code>, shared <code>worker_stack_size</code> across driver and LSP, deep-nesting LSP and fuzz coverage), OLA-1728 (closed). Gates: <code>test-fuzz</code>, <code>test-lsp</code>, <code>test-e2e-compile-fail</code></td>
 </tr>
 <tr>
 <td>Generic identity/reachability and name-based-instance bugs closed</td>

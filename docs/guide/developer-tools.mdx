@@ -570,19 +570,19 @@ Two budgets bound how deeply one input can make the compiler recurse. Both repor
 diagnostic that names the limit and the depth reached, instead of crashing. They are policy,
 not grammar, and an embedder can raise them.
 
-- **Nesting depth, 128.** Syntactic nesting of expressions, types, blocks, patterns, and each link of an `else if` chain. The lexer charges the same limit on bracket depth. A rejection is `A2001`:
+- **Nesting depth, 128.** Syntactic nesting of expressions, types, blocks, patterns, and each link of an `else if` chain. The lexer charges the same limit on bracket depth. A rejection is `A2004`:
 
   ```text
-  error[A2001]: nesting depth 129 exceeds the front-end nesting limit of 128; split the expression or raise the budget
+  error[A2004]: nesting depth 129 exceeds the front-end nesting limit of 128; split the expression or raise the budget
    --> src/main.ara:12:99
   ```
 
   A long `else if` chain recurses without opening a bracket, so it is the shape to remember.
 
-- **Tree-walk depth, 512.** The depth of the syntax tree walked by the SIR builder. A flat chain such as `"a" + "b" + "c" + ...` parses in a loop but builds a deep tree. Exhaustion is also `A2001`:
+- **Tree-walk depth, 512.** The depth of the syntax tree walked by the SIR builder. A flat chain such as `"a" + "b" + "c" + ...` parses in a loop but builds a deep tree. Exhaustion is also `A2004`:
 
   ```text
-  error[A2001]: syntax tree depth 513 exceeds the front-end tree-walk limit of 512; split the expression or raise the budget
+  error[A2004]: syntax tree depth 513 exceeds the front-end tree-walk limit of 512; split the expression or raise the budget
   ```
 
 ### Check versus build

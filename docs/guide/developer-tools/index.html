@@ -504,14 +504,14 @@ diagnostic that names the limit and the depth reached, instead of crashing. They
 not grammar, and an embedder can raise them.</p>
 <ul>
 <li>
-<p><strong>Nesting depth, 128.</strong> Syntactic nesting of expressions, types, blocks, patterns, and each link of an <code>else if</code> chain. The lexer charges the same limit on bracket depth. A rejection is <code>A2001</code>:</p>
-<pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="text"><code><span class="line"><span>error[A2001]: nesting depth 129 exceeds the front-end nesting limit of 128; split the expression or raise the budget</span></span>
+<p><strong>Nesting depth, 128.</strong> Syntactic nesting of expressions, types, blocks, patterns, and each link of an <code>else if</code> chain. The lexer charges the same limit on bracket depth. A rejection is <code>A2004</code>:</p>
+<pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="text"><code><span class="line"><span>error[A2004]: nesting depth 129 exceeds the front-end nesting limit of 128; split the expression or raise the budget</span></span>
 <span class="line"><span> --&gt; src/main.ara:12:99</span></span></code></pre>
 <p>A long <code>else if</code> chain recurses without opening a bracket, so it is the shape to remember.</p>
 </li>
 <li>
-<p><strong>Tree-walk depth, 512.</strong> The depth of the syntax tree walked by the SIR builder. A flat chain such as <code>&quot;a&quot; + &quot;b&quot; + &quot;c&quot; + ...</code> parses in a loop but builds a deep tree. Exhaustion is also <code>A2001</code>:</p>
-<pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="text"><code><span class="line"><span>error[A2001]: syntax tree depth 513 exceeds the front-end tree-walk limit of 512; split the expression or raise the budget</span></span></code></pre>
+<p><strong>Tree-walk depth, 512.</strong> The depth of the syntax tree walked by the SIR builder. A flat chain such as <code>&quot;a&quot; + &quot;b&quot; + &quot;c&quot; + ...</code> parses in a loop but builds a deep tree. Exhaustion is also <code>A2004</code>:</p>
+<pre class="astro-code astro-code-themes adire-light adire-dark" style="--shiki-light:#16173a;--shiki-dark:#e6e4f5;--shiki-light-bg:#f1eadd;--shiki-dark-bg:#0f1130;overflow-x:auto" tabindex="0" data-language="text"><code><span class="line"><span>error[A2004]: syntax tree depth 513 exceeds the front-end tree-walk limit of 512; split the expression or raise the budget</span></span></code></pre>
 </li>
 </ul>
 <h3 id="check-versus-build"><a class="blume-heading-anchor" href="#check-versus-build">Check versus build</a></h3>
