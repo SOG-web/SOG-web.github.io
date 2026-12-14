@@ -137,7 +137,7 @@ within it still require compile-time evaluation.
 is statement-position only — not a container-scope conditional declaration.
 
 Reflection and value-to-tag forms: `@sizeOf`, `@alignOf`, `@offsetOf(T, "field")`,
-`@typeName`, `@typeInfo`, `@TypeOf(expr)`, `reflect.kind`/`name`/`signed`/
+`@typeName`, `@TypeOf(expr)`, `reflect.kind`/`name`/`signed`/
 `bits`/`byte_slice`/`field_count`/`fields`/`enum_cases`/`union_cases`,
 `reflect.implements(T, Contract)` (a foldable `bool` witness query),
 `reflect.is_secret(T)` (a foldable `bool` query reporting whether `T`
