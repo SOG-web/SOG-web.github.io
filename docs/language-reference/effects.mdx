@@ -12,9 +12,19 @@ sidebar:
 Every Ara function carries an
 **effect row** (allocation, release, I/O, panic, async, blocking, atomics,
 unsafe escalation, and nondeterminism) that
-the compiler infers and that a declaration may state explicitly. Effects are
-what let the optimizer hoist or elide a call ("no hidden costs") and
-let build/comptime contexts reject effects.
+the compiler infers and that a declaration may state explicitly:
+
+- **Automatic inference (zero annotation tax):** You never have to write
+  `@effects(...)` on ordinary functions; the compiler infers the effect row
+  automatically across calls.
+- **Machine-verified guardrails at critical boundaries:** Placing
+  `@effects(pure)` on a parser, `@effects(no_alloc, no_panic)` on a C FFI
+  entry, or `@effects(no_io)` on a hot path guarantees that no edit (human or
+  AI-generated) can silently introduce raw pointer arithmetic, heap allocation,
+  panics, or logging — the compiler rejects violations with `A4010`.
+- **Optimizer license:** The compiler lowers inferred rows into MIR facts
+  (`io_free`, `no_alloc`, `pure`) so LLVM can safely hoist, CSE, or elide calls
+  ("no hidden costs"), and comptime/build contexts can reject forbidden effects.
 
 :::note[Status: landed, optional]
 `@effects(...)` is an opt-in declaration attribute: the parser accepts it, and
@@ -140,6 +150,14 @@ through calls) must also stay `alloc`- and `panic`-free. An *unannotated*
 caller-facing opt-in, and a blanket mandate is deliberately withheld until
 erased `fn(...)` pointers can carry rows (see the residual on
 [Enforcement through dispatch and function values](#enforcement-through-dispatch-and-function-values)).
+
+## Raw memory access is an `unsafe` effect
+
+Dereferencing, indexing, slicing, or accessing fields through raw or unchecked
+pointers (`raw *T`, `raw []T`, `[*]T`, `[*:s]T`, `[*c]T`), pointer arithmetic
+or casts (`@ptrAdd`, `@ptrFromInt`, `@ptrSlice`), and volatile access through a
+raw pointer all carry the `unsafe` effect, alongside `trust` blocks and
+`@forget`. Checked-pointer and checked-slice operations do not raise `unsafe`.
 
 ## Logging is an `io` effect
 
