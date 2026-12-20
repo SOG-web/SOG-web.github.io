@@ -168,9 +168,12 @@ variable. A one-element tuple needs the trailing comma: <code>(p,)</code>.</p>
 <td><code>@(secret)</code> values</td>
 <td><code>[redacted]</code></td>
 </tr>
+<tr>
+<td>arrays and non-byte slices</td>
+<td><code>[e0, e1, ...]</code> (truncated after 32 elements)</td>
+</tr>
 </tbody>
 </table></div>
-<p>Arrays and non-byte slices print as their type name for now.</p>
 <h2 id="common-patterns"><a class="blume-heading-anchor" href="#common-patterns">Common patterns</a></h2>
 <h3 id="label-values-while-debugging"><a class="blume-heading-anchor" href="#label-values-while-debugging">Label values while debugging</a></h3>
 <p><code>dbg</code> is for the print you plan to delete. It tells you where each print came from,

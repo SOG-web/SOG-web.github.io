@@ -261,7 +261,7 @@ safety guarantee does not shrink, but the analysis is conservative. Examples
 include <code>A3038</code> (no inferable return summary), <code>A3035</code> (stored checked view
 without a representable owner), <code>A3032</code> under a conservative <code>dyn</code>/virtual
 contract or when a callee receives writable caller storage and may retain a
-view argument in it (the call site has no per-callee <code>retains</code> summary yet).</p>
+view argument in it (<code>@(retains(...))</code> narrows direct and <code>.iface</code> calls; indirect <code>dyn</code>/function-pointer calls stay conservative).</p>
 <p>JSON diagnostics (<code>--diagnostic-format=json</code>) attach a <code>permissiveness</code> object
 to every error: <code>can_be_false_positive</code>, <code>analysis_gap</code> (<code>summaries</code>,
 <code>stored_view</code>, <code>reconstruction</code>, <code>inference</code>, <code>dispatch_contract</code>),

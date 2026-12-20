@@ -74,6 +74,21 @@ folds during semantic analysis with zero runtime metadata by default.</p>
 <td><code>type</code></td>
 <td>Element <code>type</code> at compile-time index <code>i</code> of a tuple (<code>A3064</code> if non-tuple or out of range)</td>
 </tr>
+<tr>
+<td><code>reflect.payloadType(T)</code></td>
+<td><code>type</code></td>
+<td>Payload/element <code>type</code> of an optional, error union, array, slice, or pointer (<code>A3064</code> otherwise)</td>
+</tr>
+<tr>
+<td><code>reflect.typeMeta(T, M)</code></td>
+<td><code>?M</code></td>
+<td>Compile-time <code>@meta(M{ ... })</code> value attached to struct <code>T</code>, or <code>null</code> if absent (<code>A3080</code> on duplicate type, <code>A3081</code> on non-const/resource value)</td>
+</tr>
+<tr>
+<td><code>reflect.fieldMeta(T, &quot;field&quot;, M)</code></td>
+<td><code>?M</code></td>
+<td>Compile-time <code>@meta(M{ ... })</code> value attached to field <code>&quot;field&quot;</code> of struct <code>T</code>, or <code>null</code> if absent</td>
+</tr>
 </tbody>
 </table></div>
 <h2 id="rules"><a class="blume-heading-anchor" href="#rules">Rules</a></h2>

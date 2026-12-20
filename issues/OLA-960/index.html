@@ -53,13 +53,18 @@ counts.</li>
 <li><input disabled="" type="checkbox"> All derived facts are queries keyed by stable identities; no name-keyed joins remain. <em>(resolution layer done via OLA-968; types layer computed + shadow-parity green 2026-09-25 (behind shadow mode, not yet consumed by codegen); semantics/lowering/backend remain)</em></li>
 <li><input disabled="" type="checkbox"> Red-green invalidation with <code>--explain-invalidation</code>; only dependents recompute. <em>(resolution fingerprint + <code>--explain-invalidation</code> landed 2026-09-22; lowering-stack cone HIR→MIR→instantiation wired into <code>--explain-invalidation</code> shadow-only 2026-09-25; persistent store + whole-pipeline <code>--explain-rebuild</code> remain)</em></li>
 <li>[~] Persistent cache is deterministic, verifiable, and <code>--no-cache</code>-bypassable. <em>(HIR query layer persisted into the shared content-addressed store (artifact layer 3) 2026-09-25, shadow-mode only — written + read-verified, never consumed on the codegen path; corrupt/wrong-version/wrong-layer quarantine to clean miss, <code>--no-cache</code> bypasses every HIR read/write, per-key atomic temp→rename write proven. Resolution/types/MIR/instantiation/backend layers not yet persisted, and no batch HIR is <em>replaced</em> by the store yet — batch stays 100% authoritative; whole-pipeline store coverage + batch-swap remain)</em>
-<em>(prose correction 2026-09-25: MIR and instantiation HAVE since landed the same
+*(prose correction 2026-09-25: MIR and instantiation HAVE since landed the same
 shadow way — <code>cache/mir_artifact.zig</code> + <code>session/mir_persist.zig</code> and
 <code>cache/instance_artifact.zig</code> + <code>session/instance_persist.zig</code>, mainline
-<code>98e165f5</code>. Still not persisted: resolution, types, backend. Still true and
-still the blocker: <strong>nothing is consumed</strong> — every layer is write + read-verify
-only, the batch driver remains 100% authoritative, and no store read replaces a
-batch computation.)</em></li>
+<code>98e165f5</code>. Update 2026-12-20: <code>module_interface</code> (types layer) landed at
+<code>adee7209</code> (<code>cache/interface_artifact.zig</code> + <code>session/interface_persist.zig</code>),
+and <code>tokens_ast_sir</code> (resolution layer) landed (<code>cache/resolution_artifact.zig</code><ul>
+<li><code>session/resolution_persist.zig</code>). Only per-unit backend remains unpersisted.
+Still true and still the blocker: <strong>nothing is consumed by default</strong> — every
+layer except opt-in <code>--cache-hir</code> is write + read-verify only, the batch driver
+remains authoritative, and no store read replaces a batch computation.)*</li>
+</ul>
+</li>
 <li><input disabled="" type="checkbox"> Diagnostics identical across thread counts and cold/warm cache; parity with the batch path proven. <em>(resolution shadow parity landed; types-layer header/digest shadow parity landed 2026-09-25; threaded scheduling remains)</em></li>
 <li><input disabled="" type="checkbox"> A leaf compile reuses unchanged facts; measured before/after recorded (coordinate with OLA-930).</li>
 <li><input disabled="" type="checkbox"> <code>docs/</code> pages above updated; <code>test-docs</code> and gates green. <em>(guide + RFC + repository-plan updated for fingerprints/<code>--explain-invalidation</code>; full close docs remain)</em></li>

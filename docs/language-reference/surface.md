@@ -241,6 +241,9 @@ attribute; it is accepted on function declarations and documented in the
 | `@(discardable)` | struct/enum/union | Affine resource that may be dropped at statement level |
 | `@(stable_address)` | struct/function | Declared storage stability; checked: a storage-less local does not become stable, and an undeclared relocating method of the type is `A3072` |
 | `@(secret)` | struct/function/field | Type or field renders `[redacted]` at the formatting boundary |
+| `@(sensitive)` | struct/function/field | Sensitive storage; treated as `@(secret)` and volatile-zeroed on drop |
+| `@(max_stack)` | function | `@(max_stack(N))` enforces static call-graph stack depth upper bound of `N` bytes (`A3088`) |
+| `@(retains(...))` | function | Declares which borrowed parameters a `trust fn` retains past the call (`A3085` / `A3086`) |
 | `@(may_reallocate)` | function | Declared element-invalidation effect; the effect is inferred from the body and callers use it, the declaration is required only on `pub` functions of library modules (`A3071`) and across package interface boundaries, and declaring it with an empty inferred effect warns `A3073` |
 | `@(resource_interior_escape)` | function | Explicitly opts a function out of the interior-resource escape warning (`A3030`) when its API contract documents and enforces receiver lifetime |
 | `@(c_handle(...))` | struct | Resource with a C destructor shim |

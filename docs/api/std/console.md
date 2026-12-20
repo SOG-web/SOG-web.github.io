@@ -95,8 +95,7 @@ How each kind of value prints:
 | structs | `Name { field: value, ... }`, recursively |
 | tagged unions | `Case: payload` |
 | `@(secret)` values | `[redacted]` |
-
-Arrays and non-byte slices print as their type name for now.
+| arrays and non-byte slices | `[e0, e1, ...]` (truncated after 32 elements) |
 
 ## Common patterns
 

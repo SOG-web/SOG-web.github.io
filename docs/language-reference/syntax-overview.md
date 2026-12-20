@@ -240,7 +240,7 @@ safety guarantee does not shrink, but the analysis is conservative. Examples
 include `A3038` (no inferable return summary), `A3035` (stored checked view
 without a representable owner), `A3032` under a conservative `dyn`/virtual
 contract or when a callee receives writable caller storage and may retain a
-view argument in it (the call site has no per-callee `retains` summary yet).
+view argument in it (`@(retains(...))` narrows direct and `.iface` calls; indirect `dyn`/function-pointer calls stay conservative).
 
 JSON diagnostics (`--diagnostic-format=json`) attach a `permissiveness` object
 to every error: `can_be_false_positive`, `analysis_gap` (`summaries`,

@@ -93,9 +93,11 @@ fn main() u8 {
 ## Passing Ara functions as C callbacks
 
 A **callback** is a function you give to other code so that it can call you back.
-C's `qsort` sorts any array and asks you for a comparison function. The address
-of an `export(.c)` function already has the C callback type, so you pass it
-directly:
+C's `qsort` sorts any array and asks you for a comparison function. You can pass
+the address of an `export(.c)` function, or pass an ordinary non-generic,
+non-`context`, C-ABI-compatible Ara function (`&compareInts`) directly where a
+`callconv(.c)` callback is expected — the compiler synthesizes an internal C-ABI
+callback thunk automatically while keeping `compareInts` callable from Ara:
 
 <Program
   file="sort.ara"

@@ -30,6 +30,9 @@ folds during semantic analysis with zero runtime metadata by default.
 | `reflect.is_secret(T)` | `bool` | `true` if `T` is a struct marked `@(secret)` |
 | `reflect.len(T)` | `usize` | Element count of a tuple type (`A3064` for non-tuples) |
 | `reflect.elem_type(T, i)` | `type` | Element `type` at compile-time index `i` of a tuple (`A3064` if non-tuple or out of range) |
+| `reflect.payloadType(T)` | `type` | Payload/element `type` of an optional, error union, array, slice, or pointer (`A3064` otherwise) |
+| `reflect.typeMeta(T, M)` | `?M` | Compile-time `@meta(M{ ... })` value attached to struct `T`, or `null` if absent (`A3080` on duplicate type, `A3081` on non-const/resource value) |
+| `reflect.fieldMeta(T, "field", M)` | `?M` | Compile-time `@meta(M{ ... })` value attached to field `"field"` of struct `T`, or `null` if absent |
 
 ## Rules
 

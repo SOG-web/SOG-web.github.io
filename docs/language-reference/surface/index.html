@@ -488,6 +488,21 @@ attribute; it is accepted on function declarations and documented in the
 <td>Type or field renders <code>[redacted]</code> at the formatting boundary</td>
 </tr>
 <tr>
+<td><code>@(sensitive)</code></td>
+<td>struct/function/field</td>
+<td>Sensitive storage; treated as <code>@(secret)</code> and volatile-zeroed on drop</td>
+</tr>
+<tr>
+<td><code>@(max_stack)</code></td>
+<td>function</td>
+<td><code>@(max_stack(N))</code> enforces static call-graph stack depth upper bound of <code>N</code> bytes (<code>A3088</code>)</td>
+</tr>
+<tr>
+<td><code>@(retains(...))</code></td>
+<td>function</td>
+<td>Declares which borrowed parameters a <code>trust fn</code> retains past the call (<code>A3085</code> / <code>A3086</code>)</td>
+</tr>
+<tr>
 <td><code>@(may_reallocate)</code></td>
 <td>function</td>
 <td>Declared element-invalidation effect; the effect is inferred from the body and callers use it, the declaration is required only on <code>pub</code> functions of library modules (<code>A3071</code>) and across package interface boundaries, and declaring it with an empty inferred effect warns <code>A3073</code></td>

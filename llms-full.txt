@@ -56073,8 +56073,7 @@ How each kind of value prints:
 | structs | `Name { field: value, ... }`, recursively |
 | tagged unions | `Case: payload` |
 | `@(secret)` values | `[redacted]` |
-
-Arrays and non-byte slices print as their type name for now.
+| arrays and non-byte slices | `[e0, e1, ...]` (truncated after 32 elements) |
 
 ## Common patterns
 
@@ -69713,9 +69712,11 @@ fn main() u8 {
 ## Passing Ara functions as C callbacks
 
 A **callback** is a function you give to other code so that it can call you back.
-C's `qsort` sorts any array and asks you for a comparison function. The address
-of an `export(.c)` function already has the C callback type, so you pass it
-directly:
+C's `qsort` sorts any array and asks you for a comparison function. You can pass
+the address of an `export(.c)` function, or pass an ordinary non-generic,
+non-`context`, C-ABI-compatible Ara function (`&compareInts`) directly where a
+`callconv(.c)` callback is expected — the compiler synthesizes an internal C-ABI
+callback thunk automatically while keeping `compareInts` callable from Ara:
 
 <Program
   file="sort.ara"
@@ -79976,7 +79977,7 @@ safety guarantee does not shrink, but the analysis is conservative. Examples
 include `A3038` (no inferable return summary), `A3035` (stored checked view
 without a representable owner), `A3032` under a conservative `dyn`/virtual
 contract or when a callee receives writable caller storage and may retain a
-view argument in it (the call site has no per-callee `retains` summary yet).
+view argument in it (`@(retains(...))` narrows direct and `.iface` calls; indirect `dyn`/function-pointer calls stay conservative).
 
 JSON diagnostics (`--diagnostic-format=json`) attach a `permissiveness` object
 to every error: `can_be_false_positive`, `analysis_gap` (`summaries`,
@@ -82718,6 +82719,12 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `ambiguous_return_provenance` | `A3038` |
 | `ambiguous_text_index` | `A3059` |
 
+## anxxx band
+
+| Code | Variant |
+| --- | --- |
+| `anchor_not_representable` | `A3087` |
+
 ## arxxx band
 
 | Code | Variant |
@@ -82814,6 +82821,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `duplicate_import` | `A4003` |
 | `duplicate_local` | `A3007` |
 | `duplicate_match_case` | `A3017` |
+| `duplicate_meta` | `A3080` |
 | `duplicate_type_binder` | `A3062` |
 
 ## efxxx band
@@ -82858,6 +82866,8 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `invalid_cast` | `A3015` |
 | `invalid_cflag` | `A5003` |
 | `invalid_character` | `A1001` |
+| `invalid_comptime_field_init` | `A3083` |
+| `invalid_container_generate` | `A3082` |
 | `invalid_defer` | `A3018` |
 | `invalid_drop` | `A3023` |
 | `invalid_entry_point` | `A3001` |
@@ -82865,6 +82875,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `invalid_integer` | `A2002` |
 | `invalid_loop_control` | `A3010` |
 | `invalid_manifest` | `A5001` |
+| `invalid_meta_value` | `A3081` |
 | `invalid_module_path` | `A4006` |
 | `invalid_refinement_validator` | `A4023` |
 | `invalid_reflect_query` | `A3064` |
@@ -82983,12 +82994,19 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `resource_interior_escape` | `A3030` |
 | `resource_move_target` | `A3066` |
 | `resource_view_escape` | `A3029` |
+| `retained_argument_escapes` | `A3085` |
 
 ## shxxx band
 
 | Code | Variant |
 | --- | --- |
 | `shadowing_type_binder` | `A3063` |
+
+## stxxx band
+
+| Code | Variant |
+| --- | --- |
+| `stack_budget_exceeded` | `A3088` |
 
 ## trxxx band
 
@@ -83007,6 +83025,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 
 | Code | Variant |
 | --- | --- |
+| `unannotated_trust_retention` | `A3086` |
 | `unchecked_pointer_required` | `A5002` |
 | `undeclared_reallocation` | `A3071` |
 | `unexpected_token` | `A2001` |
@@ -83039,6 +83058,12 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | --- | --- |
 | `validation_error_unhandled` | `A4024` |
 | `value_out_of_range` | `A3003` |
+
+## vixxx band
+
+| Code | Variant |
+| --- | --- |
+| `view_capacity_conflict` | `A3084` |
 
 ---
 
@@ -87825,6 +87850,9 @@ folds during semantic analysis with zero runtime metadata by default.
 | `reflect.is_secret(T)` | `bool` | `true` if `T` is a struct marked `@(secret)` |
 | `reflect.len(T)` | `usize` | Element count of a tuple type (`A3064` for non-tuples) |
 | `reflect.elem_type(T, i)` | `type` | Element `type` at compile-time index `i` of a tuple (`A3064` if non-tuple or out of range) |
+| `reflect.payloadType(T)` | `type` | Payload/element `type` of an optional, error union, array, slice, or pointer (`A3064` otherwise) |
+| `reflect.typeMeta(T, M)` | `?M` | Compile-time `@meta(M{ ... })` value attached to struct `T`, or `null` if absent (`A3080` on duplicate type, `A3081` on non-const/resource value) |
+| `reflect.fieldMeta(T, "field", M)` | `?M` | Compile-time `@meta(M{ ... })` value attached to field `"field"` of struct `T`, or `null` if absent |
 
 ## Rules
 
@@ -88103,6 +88131,9 @@ attribute; it is accepted on function declarations and documented in the
 | `@(discardable)` | struct/enum/union | Affine resource that may be dropped at statement level |
 | `@(stable_address)` | struct/function | Declared storage stability; checked: a storage-less local does not become stable, and an undeclared relocating method of the type is `A3072` |
 | `@(secret)` | struct/function/field | Type or field renders `[redacted]` at the formatting boundary |
+| `@(sensitive)` | struct/function/field | Sensitive storage; treated as `@(secret)` and volatile-zeroed on drop |
+| `@(max_stack)` | function | `@(max_stack(N))` enforces static call-graph stack depth upper bound of `N` bytes (`A3088`) |
+| `@(retains(...))` | function | Declares which borrowed parameters a `trust fn` retains past the call (`A3085` / `A3086`) |
 | `@(may_reallocate)` | function | Declared element-invalidation effect; the effect is inferred from the body and callers use it, the declaration is required only on `pub` functions of library modules (`A3071`) and across package interface boundaries, and declaring it with an empty inferred effect warns `A3073` |
 | `@(resource_interior_escape)` | function | Explicitly opts a function out of the interior-resource escape warning (`A3030`) when its API contract documents and enforces receiver lifetime |
 | `@(c_handle(...))` | struct | Resource with a C destructor shim |
@@ -88455,7 +88486,7 @@ safety guarantee does not shrink, but the analysis is conservative. Examples
 include `A3038` (no inferable return summary), `A3035` (stored checked view
 without a representable owner), `A3032` under a conservative `dyn`/virtual
 contract or when a callee receives writable caller storage and may retain a
-view argument in it (the call site has no per-callee `retains` summary yet).
+view argument in it (`@(retains(...))` narrows direct and `.iface` calls; indirect `dyn`/function-pointer calls stay conservative).
 
 JSON diagnostics (`--diagnostic-format=json`) attach a `permissiveness` object
 to every error: `can_be_false_positive`, `analysis_gap` (`summaries`,

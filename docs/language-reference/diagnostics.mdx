@@ -22,6 +22,12 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `ambiguous_return_provenance` | `A3038` |
 | `ambiguous_text_index` | `A3059` |
 
+## anxxx band
+
+| Code | Variant |
+| --- | --- |
+| `anchor_not_representable` | `A3087` |
+
 ## arxxx band
 
 | Code | Variant |
@@ -118,6 +124,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `duplicate_import` | `A4003` |
 | `duplicate_local` | `A3007` |
 | `duplicate_match_case` | `A3017` |
+| `duplicate_meta` | `A3080` |
 | `duplicate_type_binder` | `A3062` |
 
 ## efxxx band
@@ -162,6 +169,8 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `invalid_cast` | `A3015` |
 | `invalid_cflag` | `A5003` |
 | `invalid_character` | `A1001` |
+| `invalid_comptime_field_init` | `A3083` |
+| `invalid_container_generate` | `A3082` |
 | `invalid_defer` | `A3018` |
 | `invalid_drop` | `A3023` |
 | `invalid_entry_point` | `A3001` |
@@ -169,6 +178,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `invalid_integer` | `A2002` |
 | `invalid_loop_control` | `A3010` |
 | `invalid_manifest` | `A5001` |
+| `invalid_meta_value` | `A3081` |
 | `invalid_module_path` | `A4006` |
 | `invalid_refinement_validator` | `A4023` |
 | `invalid_reflect_query` | `A3064` |
@@ -287,12 +297,19 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | `resource_interior_escape` | `A3030` |
 | `resource_move_target` | `A3066` |
 | `resource_view_escape` | `A3029` |
+| `retained_argument_escapes` | `A3085` |
 
 ## shxxx band
 
 | Code | Variant |
 | --- | --- |
 | `shadowing_type_binder` | `A3063` |
+
+## stxxx band
+
+| Code | Variant |
+| --- | --- |
+| `stack_budget_exceeded` | `A3088` |
 
 ## trxxx band
 
@@ -311,6 +328,7 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 
 | Code | Variant |
 | --- | --- |
+| `unannotated_trust_retention` | `A3086` |
 | `unchecked_pointer_required` | `A5002` |
 | `undeclared_reallocation` | `A3071` |
 | `unexpected_token` | `A2001` |
@@ -343,3 +361,9 @@ Every compiler diagnostic carries a stable code. Scripts branch on the code (via
 | --- | --- |
 | `validation_error_unhandled` | `A4024` |
 | `value_out_of_range` | `A3003` |
+
+## vixxx band
+
+| Code | Variant |
+| --- | --- |
+| `view_capacity_conflict` | `A3084` |
