@@ -390,7 +390,7 @@ does exactly this: it returns `error.InvalidPath` for an interior zero and
 `error.NameTooLong` for a path that does not fit.
 
 For less trivial cases, `std.mem.cstr` has helpers such as `stringPtr`, `bufPtr`,
-`cStrLen`, `fromNullTerminated` and `buildCStringArray`.
+`cStrLen`, `fromNullTerminated` and `cStringArrayPtr`.
 
 ## Compile-time `printf` format checking
 

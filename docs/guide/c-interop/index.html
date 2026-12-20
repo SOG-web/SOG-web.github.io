@@ -275,7 +275,7 @@ as errors rather than opening something else. The standard library’s <code>std
 does exactly this: it returns <code>error.InvalidPath</code> for an interior zero and
 <code>error.NameTooLong</code> for a path that does not fit.</p>
 <p>For less trivial cases, <code>std.mem.cstr</code> has helpers such as <code>stringPtr</code>, <code>bufPtr</code>,
-<code>cStrLen</code>, <code>fromNullTerminated</code> and <code>buildCStringArray</code>.</p>
+<code>cStrLen</code>, <code>fromNullTerminated</code> and <code>cStringArrayPtr</code>.</p>
 <h2 id="compile-time-printf-format-checking"><a class="blume-heading-anchor" href="#compile-time-printf-format-checking">Compile-time <code>printf</code> format checking</a></h2>
 <p>C’s <code>printf</code> takes a format string such as <code>&quot;%d&quot;</code> and trusts you to pass matching
 arguments. When the callee is a known <code>printf</code>-family function, Ara checks a

@@ -177,7 +177,7 @@ Every FFI call used to reimplement the same `@ptrCast` boilerplate. `std/src/mem
 | `bufCharPtr([]u8) -> [*c]c_char` `:82`                         | C calls that fill a `char*` buffer (`getcwd`, `readdir`)                                           | Same                                      |
 | `cStrLen([]u8) -> usize` `:89` / `rawStrLen([*c]c_char)` `:95` | Reading back NUL-terminated length after a C call                                                  | Callee guarantees NUL within `buffer.len` |
 | `fromNullTerminated([*c]c_char) -> [:0]const u8` `:100`        | Bringing a C string back in as an Ara slice                                                        | Length from `strlen`, slice borrows C     |
-| `buildCStringArray` `:110` / `cStringArrayPtr` `:122`          | `argv`/`envp` for `execve`/`posix_spawn`                                                           | Each `[:0]` + explicit `null` terminator  |
+| `cStringArrayPtr([][*c]c_char) -> [*c][*c]c_char` `:112`       | `argv`/`envp` pointer for `execve`/`posix_spawn`                                                   | Caller supplies `null`-terminated slice   |
 
 ```ara
 // std/src/fs/fs.ara:410 — typical call site

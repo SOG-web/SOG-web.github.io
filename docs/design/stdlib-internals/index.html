@@ -175,9 +175,9 @@ stage-0 compiler have migrated to that spelling.</p></div></aside>
 <td>Length from <code>strlen</code>, slice borrows C</td>
 </tr>
 <tr>
-<td><code>buildCStringArray</code> <code>:110</code> / <code>cStringArrayPtr</code> <code>:122</code></td>
-<td><code>argv</code>/<code>envp</code> for <code>execve</code>/<code>posix_spawn</code></td>
-<td>Each <code>[:0]</code> + explicit <code>null</code> terminator</td>
+<td><code>cStringArrayPtr([][*c]c_char) -&gt; [*c][*c]c_char</code> <code>:112</code></td>
+<td><code>argv</code>/<code>envp</code> pointer for <code>execve</code>/<code>posix_spawn</code></td>
+<td>Caller supplies <code>null</code>-terminated slice</td>
 </tr>
 </tbody>
 </table></div>
